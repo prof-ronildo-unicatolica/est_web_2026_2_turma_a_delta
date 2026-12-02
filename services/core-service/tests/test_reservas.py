@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -18,10 +17,6 @@ from app.api.v1.reservas import (
 from app.models.reserva import Reserva
 from app.schemas.reserva import ReservaCreateSchema
 
-
-# ============================================================
-# FIXTURES
-# ============================================================
 
 @pytest.fixture
 def usuario():
@@ -66,13 +61,6 @@ def db():
 
 @pytest.fixture
 def publicador_eventos(monkeypatch):
-    """
-    Simula o RabbitMQ sem exigir um broker durante
-    os testes unitários.
-
-    A publicação continua sendo aguardada com await,
-    exatamente como acontece na aplicação.
-    """
     publicador = AsyncMock()
 
     monkeypatch.setattr(
@@ -82,10 +70,6 @@ def publicador_eventos(monkeypatch):
 
     return publicador
 
-
-# ============================================================
-# VALIDAÇÃO DO SCHEMA
-# ============================================================
 
 def test_schema_rejeita_checkout_igual_checkin(quarto):
     with pytest.raises(ValidationError):
@@ -151,10 +135,6 @@ def test_schema_rejeita_quantidade_bebes_negativa(
         )
 
 
-# ============================================================
-# CRIAÇÃO DE RESERVAS
-# ============================================================
-
 @pytest.mark.anyio
 async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
     db,
@@ -175,30 +155,19 @@ async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
     )
 
     assert isinstance(resultado, Reserva)
-
     assert resultado.usuario_id == usuario.id
     assert resultado.quarto_id == quarto.id
-
-    # Três diárias de R$ 150,00.
     assert resultado.valor_total == Decimal("450.00")
-
-    # Dois dias antes do check-in.
     assert resultado.data_limite_cancelamento == date(2027, 5, 8)
-
     assert resultado.valor_multa_cancelamento == 0
-
-    # A criação é assíncrona.
-    # A confirmação é responsabilidade do worker.
     assert resultado.status == "Pendente"
 
     db.add.assert_called_once_with(resultado)
     db.commit.assert_called_once()
     db.refresh.assert_called_once_with(resultado)
 
-    # Auditoria, evento de fila e solicitação de reserva.
     assert publicador_eventos.await_count == 3
 
-    # As duas primeiras mensagens são eventos de auditoria.
     eventos_auditoria = [
         chamada.args[1]["evento"]
         for chamada in publicador_eventos.await_args_list[:2]
@@ -209,12 +178,12 @@ async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
         "RESERVA_EM_FILA",
     ]
 
-    # A terceira mensagem é enviada para o worker de reservas.
     mensagem_worker = publicador_eventos.await_args_list[2].args[1]
 
     assert mensagem_worker == {
         "reserva_id": str(resultado.id),
     }
+
 
 @pytest.mark.anyio
 async def test_criar_reserva_tarifa_nao_reembolsavel(
@@ -360,15 +329,10 @@ async def test_criar_reserva_quarto_indisponivel(
     assert erro.value.status_code == 409
     assert "indisponível" in erro.value.detail.lower()
 
-    # Uma reserva conflitante não pode ser persistida.
     db.add.assert_not_called()
     db.commit.assert_not_called()
     db.refresh.assert_not_called()
 
-
-# ============================================================
-# CONSULTA DE RESERVAS
-# ============================================================
 
 def test_usuario_nao_consulta_reserva_de_outra_pessoa(
     db,
@@ -453,10 +417,6 @@ def test_administrador_pode_listar_reservas(db):
     assert resultado == reservas
     db.scalars.assert_called_once()
 
-
-# ============================================================
-# CANCELAMENTO
-# ============================================================
 
 def test_cancelar_reserva_atualiza_status(
     db,
