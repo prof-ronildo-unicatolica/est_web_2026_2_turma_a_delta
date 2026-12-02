@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-8.4.2, pluggy-1.6.0 -- /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 20 items
+
+tests/test_reservas.py::test_schema_rejeita_checkout_igual_checkin PASSED [  5%]
+tests/test_reservas.py::test_schema_rejeita_checkout_anterior_checkin PASSED [ 10%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[0] PASSED [ 15%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[-1] PASSED [ 20%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_criancas_negativa[-1] PASSED [ 25%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_bebes_negativa[-1] PASSED [ 30%]
+tests/test_reservas.py::test_criar_reserva_calcula_valor_e_limite_cancelamento[asyncio] PASSED [ 35%]
+tests/test_reservas.py::test_criar_reserva_tarifa_nao_reembolsavel[asyncio] PASSED [ 40%]
+tests/test_reservas.py::test_criar_reserva_quarto_inexistente[asyncio] PASSED [ 45%]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_adultos[asyncio] PASSED [ 50%]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_criancas[asyncio] PASSED [ 55%]
+tests/test_reservas.py::test_criar_reserva_quarto_indisponivel[asyncio] PASSED [ 60%]
+tests/test_reservas.py::test_usuario_nao_consulta_reserva_de_outra_pessoa PASSED [ 65%]
+tests/test_reservas.py::test_administrador_pode_consultar_reserva_alheia PASSED [ 70%]
+tests/test_reservas.py::test_listar_reservas_filtra_por_usuario PASSED   [ 75%]
+tests/test_reservas.py::test_administrador_pode_listar_reservas PASSED   [ 80%]
+tests/test_reservas.py::test_cancelar_reserva_atualiza_status PASSED     [ 85%]
+tests/test_reservas.py::test_cancelar_reserva_ja_cancelada_nao_repete_commit PASSED [ 90%]
+tests/test_reservas.py::test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa PASSED [ 95%]
+tests/test_reservas.py::test_administrador_pode_cancelar_reserva_alheia PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/starlette/testclient.py:41
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+.venv/lib/python3.14/site-packages/fastapi/routing.py:211: 45 warnings
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/fastapi/routing.py:211: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspaces/est_web_2026_2_turma_a_delta/evidencias/testes/reservas-junit.xml -
+======================= 20 passed, 46 warnings in 0.09s ========================

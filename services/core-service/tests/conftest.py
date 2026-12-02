@@ -1,3 +1,12 @@
+import os
+
+# Valores exclusivamente de teste para permitir importar a aplicação sem .env.
+# Variáveis reais do ambiente, quando presentes, continuam tendo precedência.
+os.environ.setdefault("POSTGRES_PASSWORD", "test-only-password")
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-jwt-secret-key-not-for-production")
+os.environ.setdefault("MONGODB_URL", "mongodb://localhost:27017")
+os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost/")
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
