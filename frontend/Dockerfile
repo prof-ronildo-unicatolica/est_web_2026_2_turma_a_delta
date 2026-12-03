@@ -1,12 +1,3 @@
-# ─── Stage 1: Build ──────────────────────────────────────
-FROM node:20-alpine AS builder
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-
-RUN npm ci --silent
-# ─── Stage 1: Build ──────────────────────────────────────
 FROM node:20-alpine AS builder
 
 WORKDIR /app
@@ -21,7 +12,6 @@ COPY src/ ./src/
 
 RUN npm run build
 
-# ─── Stage 2: Serve ──────────────────────────────────────
 FROM nginx:alpine AS runner
 
 RUN rm /etc/nginx/conf.d/default.conf
