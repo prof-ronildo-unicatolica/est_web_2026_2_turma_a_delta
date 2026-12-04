@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta, timezone
 
 import jwt
+
+from app.core.config import settings
 from app.core.security import (
     create_access_token,
     decode_token,
     hash_password,
     verify_password,
 )
-from app.core.config import settings
 
 
 def test_hash_e_verify_password():

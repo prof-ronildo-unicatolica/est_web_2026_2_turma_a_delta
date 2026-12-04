@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.core.rabbitmq import QUEUE_AUDITORIA, QUEUE_SOLICITACOES_RESERVA, publish_event
-from datetime import datetime, timezone
 from app.models.quarto import Quarto
 from app.models.reserva import Reserva
 from app.models.usuario import Usuario

@@ -18,7 +18,6 @@ from app.api.v1.reservas import (
 from app.models.reserva import Reserva
 from app.schemas.reserva import ReservaCreateSchema
 
-
 # ============================================================
 # FIXTURES
 # ============================================================
