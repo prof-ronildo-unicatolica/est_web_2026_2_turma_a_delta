@@ -10,7 +10,6 @@ from app.core.database import get_db
 from app.core.security import decode_token
 from app.models.usuario import Usuario
 
-
 bearer_scheme = HTTPBearer(
     description="Informe o JWT retornado por POST /api/v1/auth/login.",
     auto_error=True,

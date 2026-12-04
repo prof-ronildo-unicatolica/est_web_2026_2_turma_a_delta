@@ -12,14 +12,6 @@ from app.models.comodidade import Comodidade
 from app.models.hotel import Hotel
 from app.models.quarto import Quarto
 from app.models.usuario import Usuario
-from app.services.hotel_service import (
-    CidadeNaoEncontradaError,
-    ComodidadeNaoEncontradaError,
-    HotelComQuartosError,
-    HotelNaoEncontradoError,
-    HotelService,
-    hotel_para_resposta,
-)
 from app.schemas.catalogo import (
     CidadeCreateSchema,
     CidadeResponseSchema,
@@ -29,6 +21,14 @@ from app.schemas.catalogo import (
     HotelResponseSchema,
     QuartoCreateSchema,
     QuartoResponseSchema,
+)
+from app.services.hotel_service import (
+    CidadeNaoEncontradaError,
+    ComodidadeNaoEncontradaError,
+    HotelComQuartosError,
+    HotelNaoEncontradoError,
+    HotelService,
+    hotel_para_resposta,
 )
 
 router = APIRouter(tags=["Catálogo"])

@@ -9,7 +9,6 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models.usuario import Usuario
 from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
 
-
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 

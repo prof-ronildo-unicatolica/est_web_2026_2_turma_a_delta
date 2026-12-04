@@ -1,4 +1,3 @@
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy.orm import Session, joinedload
@@ -6,7 +5,6 @@ from sqlalchemy.orm import Session, joinedload
 from app.models.avaliacao import Avaliacao
 from app.models.hotel import Hotel
 from app.models.hotel_comodidade import HotelComodidade
-from app.models.quarto import Quarto
 from app.repositories.mongo.catalogo_repository import CatalogoRepository
 
 

@@ -1,11 +1,9 @@
 import pytest
-
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.main import app
 from app.schemas.usuario import UsuarioCreate
-
 
 client = TestClient(app)
 
