@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -150,6 +151,20 @@ def cancelar_reserva(
     if reserva.status == "Cancelada":
         return reserva
 
+    # O prazo já é definido na criação: dois dias antes do check-in.
+    # A data-limite é inclusiva para o direito ao reembolso.
+    tarifa_tipo = getattr(reserva, "tarifa_tipo", "Reembolsavel")
+    valor_total = getattr(reserva, "valor_total", Decimal("0.00")) or Decimal("0.00")
+    data_limite = getattr(reserva, "data_limite_cancelamento", None)
+
+    if tarifa_tipo == "Nao Reembolsavel":
+        multa = valor_total
+    elif data_limite is not None and date.today() > data_limite:
+        multa = valor_total
+    else:
+        multa = Decimal("0.00")
+
+    reserva.valor_multa_cancelamento = multa
     reserva.status = "Cancelada"
     db.commit()
     db.refresh(reserva)

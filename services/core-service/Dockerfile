@@ -27,6 +27,7 @@ RUN poetry install --no-interaction --no-ansi --no-root
 # Copia somente os arquivos necessários da aplicação
 COPY app/ ./app/
 COPY alembic/ ./alembic/
+COPY tests/ ./tests/
 COPY alembic.ini ./
 
 EXPOSE 8000
