@@ -1,6 +1,6 @@
 
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -550,4 +550,49 @@ def test_administrador_pode_cancelar_reserva_alheia(db):
     )
 
     assert resultado.status == "Cancelada"
+    db.commit.assert_called_once()
+
+
+def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+    reserva = SimpleNamespace(
+        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today(),
+        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+    )
+    db.scalar.return_value = reserva
+
+    resultado = cancelar_reserva(reserva.id, db, usuario)
+
+    assert resultado.status == "Cancelada"
+    assert resultado.valor_multa_cancelamento == Decimal("0.00")
+    db.commit.assert_called_once()
+
+
+def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+    reserva = SimpleNamespace(
+        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today() - timedelta(days=1),
+        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+    )
+    db.scalar.return_value = reserva
+
+    resultado = cancelar_reserva(reserva.id, db, usuario)
+
+    assert resultado.status == "Cancelada"
+    assert resultado.valor_multa_cancelamento == Decimal("450.00")
+    db.commit.assert_called_once()
+
+
+def test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral(db, usuario):
+    reserva = SimpleNamespace(
+        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+        tarifa_tipo="Nao Reembolsavel", data_limite_cancelamento=None,
+        valor_total=Decimal("300.00"), valor_multa_cancelamento=Decimal("0.00"),
+    )
+    db.scalar.return_value = reserva
+
+    resultado = cancelar_reserva(reserva.id, db, usuario)
+
+    assert resultado.status == "Cancelada"
+    assert resultado.valor_multa_cancelamento == Decimal("300.00")
     db.commit.assert_called_once()
