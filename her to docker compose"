@@ -1,0 +1,14 @@
+ docker-compose.yml                             |  49 [32m+++[m[31m-[m
+ frontend/nginx.conf                            |  28 [32m+[m[31m-[m
+ services/core-service/alembic/env.py           |  40 [32m+[m[31m--[m
+ .../6f6ed07a0a27_cria_tabela_outbox_events.py  |  50 [32m++++[m
+ services/core-service/app/api/v1/reservas.py   | 258 [32m++++++++++++++[m[31m----[m
+ services/core-service/app/models/__init__.py   |   2 [32m+[m
+ .../core-service/app/models/outbox_event.py    |  71 [32m+++++[m
+ .../app/services/outbox_service.py             | 110 [32m++++++++[m
+ .../app/workers/outbox_publisher.py            |  41 [32m+++[m
+ services/core-service/poetry.lock              |  36 [32m++[m[31m-[m
+ services/core-service/pyproject.toml           |   1 [32m+[m
+ services/core-service/tests/conftest.py        |  54 [32m+++[m[31m-[m
+ .../core-service/tests/test_outbox_service.py  | 160 [32m+++++++++++[m
+ 13 files changed, 799 insertions(+), 101 deletions(-)
