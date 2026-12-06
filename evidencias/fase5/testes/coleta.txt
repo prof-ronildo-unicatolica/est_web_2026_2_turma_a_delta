@@ -1,0 +1,82 @@
+tests/test_api.py::test_rota_principal
+tests/test_api.py::test_documentacao_openapi
+tests/test_api.py::test_cancelamento_usa_patch
+tests/test_api.py::test_cadastro_publico_rejeita_campo_administrativo
+tests/test_auth_basico.py::test_hash_e_verify_password
+tests/test_auth_basico.py::test_create_e_decode_token
+tests/test_auth_basico.py::test_token_expirado_e_rejeitado
+tests/test_catalogo_schemas.py::test_hotel_response_exposes_complete_city_and_comodidades
+tests/test_catalogo_schemas.py::test_hotel_create_accepts_comodidade_ids
+tests/test_catalogo_sync_service.py::test_construir_documento_hotel_com_dados_completos
+tests/test_catalogo_sync_service.py::test_construir_documento_rejeita_hotel_sem_localizacao
+tests/test_catalogo_sync_service.py::test_construir_documento_ignora_associacao_sem_comodidade
+tests/test_catalogo_sync_service.py::test_construir_documento_sem_quartos_e_avaliacoes
+tests/test_catalogo_sync_service.py::test_construir_documento_calcula_media_e_ordena_avaliacoes
+tests/test_catalogo_sync_service.py::test_carregar_hotel_consulta_com_relacionamentos
+tests/test_catalogo_sync_service.py::test_carregar_hotel_retorna_none_quando_nao_encontrado
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_publica_documento_no_catalogo
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_rejeita_hotel_inexistente
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_propagada_erro_de_localizacao
+tests/test_hotel_service.py::test_cidade_service_cria_com_nome_e_estado_normalizados
+tests/test_hotel_service.py::test_cidade_service_rejeita_nome_duplicado
+tests/test_hotel_service.py::test_cidade_service_lista_cidades
+tests/test_hotel_service.py::test_hotel_service_cria_hotel_com_comodidades_sem_duplicar
+tests/test_hotel_service.py::test_hotel_service_cria_hotel_sem_comodidades
+tests/test_hotel_service.py::test_hotel_service_rejeita_cidade_inexistente_ao_criar
+tests/test_hotel_service.py::test_hotel_service_rejeita_comodidade_inexistente
+tests/test_hotel_service.py::test_validar_comodidades_retorna_quando_lista_vazia
+tests/test_hotel_service.py::test_hotel_service_lista_com_filtros
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[0]
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[6]
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[-1]
+tests/test_hotel_service.py::test_hotel_service_rejeita_cidade_inexistente_ao_listar
+tests/test_hotel_service.py::test_hotel_service_obtem_hotel_existente
+tests/test_hotel_service.py::test_hotel_service_rejeita_hotel_inexistente
+tests/test_hotel_service.py::test_hotel_service_atualiza_hotel
+tests/test_hotel_service.py::test_hotel_service_atualizacao_rejeita_cidade_inexistente
+tests/test_hotel_service.py::test_hotel_service_remove_hotel_sem_quartos
+tests/test_hotel_service.py::test_hotel_service_nao_remove_hotel_com_quartos
+tests/test_hotel_service.py::test_hotel_para_resposta_converte_relacionamentos
+tests/test_reservas.py::test_schema_rejeita_checkout_igual_checkin
+tests/test_reservas.py::test_schema_rejeita_checkout_anterior_checkin
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[0]
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[-1]
+tests/test_reservas.py::test_schema_rejeita_quantidade_criancas_negativa[-1]
+tests/test_reservas.py::test_schema_rejeita_quantidade_bebes_negativa[-1]
+tests/test_reservas.py::test_criar_reserva_calcula_valor_e_limite_cancelamento[asyncio]
+tests/test_reservas.py::test_criar_reserva_tarifa_nao_reembolsavel[asyncio]
+tests/test_reservas.py::test_criar_reserva_quarto_inexistente[asyncio]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_adultos[asyncio]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_criancas[asyncio]
+tests/test_reservas.py::test_criar_reserva_quarto_indisponivel[asyncio]
+tests/test_reservas.py::test_usuario_nao_consulta_reserva_de_outra_pessoa
+tests/test_reservas.py::test_administrador_pode_consultar_reserva_alheia
+tests/test_reservas.py::test_listar_reservas_filtra_por_usuario
+tests/test_reservas.py::test_administrador_pode_listar_reservas
+tests/test_reservas.py::test_cancelar_reserva_atualiza_status
+tests/test_reservas.py::test_cancelar_reserva_ja_cancelada_nao_repete_commit
+tests/test_reservas.py::test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa
+tests/test_reservas.py::test_administrador_pode_cancelar_reserva_alheia
+tests/test_reservas.py::test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa
+tests/test_reservas.py::test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral
+tests/test_reservas.py::test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/starlette/testclient.py:41
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+.venv/lib/python3.14/site-packages/fastapi/routing.py:211: 45 warnings
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/fastapi/routing.py:211: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+
+.venv/lib/python3.14/site-packages/starlette/_utils.py:42
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/_utils.py:42: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(obj) or (
+
+.venv/lib/python3.14/site-packages/starlette/_utils.py:43
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/_utils.py:43: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    callable(obj) and asyncio.iscoroutinefunction(obj.__call__)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+62 tests collected in 0.11s

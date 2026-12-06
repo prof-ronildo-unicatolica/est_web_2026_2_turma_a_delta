@@ -1,0 +1,17 @@
+                 List of tables
+ Schema |        Name         | Type  |  Owner   
+--------+---------------------+-------+----------
+ public | alembic_version     | table | postgres
+ public | avaliacoes          | table | postgres
+ public | cidades             | table | postgres
+ public | comodidades         | table | postgres
+ public | hoteis              | table | postgres
+ public | hotel_comodidades   | table | postgres
+ public | quartos             | table | postgres
+ public | reserva_servicos    | table | postgres
+ public | reservas            | table | postgres
+ public | servicos_adicionais | table | postgres
+ public | tarifas_temporada   | table | postgres
+ public | usuarios            | table | postgres
+(12 rows)
+
