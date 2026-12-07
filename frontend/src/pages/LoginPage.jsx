@@ -2,13 +2,18 @@
 import { useAuth } from '../auth/authContext'
 import { Link, Redirect } from '../router/Router'
 import { useSearchParams } from '../router/hooks'
-
 import CampoSenha from '../components/auth/CampoSenha'
 import CampoTexto from '../components/auth/CampoTexto'
 import RegrasSenha from '../components/auth/RegrasSenha'
 
 import useLoginForm from '../hooks/useLoginForm'
 import { destinoPosLogin, regrasSenha } from '../utils/authValidation'
+
+function textoBotaoAutenticacao(enviando, modo) {
+  if (enviando) return 'Aguarde...'
+  if (modo === 'login') return 'Entrar na minha conta'
+  return 'Criar minha conta'
+}
 
 export default function LoginPage() {
   const { user } = useAuth()
@@ -266,11 +271,7 @@ export default function LoginPage() {
                 className="btn btn-primary w-100 auth-submit"
                 disabled={enviando}
               >
-                {enviando
-                  ? 'Aguarde...'
-                  : modo === 'login'
-                    ? 'Entrar na minha conta'
-                    : 'Criar minha conta'}
+                {textoBotaoAutenticacao(enviando, modo)}
               </button>
             </form>
 

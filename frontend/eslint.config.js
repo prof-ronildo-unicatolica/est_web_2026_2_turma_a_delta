@@ -35,6 +35,7 @@ export default defineConfig([
     },
 
     rules: {
+      "no-nested-ternary": "error",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
     },
