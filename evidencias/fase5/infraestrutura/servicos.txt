@@ -1,0 +1,7 @@
+postgres
+rabbitmq
+mongodb
+core-service
+reservation-worker
+audit-worker
+frontend

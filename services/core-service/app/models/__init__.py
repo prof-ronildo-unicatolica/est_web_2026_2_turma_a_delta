@@ -9,6 +9,7 @@ from app.models.reserva_servico import ReservaServico
 from app.models.servico_adicional import ServicoAdicional
 from app.models.tarifa_temporada import TarifaTemporada
 from app.models.usuario import Usuario
+from app.models.outbox_event import OutboxEvent
 
 __all__ = [
     "Usuario",
@@ -22,4 +23,5 @@ __all__ = [
     "Avaliacao",
     "ServicoAdicional",
     "ReservaServico",
+    "OutboxEvent"
 ]

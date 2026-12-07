@@ -1,0 +1,15 @@
+{
+  databases: [
+    { name: 'admin', sizeOnDisk: Long('102400'), empty: false },
+    { name: 'config', sizeOnDisk: Long('12288'), empty: false },
+    {
+      name: 'hotel_mongo_dev',
+      sizeOnDisk: Long('69632'),
+      empty: false
+    },
+    { name: 'local', sizeOnDisk: Long('73728'), empty: false }
+  ],
+  totalSize: Long('258048'),
+  totalSizeMb: Long('0'),
+  ok: 1
+}

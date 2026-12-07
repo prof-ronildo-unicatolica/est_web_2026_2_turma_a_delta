@@ -1,0 +1,79 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-8.4.2, pluggy-1.6.0
+rootdir: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+configfile: pytest.ini
+plugins: cov-7.1.0, anyio-4.15.1
+collected 62 items
+
+tests/test_api.py ....                                                   [  6%]
+tests/test_auth_basico.py ...                                            [ 11%]
+tests/test_catalogo_schemas.py ..                                        [ 14%]
+tests/test_catalogo_sync_service.py ..........                           [ 30%]
+tests/test_hotel_service.py ....................                         [ 62%]
+tests/test_reservas.py .......................                           [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/starlette/testclient.py:41
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+.venv/lib/python3.14/site-packages/fastapi/routing.py:211: 45 warnings
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/fastapi/routing.py:211: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+
+.venv/lib/python3.14/site-packages/starlette/_utils.py:42
+tests/test_api.py::test_rota_principal
+tests/test_api.py::test_documentacao_openapi
+tests/test_api.py::test_cancelamento_usa_patch
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/_utils.py:42: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(obj) or (
+
+.venv/lib/python3.14/site-packages/starlette/_utils.py:43
+  /workspaces/est_web_2026_2_turma_a_delta/services/core-service/.venv/lib/python3.14/site-packages/starlette/_utils.py:43: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    callable(obj) and asyncio.iscoroutinefunction(obj.__call__)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspaces/est_web_2026_2_turma_a_delta/evidencias/fase5/testes/junit.xml -
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                            Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------
+app/api/deps.py                                    30     17    43%   20, 32-48, 55-60
+app/api/v1/auth.py                                 38     20    47%   22-51, 57-67, 73, 79
+app/api/v1/catalogo.py                            135     94    30%   39, 52-69, 82-104, 116-141, 149, 162-175, 185-196, 201-205, 218-236, 249-267, 279-284, 292, 307-337
+app/api/v1/health.py                               23     15    35%   16-43
+app/api/v1/reservas.py                             72      0   100%
+app/core/config.py                                 17      0   100%
+app/core/database.py                               13      5    62%   14-18, 26
+app/core/mongo.py                                  21     11    48%   34, 44-70
+app/core/rabbitmq.py                               13      6    54%   13-18
+app/core/security.py                               24      4    83%   17, 24, 27-28
+app/core/seed_catalogo.py                          39     32    18%   11-93
+app/core/seed_mongo.py                             17     11    35%   11-28
+app/main.py                                        29      6    79%   19-24
+app/models/__init__.py                             12      0   100%
+app/models/avaliacao.py                            21      0   100%
+app/models/base.py                                  3      0   100%
+app/models/cidade.py                               15      0   100%
+app/models/comodidade.py                           12      0   100%
+app/models/hotel.py                                21      0   100%
+app/models/hotel_comodidade.py                     13      0   100%
+app/models/quarto.py                               20      0   100%
+app/models/reserva.py                              32      0   100%
+app/models/reserva_servico.py                      17      0   100%
+app/models/servico_adicional.py                    15      0   100%
+app/models/tarifa_temporada.py                     19      0   100%
+app/models/usuario.py                              16      0   100%
+app/repositories/cidade_repository.py              21     11    48%   12, 20-30, 33-34, 37, 40-41
+app/repositories/hotel_repository.py               59     40    32%   17, 21, 34-50, 62-78, 81-90, 93-94, 97-102, 105-106, 115-122, 125
+app/repositories/mongo/catalogo_repository.py      15      6    60%   10, 17, 27, 35, 42-43
+app/schemas/catalogo.py                            28      0   100%
+app/schemas/reserva.py                             21      0   100%
+app/schemas/usuario.py                             17      1    94%   17
+app/services/catalogo_sync_service.py              45      0   100%
+app/services/hotel_service.py                      73      0   100%
+-----------------------------------------------------------------------------
+TOTAL                                             966    279    71%
+Coverage XML written to file ../../evidencias/fase5/cobertura/coverage.xml
+======================= 62 passed, 51 warnings in 1.40s ========================
