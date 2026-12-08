@@ -1,0 +1,11 @@
+ M frontend/e2e/consulta.spec.js
+ M frontend/eslint.config.js
+ M frontend/src/api/http.js
+ M frontend/src/components/HoteisRaw.jsx
+ M frontend/src/components/Navbar.jsx
+ M frontend/src/pages/HomePage.jsx
+ M frontend/src/pages/ReservaStatusPage.jsx
+ M frontend/src/utils/authValidation.js
+?? evidencias/fase7/
+?? frontend/tests/authValidation.performance.test.js
+?? sonar-project.properties

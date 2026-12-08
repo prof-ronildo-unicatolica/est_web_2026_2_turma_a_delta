@@ -42,7 +42,7 @@ export default function ReservaStatusPage() {
       }
     }
 
-    consultar()
+    void consultar()
     return () => {
       cancelado = true
       clearTimeout(timer)

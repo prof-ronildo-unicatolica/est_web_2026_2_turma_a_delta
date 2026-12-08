@@ -5,7 +5,12 @@ import {
   mensagemDeFalhaDeConexao,
 } from './errorHandler'
 
-const BASE_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '')
+const baseUrl = import.meta.env.VITE_API_URL || '/api/v1'
+let urlNormalizada = baseUrl
+while (urlNormalizada.endsWith('/')) {
+  urlNormalizada = urlNormalizada.slice(0, -1)
+}
+const BASE_URL = urlNormalizada
 
 // Mantém os exports históricos para não quebrar os imports existentes.
 export { tokenStore, ApiError, mensagemDeErro }

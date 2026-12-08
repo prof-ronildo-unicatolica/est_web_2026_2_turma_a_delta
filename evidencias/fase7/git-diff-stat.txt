@@ -1,0 +1,9 @@
+ frontend/e2e/consulta.spec.js            |  1 -
+ frontend/eslint.config.js                | 11 +++++----
+ frontend/src/api/http.js                 |  7 +++++-
+ frontend/src/components/HoteisRaw.jsx    |  2 +-
+ frontend/src/components/Navbar.jsx       | 41 +++++++++++++++++++++++++-------
+ frontend/src/pages/HomePage.jsx          |  2 +-
+ frontend/src/pages/ReservaStatusPage.jsx |  2 +-
+ frontend/src/utils/authValidation.js     | 19 ++++++++++++---
+ 8 files changed, 64 insertions(+), 21 deletions(-)

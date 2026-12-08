@@ -29,7 +29,6 @@ test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ 
   const loginData = await loginResponse.json();
   expect(loginData.access_token).toBeTruthy();
 
-  const hotelId = '01a25284-59c8-74bc-aeea-1ffed7b5683d';
   const quartoId = '01a25284-59cc-7159-b5e7-3cc867bc1b04';
 
   const checkin = new Date();

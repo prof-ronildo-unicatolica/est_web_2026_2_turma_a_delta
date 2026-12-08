@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, NavLink } from '../router/Router'
 import { useAuth } from '../auth/authContext'
@@ -7,13 +6,22 @@ export default function Navbar() {
   const { user, logout } = useAuth()
   const [aberto, setAberto] = useState(false)
 
+  function fecharMenu() {
+    setAberto(false)
+  }
+
+  function sair() {
+    fecharMenu()
+    logout()
+  }
+
   return (
     <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
       <div className="container">
         <Link
           className="navbar-brand brand"
           to="/"
-          onClick={() => setAberto(false)}
+          onClick={fecharMenu}
         >
           MeuCheckin
         </Link>
@@ -32,18 +40,26 @@ export default function Navbar() {
         <div
           className={`collapse navbar-collapse ${aberto ? 'show' : ''}`}
           id="menu-principal"
-          onClick={() => setAberto(false)}
         >
           <ul className="navbar-nav me-auto">
             <li className="nav-item">
-              <NavLink className="nav-link" to="/" end>
+              <NavLink
+                className="nav-link"
+                to="/"
+                end
+                onClick={fecharMenu}
+              >
                 Buscar hotéis
               </NavLink>
             </li>
 
             {user && !user.is_admin && (
               <li className="nav-item">
-                <NavLink className="nav-link" to="/minhas-reservas">
+                <NavLink
+                  className="nav-link"
+                  to="/minhas-reservas"
+                  onClick={fecharMenu}
+                >
                   Minhas reservas
                 </NavLink>
               </li>
@@ -51,7 +67,11 @@ export default function Navbar() {
 
             {user?.is_admin && (
               <li className="nav-item">
-                <NavLink className="nav-link" to="/admin">
+                <NavLink
+                  className="nav-link"
+                  to="/admin"
+                  onClick={fecharMenu}
+                >
                   Painel administrativo
                 </NavLink>
               </li>
@@ -71,20 +91,25 @@ export default function Navbar() {
                 <button
                   type="button"
                   className="btn btn-outline-light btn-sm"
-                  onClick={logout}
+                  onClick={sair}
                 >
                   Sair
                 </button>
               </>
             ) : (
               <>
-                <Link className="btn btn-outline-light btn-sm" to="/login">
+                <Link
+                  className="btn btn-outline-light btn-sm"
+                  to="/login"
+                  onClick={fecharMenu}
+                >
                   Entrar
                 </Link>
 
                 <Link
                   className="btn btn-light btn-sm"
                   to="/login?modo=cadastro"
+                  onClick={fecharMenu}
                 >
                   Cadastrar-se
                 </Link>

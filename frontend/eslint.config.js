@@ -1,4 +1,3 @@
-
 import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
 import globals from "globals";
@@ -12,13 +11,11 @@ export default defineConfig([
   },
   {
     files: ["**/*.{js,jsx}"],
-
     extends: [
       js.configs.recommended,
       reactX.configs.recommended,
       reactRefresh.configs.vite(),
     ],
-
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -29,15 +26,19 @@ export default defineConfig([
         },
       },
     },
-
     plugins: {
       "react-hooks": reactHooks,
     },
-
     rules: {
       "no-nested-ternary": "error",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
+    },
+  },
+  {
+    files: ["e2e/**/*.js", "playwright.config.js"],
+    languageOptions: {
+      globals: globals.node,
     },
   },
 ]);

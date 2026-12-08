@@ -45,7 +45,7 @@ export default function HoteisRaw() {
 
   useEffect(() => {
     const controller = new AbortController()
-    carregar(controller.signal)
+    void carregar(controller.signal)
     return () => controller.abort()
   }, [carregar, tentativa])
 

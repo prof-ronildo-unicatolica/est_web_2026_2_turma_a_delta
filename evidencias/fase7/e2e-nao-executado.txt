@@ -1,0 +1,12 @@
+Testes E2E: NÃO EXECUTADOS
+
+Motivo:
+O Docker Compose não conseguiu carregar a configuração por ausência de variáveis obrigatórias no ambiente:
+JWT_SECRET_KEY, MONGODB_URL, POSTGRES_PASSWORD, RABBITMQ_PASSWORD e MONGO_ROOT_PASSWORD.
+
+Verificação adicional:
+Frontend em http://localhost:5173: indisponível (HTTP 000).
+API em http://localhost:8000/health: indisponível (HTTP 000).
+
+A configuração do Playwright e a dependência @playwright/test estão presentes.
+Nenhum resultado E2E foi considerado aprovado ou reprovado.

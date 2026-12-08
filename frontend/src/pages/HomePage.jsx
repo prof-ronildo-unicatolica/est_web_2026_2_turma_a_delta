@@ -435,7 +435,7 @@ function HomePageContent({ params, setParams }) {
       }
     }
 
-    carregarDados()
+    void carregarDados()
 
     return () => {
       ativo = false

@@ -1,0 +1,22 @@
+Projeto: est-web-2026-2-turma-a-delta
+Data: 08/12/2026
+Status da análise: SUCCESS
+Analysis ID: a1fd2e12-d398-4b72-b5ca-02e9d041c4c7
+Avisos do processamento: 1
+
+Indicadores antes:
+Bugs: 3
+Code Smells: 3
+Vulnerabilidades: 0
+Security Hotspots: 0
+Cobertura: 0.0%
+
+Indicadores depois:
+Bugs: 0
+Code Smells: 0
+Vulnerabilidades: 0
+Security Hotspots: 0
+Cobertura: 0.0%
+Apontamentos abertos: 0
+
+Resultado: os seis apontamentos iniciais foram eliminados.
