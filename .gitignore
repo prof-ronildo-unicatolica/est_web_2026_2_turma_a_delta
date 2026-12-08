@@ -24,6 +24,17 @@ npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Playwright
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+
+# Evidências temporárias e arquivos grandes
+evidencias/fase6/test-results/
+evidencias/fase6/videos/
+evidencias/fase6/traces/
+
 # Variáveis de ambiente e segredos
 .env
 .env.*
@@ -51,5 +62,8 @@ Thumbs.db
 *.sln
 *.swp
 *.db
+
+# Relatorio HTML gerado pelo Playwright
+evidencias/fase6/relatorio-html/
 
 _raw/
