@@ -1,0 +1,132 @@
+<testsuites id="" name="" tests="10" failures="0" skipped="0" errors="0" time="40.929874000000005">
+<testsuite name="administracao.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.128" errors="0">
+<testcase name="Administração: cliente não autorizado é bloqueado na interface e na API" classname="administracao.spec.js" time="3.128">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/administracao-Administraçã-6a8e6-ueado-na-interface-e-na-API-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/administracao-Administraçã-6a8e6-ueado-na-interface-e-na-API-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/administracao-Administraçã-6a8e6-ueado-na-interface-e-na-API-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="cadastro.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.064" errors="0">
+<testcase name="Cadastro: usuário cria conta e é autenticado" classname="cadastro.spec.js" time="3.064">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/cadastro-Cadastro-usuário-cria-conta-e-é-autenticado-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/cadastro-Cadastro-usuário-cria-conta-e-é-autenticado-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/cadastro-Cadastro-usuário-cria-conta-e-é-autenticado-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="cancelamento.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="8.012" errors="0">
+<testcase name="Cancelamento: usuário cancela uma reserva não reembolsável" classname="cancelamento.spec.js" time="8.012">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="checkout.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.735" errors="0">
+<testcase name="Checkout: usuário configura hospedagem e visualiza orçamento" classname="checkout.spec.js" time="3.735">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="consulta.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.181" errors="0">
+<testcase name="Consulta: usuário visualiza suas reservas e filtra por status" classname="consulta.spec.js" time="3.181">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="detalhes.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.682" errors="0">
+<testcase name="Detalhes: usuário consulta hotel, comodidades e quartos" classname="detalhes.spec.js" time="0.682">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="filtros.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.552" errors="0">
+<testcase name="Filtros: usuário aplica e limpa filtros de hospedagem" classname="filtros.spec.js" time="2.552">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/filtros-Filtros-usuário-aplica-e-limpa-filtros-de-hospedagem-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/filtros-Filtros-usuário-aplica-e-limpa-filtros-de-hospedagem-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/filtros-Filtros-usuário-aplica-e-limpa-filtros-de-hospedagem-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="login.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.066" errors="0">
+<testcase name="Login: usuário existente acessa sua conta" classname="login.spec.js" time="3.066">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/login-Login-usuário-existente-acessa-sua-conta-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/login-Login-usuário-existente-acessa-sua-conta-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/login-Login-usuário-existente-acessa-sua-conta-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="pesquisa.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.154" errors="0">
+<testcase name="Pesquisa: usuário encontra hotéis por cidade e categoria" classname="pesquisa.spec.js" time="2.154">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="reserva.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="6.928" errors="0">
+<testcase name="Reserva: usuário cria e acompanha uma reserva até a confirmação" classname="reserva.spec.js" time="6.928">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|../test-results/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/video.webm]]
+
+[[ATTACHMENT|../test-results/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
