@@ -67,3 +67,6 @@ Thumbs.db
 evidencias/fase6/relatorio-html/
 
 _raw/
+
+# SonarQube temporarios
+/.scannerwork/
