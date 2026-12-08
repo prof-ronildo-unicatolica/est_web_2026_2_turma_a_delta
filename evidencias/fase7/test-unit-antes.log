@@ -1,0 +1,19 @@
+
+> frontend@0.0.0 test:unit
+> node --test tests/*.test.js
+
+✔ valida e-mail obrigatório e formato (1.039851ms)
+✔ aplica os requisitos de senha do cadastro (1.100093ms)
+✔ valida nome e confirmação no cadastro (1.051703ms)
+✔ não exige nome ou confirmação no login (0.205614ms)
+✔ bloqueia redirecionamento externo e preserva rotas permitidas (0.25729ms)
+✔ mantém mensagens específicas de autenticação (0.168945ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.337295
+exit=0

@@ -1,13 +1,26 @@
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 function tamanhoEmBytes(value) {
   return new TextEncoder().encode(value).length
+}
+
+function emailValido(email) {
+  const arroba = email.indexOf('@')
+
+  if (arroba <= 0 || arroba !== email.lastIndexOf('@')) return false
+
+  for (const caractere of email) {
+    if (caractere.trim() === '') return false
+  }
+
+  const dominio = email.slice(arroba + 1)
+  const ponto = dominio.indexOf('.')
+
+  return ponto > 0 && ponto < dominio.length - 1
 }
 
 export function validarEmail(value) {
   const email = value.trim()
   if (!email) return 'Informe o e-mail.'
-  if (!EMAIL_RE.test(email)) return 'E-mail inválido.'
+  if (!emailValido(email)) return 'E-mail inválido.'
   return ''
 }
 

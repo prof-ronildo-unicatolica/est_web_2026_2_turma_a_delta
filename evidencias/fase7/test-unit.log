@@ -1,0 +1,25 @@
+
+> frontend@0.0.0 test:unit
+> node --test tests/*.test.js
+
+✔ aceita e-mail válido com espaços externos (1.045142ms)
+✔ rejeita e-mail sem arroba (0.161151ms)
+✔ rejeita e-mail com mais de um arroba (4.194662ms)
+✔ rejeita domínio sem ponto (0.16035ms)
+✔ rejeita domínio com ponto no início ou no final (0.261929ms)
+✔ rejeita espaços internos (0.147045ms)
+✔ rejeita entradas extensas sem custo de backtracking (7.978415ms)
+✔ valida e-mail obrigatório e formato (1.052035ms)
+✔ aplica os requisitos de senha do cadastro (1.172015ms)
+✔ valida nome e confirmação no cadastro (1.286562ms)
+✔ não exige nome ou confirmação no login (0.172051ms)
+✔ bloqueia redirecionamento externo e preserva rotas permitidas (0.26227ms)
+✔ mantém mensagens específicas de autenticação (0.172402ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.911069

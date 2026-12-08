@@ -1,8 +1,8 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '../router/Router'
 import { useSearchParams } from '../router/hooks'
 import { catalogoApi } from '../api/services'
+import { validarDatasBusca } from '../utils/searchValidation.js'
 
 function numero(valor, padrao = 0) {
   const convertido = Number(valor)
@@ -158,19 +158,6 @@ function chaveComodidade(item, indice) {
     : item?.id ?? item?.nome ?? 'comodidade'
 
   return `${identificador}-${indice}`
-}
-
-function validarDatasBusca(form, hoje) {
-  if (form.checkin && !form.checkout) return 'Informe a data de saída.'
-  if (!form.checkin && form.checkout) return 'Informe a data de entrada.'
-  if (form.checkin && form.checkin < hoje) {
-    return 'A data de entrada não pode ser anterior a hoje.'
-  }
-  if (form.checkin && form.checkout && form.checkout <= form.checkin) {
-    return 'A data de saída deve ser posterior à entrada.'
-  }
-
-  return ''
 }
 
 function HotelLoadingCards() {
@@ -381,6 +368,9 @@ function HomePageContent({ params, setParams }) {
   const hoje = hojeISO()
   const query = params.toString() ? `?${params.toString()}` : ''
 
+  const erroCheckin = erroForm.includes('entrada')
+  const erroCheckout = erroForm.includes('saída')
+
   const quantidadeHospedes =
     form.adultos + form.criancas + form.bebes
 
@@ -435,7 +425,7 @@ function HomePageContent({ params, setParams }) {
       }
     }
 
-    carregarDados()
+    void carregarDados()
 
     return () => {
       ativo = false
@@ -565,6 +555,8 @@ function HomePageContent({ params, setParams }) {
                   className="form-control"
                   min={hoje}
                   value={form.checkin}
+                  aria-invalid={erroCheckin}
+                  aria-describedby={erroCheckin ? 'erro-datas-busca' : undefined}
                   onChange={(event) => {
                     const valor = event.target.value
 
@@ -595,6 +587,8 @@ function HomePageContent({ params, setParams }) {
                       : hoje
                   }
                   value={form.checkout}
+                  aria-invalid={erroCheckout}
+                  aria-describedby={erroCheckout ? 'erro-datas-busca' : undefined}
                   onChange={(event) =>
                     alterarCampo('checkout', event.target.value)
                   }
@@ -682,7 +676,11 @@ function HomePageContent({ params, setParams }) {
             </div>
 
             {erroForm && (
-              <div className="alert alert-warning mt-3 mb-0" role="alert">
+              <div
+                id="erro-datas-busca"
+                className="alert alert-warning mt-3 mb-0"
+                role="alert"
+              >
                 {erroForm}
               </div>
             )}
