@@ -9,7 +9,9 @@ export default function CampoTexto({
   tocado,
   extra = {},
 }) {
-  const classeValidacao = erro ? 'is-invalid' : tocado ? 'is-valid' : ''
+  let classeValidacao = ''
+  if (erro) classeValidacao = 'is-invalid'
+  else if (tocado) classeValidacao = 'is-valid'
 
   return (
     <div className="mb-3">

@@ -141,17 +141,104 @@ function fotoDoHotel(hotel) {
   return FOTOS_HOTEIS[indice]
 }
 
+function listarComodidades(hotel) {
+  if (Array.isArray(hotel?.comodidades)) return hotel.comodidades
+  if (Array.isArray(hotel?.facilidades)) return hotel.facilidades
+  return []
+}
+
+function nomeComodidade(item) {
+  if (typeof item === 'string') return item
+  return item?.nome ?? ''
+}
+
+function chaveComodidade(item, indice) {
+  const identificador = typeof item === 'string'
+    ? item
+    : item?.id ?? item?.nome ?? 'comodidade'
+
+  return `${identificador}-${indice}`
+}
+
+function validarDatasBusca(form, hoje) {
+  if (form.checkin && !form.checkout) return 'Informe a data de saída.'
+  if (!form.checkin && form.checkout) return 'Informe a data de entrada.'
+  if (form.checkin && form.checkin < hoje) {
+    return 'A data de entrada não pode ser anterior a hoje.'
+  }
+  if (form.checkin && form.checkout && form.checkout <= form.checkin) {
+    return 'A data de saída deve ser posterior à entrada.'
+  }
+
+  return ''
+}
+
+function HotelLoadingCards() {
+  return (
+    <>
+      <p className="visually-hidden" role="status">Carregando hospedagens...</p>
+      <div className="row g-4" aria-hidden="true">
+        {[1, 2, 3].map((item) => (
+          <div className="col-12 col-md-6 col-lg-4" key={item}>
+            <div className="card border-0 shadow-sm h-100">
+              <div
+                className="placeholder-glow"
+                style={{ height: '190px', background: '#e9ecef' }}
+              />
+              <div className="card-body">
+                <span className="placeholder col-8 mb-3" />
+                <span className="placeholder col-5 mb-3" />
+                <span className="placeholder col-12 mb-3" />
+                <span className="placeholder col-6" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function HotelGrid({ hoteis, quartos, query }) {
+  return (
+    <div className="row g-4">
+      {hoteis.map((hotel) => (
+        <div className="col-12 col-md-6 col-lg-4" key={hotel.id}>
+          <HotelCard hotel={hotel} quartos={quartos} query={query} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function EmptyHotelResults({ onClear }) {
+  return (
+    <div className="text-center py-5 px-3 border rounded bg-light">
+      <div className="display-4 mb-3" aria-hidden="true">
+        🏨
+      </div>
+
+      <h3 className="h5 fw-bold">Nenhum hotel encontrado</h3>
+
+      <p className="text-secondary mb-3">
+        Não encontramos hospedagens com os filtros selecionados.
+        Experimente alterar o destino ou a categoria do hotel.
+      </p>
+
+      <button type="button" className="btn btn-outline-primary" onClick={onClear}>
+        Limpar filtros
+      </button>
+    </div>
+  )
+}
+
 function HotelCard({ hotel, quartos, query }) {
   const estrelas = quantidadeEstrelas(hotel)
   const preco = menorPreco(hotel, quartos)
   const cidade = nomeCidade(hotel)
   const estado = nomeEstado(hotel)
 
-  const comodidades = Array.isArray(hotel?.comodidades)
-    ? hotel.comodidades
-    : Array.isArray(hotel?.facilidades)
-      ? hotel.facilidades
-      : []
+  const comodidades = listarComodidades(hotel)
 
   const localizacao = estado ? `${cidade} - ${estado}` : cidade
 
@@ -170,8 +257,11 @@ function HotelCard({ hotel, quartos, query }) {
           className="w-100 h-100 hotel-card-image"
           loading="lazy"
           onError={(evento) => {
-            evento.currentTarget.onerror = null
-            evento.currentTarget.src = FOTOS_HOTEIS[0]
+            const imagem = evento.currentTarget
+            if (imagem.dataset.fallbackAplicado === 'true') return
+
+            imagem.dataset.fallbackAplicado = 'true'
+            imagem.src = FOTOS_HOTEIS[0]
           }}
         />
       </div>
@@ -200,12 +290,12 @@ function HotelCard({ hotel, quartos, query }) {
 
         {comodidades.length > 0 && (
           <div className="d-flex flex-wrap gap-2 my-3">
-            {comodidades.slice(0, 4).map((item) => (
+            {comodidades.slice(0, 4).map((item, indice) => (
               <span
-                key={String(typeof item === 'object' ? item?.id ?? item?.nome ?? JSON.stringify(item) : item)}
+                key={chaveComodidade(item, indice)}
                 className="badge bg-light text-secondary border"
               >
-                {typeof item === 'string' ? item : item?.nome}
+                {nomeComodidade(item)}
               </span>
             ))}
           </div>
@@ -363,27 +453,9 @@ function HomePageContent({ params, setParams }) {
     evento.preventDefault()
     setErroForm('')
 
-    if (form.checkin && !form.checkout) {
-      setErroForm('Informe a data de saída.')
-      return
-    }
-
-    if (!form.checkin && form.checkout) {
-      setErroForm('Informe a data de entrada.')
-      return
-    }
-
-    if (form.checkin && form.checkin < hoje) {
-      setErroForm('A data de entrada não pode ser anterior a hoje.')
-      return
-    }
-
-    if (
-      form.checkin &&
-      form.checkout &&
-      form.checkout <= form.checkin
-    ) {
-      setErroForm('A data de saída deve ser posterior à entrada.')
+    const mensagemErro = validarDatasBusca(form, hoje)
+    if (mensagemErro) {
+      setErroForm(mensagemErro)
       return
     }
 
@@ -530,11 +602,15 @@ function HomePageContent({ params, setParams }) {
               </div>
 
               <div className="col-12 col-md-6 col-lg-4">
-                <label className="form-label fw-semibold">
+                <p id="hospedes-label" className="form-label fw-semibold">
                   Hóspedes
-                </label>
+                </p>
 
-                <div className="border rounded px-3">
+                <div
+                  role="group"
+                  aria-labelledby="hospedes-label"
+                  className="border rounded px-3"
+                >
                   <Contador
                     titulo="Adultos"
                     descricao="A partir de 13 anos"
@@ -629,7 +705,7 @@ function HomePageContent({ params, setParams }) {
           </div>
 
           {!carregando && (
-            <span className="badge bg-light text-dark border fs-6">
+            <span className="badge bg-light text-dark border fs-6" aria-live="polite">
               {hoteisFiltrados.length}{' '}
               {hoteisFiltrados.length === 1 ? 'hotel' : 'hotéis'}
             </span>
@@ -660,64 +736,15 @@ function HomePageContent({ params, setParams }) {
           </div>
         )}
 
-        {carregando ? (
-          <div className="row g-4">
-            {[1, 2, 3].map((item) => (
-              <div className="col-12 col-md-6 col-lg-4" key={item}>
-                <div className="card border-0 shadow-sm h-100">
-                  <div
-                    className="placeholder-glow"
-                    style={{ height: '190px', background: '#e9ecef' }}
-                  />
-                  <div className="card-body">
-                    <span className="placeholder col-8 mb-3" />
-                    <span className="placeholder col-5 mb-3" />
-                    <span className="placeholder col-12 mb-3" />
-                    <span className="placeholder col-6" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : !erro && hoteisFiltrados.length > 0 ? (
-          <div className="row g-4">
-            {hoteisFiltrados.map((hotel) => (
-              <div
-                className="col-12 col-md-6 col-lg-4"
-                key={hotel.id}
-              >
-                <HotelCard
-                  hotel={hotel}
-                  quartos={quartos}
-                  query={query}
-                />
-              </div>
-            ))}
-          </div>
-        ) : !erro ? (
-          <div className="text-center py-5 px-3 border rounded bg-light">
-            <div className="display-4 mb-3" aria-hidden="true">
-              🏨
-            </div>
-
-            <h3 className="h5 fw-bold">
-              Nenhum hotel encontrado
-            </h3>
-
-            <p className="text-secondary mb-3">
-              Não encontramos hospedagens com os filtros selecionados.
-              Experimente alterar o destino ou a categoria do hotel.
-            </p>
-
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={limparFiltros}
-            >
-              Limpar filtros
-            </button>
-          </div>
-        ) : null}
+        <div aria-live="polite" aria-busy={carregando}>
+          {carregando && <HotelLoadingCards />}
+          {!carregando && !erro && hoteisFiltrados.length > 0 && (
+            <HotelGrid hoteis={hoteisFiltrados} quartos={quartos} query={query} />
+          )}
+          {!carregando && !erro && hoteisFiltrados.length === 0 && (
+            <EmptyHotelResults onClear={limparFiltros} />
+          )}
+        </div>
       </section>
     </main>
   )

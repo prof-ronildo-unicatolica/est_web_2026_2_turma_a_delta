@@ -10,7 +10,9 @@ export default function CampoSenha({
   visivel,
   alternarVisibilidade,
 }) {
-  const classeValidacao = erro ? 'is-invalid' : valido ? 'is-valid' : ''
+  let classeValidacao = ''
+  if (erro) classeValidacao = 'is-invalid'
+  else if (valido) classeValidacao = 'is-valid'
   const acaoVisibilidade = visivel ? 'Ocultar' : 'Mostrar'
 
   return (

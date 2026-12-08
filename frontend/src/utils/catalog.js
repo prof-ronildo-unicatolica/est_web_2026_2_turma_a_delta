@@ -15,12 +15,21 @@ export function normalizeQuarto(q) {
   }
 }
 
+function normalizeCidade(cidade, cidadeId) {
+  if (!cidade) return null
+  if (typeof cidade === 'string') {
+    return { id: cidadeId, nome: cidade, estado: '' }
+  }
+
+  return {
+    id: cidade.cidade_id ?? cidade.id ?? cidadeId,
+    nome: cidade.nome,
+    estado: cidade.estado,
+  }
+}
+
 export function normalizeHotel(h) {
-  const cidade = h.cidade
-    ? typeof h.cidade === 'string'
-      ? { id: h.cidade_id, nome: h.cidade, estado: '' }
-      : { id: h.cidade.cidade_id ?? h.cidade.id ?? h.cidade_id, nome: h.cidade.nome, estado: h.cidade.estado }
-    : null
+  const cidade = normalizeCidade(h.cidade, h.cidade_id)
   return {
     id: h._id ?? h.id ?? h.hotel_id,
     nome: h.nome,
