@@ -31,10 +31,37 @@ Com `docker compose up`, o nginx do container repassa `/api/` ao `core-service`.
 | `/checkout`, `/reservas/:id`, `/minhas-reservas` | Cliente autenticado (JWT) |
 | `/admin/*` | JWT + `is_admin` (cliente vê 403) |
 
-## Endpoints esperados da API
+## Endpoints da API
 
-`POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /cidades`, `GET /hoteis`,
-`GET /hoteis/{id}`, `GET /busca`, `GET /hoteis/{id}/tarifas-temporada`, `GET /servicos-adicionais`,
-`GET /comodidades`, `POST /reservas` (202), `GET /reservas`, `GET /reservas/{id}`,
-`POST /reservas/{id}/cancelar`, e `POST|PUT|DELETE` em `/cidades` e `/hoteis` (admin).
-Se o backend usar outros nomes, altere só `src/api/services.js`.
+Todos os endpoints utilizam o prefixo `/api/v1`.
+
+### Autenticação
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /auth/me`
+- `GET /auth/admin/verificacao`
+
+### Catálogo
+- `GET /cidades`
+- `GET /comodidades`
+- `GET /hoteis` — aceita `cidade_id`, `estrelas_min` e `busca`.
+- `GET /hoteis/{hotel_id}`
+- `GET /quartos`
+
+### Reservas
+- `GET /reservas`
+- `POST /reservas`
+- `GET /reservas/{reserva_id}`
+- `PATCH /reservas/{reserva_id}/cancelar`
+
+### Administração (requer permissão de administrador)
+- `POST /admin/cidades`
+- `PUT /admin/cidades/{cidade_id}`
+- `DELETE /admin/cidades/{cidade_id}`
+- `POST /admin/comodidades`
+- `POST /admin/hoteis`
+- `PUT /admin/hoteis/{hotel_id}`
+- `DELETE /admin/hoteis/{hotel_id}`
+- `POST /admin/quartos`
+
+Consulte a documentação OpenAPI em `/api/v1/openapi.json` para os detalhes dos parâmetros e formatos de requisição.

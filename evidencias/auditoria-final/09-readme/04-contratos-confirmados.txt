@@ -1,0 +1,192 @@
+=== OPENAPI ATUAL ===
+GET /
+POST /api/v1/admin/cidades
+DELETE /api/v1/admin/cidades/{cidade_id}
+PUT /api/v1/admin/cidades/{cidade_id}
+POST /api/v1/admin/comodidades
+POST /api/v1/admin/hoteis
+DELETE /api/v1/admin/hoteis/{hotel_id}
+PUT /api/v1/admin/hoteis/{hotel_id}
+POST /api/v1/admin/quartos
+GET /api/v1/auth/admin/verificacao
+POST /api/v1/auth/login
+GET /api/v1/auth/me
+POST /api/v1/auth/register
+GET /api/v1/cidades
+GET /api/v1/comodidades
+GET /api/v1/health
+GET /api/v1/hoteis
+GET /api/v1/hoteis/{hotel_id}
+GET /api/v1/quartos
+GET /api/v1/reservas
+POST /api/v1/reservas
+GET /api/v1/reservas/{reserva_id}
+PATCH /api/v1/reservas/{reserva_id}/cancelar
+
+=== SCHEMA DE USUARIO ===
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+
+class UsuarioCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nome: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    senha: str = Field(min_length=8, max_length=128)
+
+    @field_validator("senha")
+    @classmethod
+    def validar_tamanho_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("A senha é muito longa.")
+        return value
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    senha: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class UsuarioPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    nome: str
+    email: EmailStr
+    is_admin: bool
+=== ROTAS DE AUTENTICACAO ===
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin, get_current_user
+from app.core.database import get_db
+from app.core.security import create_access_token, hash_password, verify_password
+from app.models.usuario import Usuario
+from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
+
+router = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+
+@router.post(
+    "/register",
+    response_model=UsuarioPublic,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+    """Cadastra um usuário armazenando somente o hash da senha."""
+    email = payload.email.strip().lower()
+
+    existente = db.scalar(select(Usuario).where(Usuario.email == email))
+    if existente:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+
+    usuario = Usuario(
+        nome=payload.nome.strip(),
+        email=payload.email.strip().lower(),
+        senha_hash=hash_password(payload.senha),
+        is_admin=False,  # nunca aceitar privilégio do cadastro público
+    )
+
+
+    db.add(usuario)
+    try:
+        db.commit()
+        db.refresh(usuario)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+    return usuario
+
+
+@router.post("/login", response_model=Token)
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Autentica o usuário e devolve um JWT Bearer."""
+    email = payload.email.strip().lower()
+    usuario = db.scalar(select(Usuario).where(Usuario.email == email))
+
+    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="E-mail ou senha incorretos",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return Token(access_token=create_access_token(str(usuario.id)))
+
+
+@router.get("/me", response_model=UsuarioPublic)
+def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+    """Retorna os dados do usuário autenticado."""
+    return usuario_atual
+
+
+@router.get("/admin/verificacao")
+def somente_admin(admin: Usuario = Depends(get_current_admin)):
+    """Rota protegida para comprovar o RBAC de administrador."""
+    return {
+        "mensagem": f"Acesso administrativo concedido para {admin.nome}",
+        "usuario_id": str(admin.id),
+    }
+
+=== MODELO DE AMBIENTE (SOMENTE NOMES DAS VARIAVEIS) ===
+# PostgreSQL
+POSTGRES_PASSWORD
+
+# MongoDB
+MONGO_ROOT_PASSWORD
+MONGODB_URL
+
+# RabbitMQ
+RABBITMQ_USER
+RABBITMQ_PASSWORD
+RABBITMQ_URL
+
+# JWT
+JWT_SECRET_KEY
+
+=== DEPENDENCIAS BACKEND ===
+fastapi>=0.110.0,<0.111.0
+uvicorn[standard]>=0.28.0,<0.29.0
+sqlalchemy>=2.0.28,<2.1.0
+alembic>=1.13.1,<1.14.0
+psycopg2-binary>=2.9.9,<2.10.0
+motor>=3.3.2,<3.4.0
+aio-pika>=9.4.1,<10.0.0
+pydantic>=2.6.4,<2.7.0
+pydantic-settings>=2.2.1,<2.3.0
+passlib[bcrypt]>=1.7.4,<1.8.0
+bcrypt>=4.1.2,<4.2.0
+ruff>=0.3.0,<0.4.0
+pytest>=8.0.0,<9.0.0
+httpx>=0.27.0,<0.28.0
+
+=== ESTADO DO GIT ===
+ M evidencias/fase6/junit/results.xml
+ M frontend/e2e/cancelamento.spec.js
+ M frontend/e2e/checkout.spec.js
+ M frontend/e2e/consulta.spec.js
+ M frontend/e2e/detalhes.spec.js
+ M frontend/e2e/pesquisa.spec.js
+ M frontend/e2e/reserva.spec.js
+ M frontend/src/api/services.js
+ M frontend/src/components/Counter.jsx
+ M frontend/src/pages/CheckoutPage.jsx
+?? =
+?? evidencias/auditoria-final/

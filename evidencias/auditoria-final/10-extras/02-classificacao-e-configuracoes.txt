@@ -1,0 +1,226 @@
+=== CLASSIFICACAO DAS OCORRENCIAS ===
+
+evidencias/fase5/infraestrutura/logs-gerais.txt
+Linha 15: URL com credenciais [CONTEUDO OMITIDO]
+Linha 81: URL com credenciais [CONTEUDO OMITIDO]
+Linha 139: URL com credenciais [CONTEUDO OMITIDO]
+Linha 201: URL com credenciais [CONTEUDO OMITIDO]
+Linha 444: URL com credenciais [CONTEUDO OMITIDO]
+Linha 506: URL com credenciais [CONTEUDO OMITIDO]
+
+evidencias/fase8/10-observacao-logs.txt
+Linha 37: URL com credenciais [CONTEUDO OMITIDO]
+Linha 111: URL com credenciais [CONTEUDO OMITIDO]
+Linha 187: URL com credenciais [CONTEUDO OMITIDO]
+Linha 270: URL com credenciais [CONTEUDO OMITIDO]
+
+services/core-service/tests/conftest.py
+Linha 7: URL com credenciais [CONTEUDO OMITIDO]
+
+=== CORS E MIDDLEWARE ===
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.auth import router as auth_router
+from app.api.v1.catalogo import router as catalogo_router
+from app.api.v1.health import router as health_router
+from app.api.v1.reservas import router as reservas_router
+from app.core.config import settings
+from app.core.database import get_mongo_db
+from app.core.mongo import create_indexes, mongo_client
+from app.core.seed_catalogo import seed_catalogo
+from app.core.seed_mongo import seed_mongo_users
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mongo_db = get_mongo_db()
+    await create_indexes()
+    await seed_mongo_users(mongo_db)
+    seed_catalogo()
+    yield
+    mongo_client.close()
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(
+    health_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    auth_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    catalogo_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    reservas_router,
+    prefix=settings.API_V1_STR,
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "message": "Bem-vindo ao Core Service do Sistema de Reservas!"
+    }
+=== SEGURANCA JWT ===
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from passlib.context import CryptContext
+
+from app.core.config import settings
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto",
+)
+
+
+def hash_password(password: str) -> str:
+    """Gera um hash bcrypt para armazenamento seguro da senha."""
+    if not password:
+        raise ValueError("A senha não pode ser vazia.")
+    return pwd_context.hash(password)
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    """Verifica uma senha em texto contra seu hash bcrypt."""
+    if not password or not password_hash:
+        return False
+    try:
+        return pwd_context.verify(password, password_hash)
+    except (ValueError, TypeError):
+        return False
+
+
+def create_access_token(user_id: str) -> str:
+    """Cria um JWT assinado contendo o ID do usuário no claim `sub`."""
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+
+    payload = {
+        "sub": str(user_id),
+        "iat": now,
+        "exp": expire,
+    }
+
+    return jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+
+def decode_token(token: str) -> dict:
+    """Valida e decodifica um JWT."""
+    return jwt.decode(
+        token,
+        settings.JWT_SECRET_KEY,
+        algorithms=[settings.JWT_ALGORITHM],
+    )
+
+
+# Compatibilidade com código que utilizava o nome anterior.
+decode_access_token = decode_token
+
+=== IGNORE DE ARQUIVOS ===
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+.eslintcache
+*.local
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Playwright
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+
+# Evidências temporárias e arquivos grandes
+evidencias/fase6/test-results/
+evidencias/fase6/videos/
+evidencias/fase6/traces/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Segurança
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+.claude/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.db
+
+# Relatorio HTML gerado pelo Playwright
+evidencias/fase6/relatorio-html/
+
+_raw/
+
+# SonarQube temporarios
+/.scannerwork/
+
+=== CONFIGURACAO DO FRONTEND NO NGINX ===
+frontend/nginx.conf
+frontend/Dockerfile

@@ -110,7 +110,7 @@ def test_hotel_service_cria_hotel_com_comodidades_sem_duplicar(
     cidade_id = uuid4()
     comodidade_id = uuid4()
     cidade = object()
-    hotel = object()
+    hotel = SimpleNamespace(id=uuid4())
 
     cidades.get_by_id.return_value = cidade
     db.scalars.return_value.all.return_value = [comodidade_id]
@@ -139,7 +139,7 @@ def test_hotel_service_cria_hotel_com_comodidades_sem_duplicar(
 def test_hotel_service_cria_hotel_sem_comodidades(db, repositorios):
     cidades, hoteis = repositorios
     cidade_id = uuid4()
-    hotel = object()
+    hotel = SimpleNamespace(id=uuid4())
 
     cidades.get_by_id.return_value = object()
     hoteis.create.return_value = hotel
@@ -266,7 +266,7 @@ def test_hotel_service_atualiza_hotel(db, repositorios):
     cidade_id = uuid4()
     comodidade_id = uuid4()
     hotel_atual = object()
-    hotel_atualizado = object()
+    hotel_atualizado = SimpleNamespace(id=hotel_id)
 
     hoteis.obter.return_value = hotel_atual
     cidades.get_by_id.return_value = object()
@@ -314,7 +314,7 @@ def test_hotel_service_atualizacao_rejeita_cidade_inexistente(
 
 def test_hotel_service_remove_hotel_sem_quartos(db, repositorios):
     _, hoteis = repositorios
-    hotel = object()
+    hotel = SimpleNamespace(id=uuid4())
     hoteis.obter.return_value = hotel
     hoteis.delete.return_value = True
 

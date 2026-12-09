@@ -38,7 +38,7 @@ export const catalogoApi = {
   // O backend implementa filtros por cidade_id, estrelas_min e busca em GET /hoteis.
   buscar: (params = {}) => api.get('/hoteis', {
     params: {
-      cidade_id: params.cidade_id,
+      cidade_id: params.cidade_id ?? params.cidade,
       estrelas_min: params.estrelas ?? params.estrelas_min,
       busca: params.busca,
     },

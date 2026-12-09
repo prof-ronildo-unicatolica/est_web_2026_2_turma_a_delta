@@ -1,0 +1,115 @@
+=== CLASSIFICACAO SEGURA DAS URLS ===
+
+evidencias/fase5/infraestrutura/logs-gerais.txt
+Linha 15: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 81: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 139: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 201: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 444: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 506: host=rabbitmq | senha curta; requer revisão | tamanho=6
+
+evidencias/fase8/10-observacao-logs.txt
+Linha 37: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 111: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 187: host=rabbitmq | senha curta; requer revisão | tamanho=6
+Linha 270: host=rabbitmq | senha curta; requer revisão | tamanho=6
+
+services/core-service/tests/conftest.py
+Linha 7: host=localhost | senha curta; requer revisão | tamanho=5
+
+=== CONFIGURACAO NGINX ===
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Encaminha as requisições da API para o FastAPI.
+    location /api/ {
+        proxy_pass http://core-service:8000;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 30s;
+        proxy_read_timeout 60s;
+    }
+
+    # Documentação do FastAPI.
+    location /docs {
+        proxy_pass http://core-service:8000/docs;
+        proxy_set_header Host $host;
+    }
+
+    # Aplicação React: permite navegação por rotas.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+=== DOCKERFILES ===
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        curl \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instala o Poetry
+RUN pip install --no-cache-dir poetry
+
+# Não cria ambiente virtual dentro do container
+RUN poetry config virtualenvs.create false
+
+# Copia somente os arquivos de dependências
+COPY pyproject.toml poetry.lock ./
+
+# Instala as dependências travadas no poetry.lock
+RUN poetry install --no-interaction --no-ansi --no-root
+
+# Copia somente os arquivos necessários da aplicação
+COPY app/ ./app/
+COPY alembic/ ./alembic/
+COPY tests/ ./tests/
+COPY alembic.ini ./
+
+EXPOSE 8000
+
+CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --silent
+
+COPY index.html ./
+COPY vite.config.js ./
+COPY src/ ./src/
+
+RUN npm run build
+
+FROM nginx:alpine AS runner
+
+RUN rm /etc/nginx/conf.d/default.conf
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

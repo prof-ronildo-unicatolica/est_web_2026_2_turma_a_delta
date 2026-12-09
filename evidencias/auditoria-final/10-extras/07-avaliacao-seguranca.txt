@@ -1,0 +1,42 @@
+AVALIACAO DE SEGURANCA E CONFIGURACOES
+
+1. SEGREDOS E CREDENCIAIS
+- .env existe, está ignorado pelo Git e não está rastreado.
+- Não foram encontrados arquivos de chave privada ou certificados rastreados.
+- Foram encontradas 10 URLs antigas do RabbitMQ em logs de evidências.
+- As 10 credenciais antigas não coincidem com a senha atual.
+- Foi encontrada uma URL de teste em services/core-service/tests/conftest.py.
+- Os valores das credenciais não foram reproduzidos nesta avaliação.
+
+2. CORS E JWT
+- CORS permite qualquer origem com allow_credentials=True.
+- Recomenda-se restringir as origens aos domínios efetivamente utilizados.
+- JWT utiliza segredo carregado por configuração e algoritmo configurável.
+- O segredo não foi exibido nem registrado nesta evidência.
+
+3. CONTAINERS
+- Core Service e frontend executam com usuário padrão da imagem.
+- Os Dockerfiles não declaram usuário não privilegiado.
+- Recomenda-se avaliar execução com usuário sem privilégios.
+- Nginx encaminha requisições /api/ para o Core Service.
+- Não foram identificados cabeçalhos adicionais de segurança no trecho analisado.
+
+4. DEPENDENCIAS
+- npm audit --omit=dev: zero vulnerabilidades.
+- Poetry audit indisponível na instalação atual.
+- pip-audit não instalado.
+- Auditoria automatizada de vulnerabilidades Python permanece pendente.
+- poetry check --lock falhou porque README.md não é copiado para o container antes da instalação.
+- O pyproject.toml declara readme = README.md.
+- Foram identificados avisos de metadados Poetry depreciados.
+
+5. RESULTADO
+- Proteção do .env: APROVADA.
+- Comparação das credenciais antigas com a atual: sem coincidências.
+- Auditoria de dependências frontend: APROVADA.
+- Auditoria de dependências Python: NÃO CONCLUÍDA.
+- Configuração CORS: REQUER REVISÃO.
+- Usuários dos containers: REQUER ENDURECIMENTO.
+- Configuração de metadados/README do Poetry: REQUER CORREÇÃO.
+
+RESULTADO: ETAPA CONCLUIDA COM RESSALVAS.

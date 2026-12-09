@@ -1,0 +1,9 @@
+Data/hora: 2026-12-09T18:05:15+00:00
+Comando: preparação E0
+Código de saída: 0
+========================================
+Raiz: /workspaces/est_web_2026_2_turma_a_delta
+Branch: chore/auditoria-geral-evidencias
+Diretórios de evidência criados.
+Funções auxiliares: /tmp/auditoria-funcoes.sh
+Gerador de ambiente: /tmp/auditoria-gerar-env.py

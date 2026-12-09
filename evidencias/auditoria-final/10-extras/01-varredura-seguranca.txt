@@ -1,0 +1,45 @@
+=== ARQUIVOS SENSIVEIS RASTREADOS ===
+
+=== PROTECAO DO .ENV ===
+.gitignore:39:.env	.env
+.env existe: SIM
+.env rastreado pelo Git: NAO
+
+=== POSSIVEIS SEGREDOS NO CODIGO (VALORES OMITIDOS) ===
+evidencias/fase5/infraestrutura/logs-gerais.txt:15: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase5/infraestrutura/logs-gerais.txt:81: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase5/infraestrutura/logs-gerais.txt:139: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase5/infraestrutura/logs-gerais.txt:201: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase5/infraestrutura/logs-gerais.txt:444: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase5/infraestrutura/logs-gerais.txt:506: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase8/10-observacao-logs.txt:37: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase8/10-observacao-logs.txt:111: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase8/10-observacao-logs.txt:187: POSSIVEL SEGREDO [VALOR OMITIDO]
+evidencias/fase8/10-observacao-logs.txt:270: POSSIVEL SEGREDO [VALOR OMITIDO]
+services/core-service/tests/conftest.py:7: POSSIVEL SEGREDO [VALOR OMITIDO]
+TOTAL DE OCORRENCIAS: 11
+
+=== CONFIGURACAO DE SEGURANCA ===
+services/core-service/app/main.py:36:    allow_origins=["*"],
+services/core-service/app/main.py:37:    allow_credentials=True,
+services/core-service/app/core/config.py:23:    JWT_SECRET_KEY: str
+services/core-service/app/core/security.py:44:        settings.JWT_SECRET_KEY,
+services/core-service/app/core/security.py:53:        settings.JWT_SECRET_KEY,
+docker-compose.yml:93:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:138:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:182:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:225:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+
+=== ESTADO DO GIT ===
+ M evidencias/fase6/junit/results.xml
+ M frontend/e2e/cancelamento.spec.js
+ M frontend/e2e/checkout.spec.js
+ M frontend/e2e/consulta.spec.js
+ M frontend/e2e/detalhes.spec.js
+ M frontend/e2e/pesquisa.spec.js
+ M frontend/e2e/reserva.spec.js
+ M frontend/src/api/services.js
+ M frontend/src/components/Counter.jsx
+ M frontend/src/pages/CheckoutPage.jsx
+?? =
+?? evidencias/auditoria-final/

@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_admin
 from app.core.database import get_db
+from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+from app.models.outbox_event import OutboxEvent
 from app.models.cidade import Cidade
 from app.models.comodidade import Comodidade
 from app.models.hotel import Hotel
@@ -90,6 +92,24 @@ def atualizar_cidade(
     cidade.nome = payload.nome.strip()
     cidade.estado = payload.estado.strip().upper()
     cidade.limite_territorial = payload.limite_territorial
+
+    hotel_ids = db.scalars(
+        select(Hotel.id).where(Hotel.cidade_id == cidade_id)
+    ).all()
+
+    for hotel_id in hotel_ids:
+        db.add(
+            OutboxEvent(
+                event_type="HOTEL_CATALOGO_ATUALIZAR",
+                queue_name=QUEUE_SYNC_CATALOGO,
+                aggregate_type="Hotel",
+                aggregate_id=str(hotel_id),
+                payload={
+                    "acao": "upsert",
+                    "hotel_id": str(hotel_id),
+                },
+            )
+        )
 
     try:
         db.commit()
@@ -323,6 +343,18 @@ def criar_quarto(
         max_criancas=payload.max_criancas,
     )
     db.add(quarto)
+    db.add(
+        OutboxEvent(
+            event_type="HOTEL_CATALOGO_ATUALIZAR",
+            queue_name=QUEUE_SYNC_CATALOGO,
+            aggregate_type="Hotel",
+            aggregate_id=str(hotel.id),
+            payload={
+                "acao": "upsert",
+                "hotel_id": str(hotel.id),
+            },
+        )
+    )
 
     try:
         db.commit()

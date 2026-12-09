@@ -20,7 +20,7 @@ test('Pesquisa: usuário encontra hotéis por cidade e categoria', async ({ page
     const url = new URL(response.url());
 
     return (
-      url.searchParams.get('cidade_id') === '01a25284-59b2-7703-a72c-f7898ddc8de9' &&
+      url.searchParams.get('cidade_id') === '01a25c0a-196e-7ea0-8d21-68b6cec72e14' &&
       url.searchParams.get('estrelas_min') === '4'
     );
   });

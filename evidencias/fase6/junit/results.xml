@@ -1,6 +1,6 @@
-<testsuites id="" name="" tests="10" failures="0" skipped="0" errors="0" time="40.929874000000005">
-<testsuite name="administracao.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.128" errors="0">
-<testcase name="Administração: cliente não autorizado é bloqueado na interface e na API" classname="administracao.spec.js" time="3.128">
+<testsuites id="" name="" tests="10" failures="0" skipped="0" errors="0" time="36.80315399999999">
+<testsuite name="administracao.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.092" errors="0">
+<testcase name="Administração: cliente não autorizado é bloqueado na interface e na API" classname="administracao.spec.js" time="2.092">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/administracao-Administraçã-6a8e6-ueado-na-interface-e-na-API-chromium/test-finished-1.png]]
@@ -12,8 +12,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="cadastro.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.064" errors="0">
-<testcase name="Cadastro: usuário cria conta e é autenticado" classname="cadastro.spec.js" time="3.064">
+<testsuite name="cadastro.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.228" errors="0">
+<testcase name="Cadastro: usuário cria conta e é autenticado" classname="cadastro.spec.js" time="2.228">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/cadastro-Cadastro-usuário-cria-conta-e-é-autenticado-chromium/test-finished-1.png]]
@@ -25,8 +25,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="cancelamento.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="8.012" errors="0">
-<testcase name="Cancelamento: usuário cancela uma reserva não reembolsável" classname="cancelamento.spec.js" time="8.012">
+<testsuite name="cancelamento.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="6.308" errors="0">
+<testcase name="Cancelamento: usuário cancela uma reserva não reembolsável" classname="cancelamento.spec.js" time="6.308">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/test-finished-1.png]]
@@ -38,8 +38,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="checkout.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.735" errors="0">
-<testcase name="Checkout: usuário configura hospedagem e visualiza orçamento" classname="checkout.spec.js" time="3.735">
+<testsuite name="checkout.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.188" errors="0">
+<testcase name="Checkout: usuário configura hospedagem e visualiza orçamento" classname="checkout.spec.js" time="2.188">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/test-finished-1.png]]
@@ -51,8 +51,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="consulta.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.181" errors="0">
-<testcase name="Consulta: usuário visualiza suas reservas e filtra por status" classname="consulta.spec.js" time="3.181">
+<testsuite name="consulta.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="7.12" errors="0">
+<testcase name="Consulta: usuário visualiza suas reservas e filtra por status" classname="consulta.spec.js" time="7.12">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/test-finished-1.png]]
@@ -64,8 +64,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="detalhes.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.682" errors="0">
-<testcase name="Detalhes: usuário consulta hotel, comodidades e quartos" classname="detalhes.spec.js" time="0.682">
+<testsuite name="detalhes.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.616" errors="0">
+<testcase name="Detalhes: usuário consulta hotel, comodidades e quartos" classname="detalhes.spec.js" time="0.616">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/test-finished-1.png]]
@@ -77,8 +77,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="filtros.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.552" errors="0">
-<testcase name="Filtros: usuário aplica e limpa filtros de hospedagem" classname="filtros.spec.js" time="2.552">
+<testsuite name="filtros.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.624" errors="0">
+<testcase name="Filtros: usuário aplica e limpa filtros de hospedagem" classname="filtros.spec.js" time="1.624">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/filtros-Filtros-usuário-aplica-e-limpa-filtros-de-hospedagem-chromium/test-finished-1.png]]
@@ -90,8 +90,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="login.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.066" errors="0">
-<testcase name="Login: usuário existente acessa sua conta" classname="login.spec.js" time="3.066">
+<testsuite name="login.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.66" errors="0">
+<testcase name="Login: usuário existente acessa sua conta" classname="login.spec.js" time="1.66">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/login-Login-usuário-existente-acessa-sua-conta-chromium/test-finished-1.png]]
@@ -103,8 +103,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="pesquisa.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.154" errors="0">
-<testcase name="Pesquisa: usuário encontra hotéis por cidade e categoria" classname="pesquisa.spec.js" time="2.154">
+<testsuite name="pesquisa.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.26" errors="0">
+<testcase name="Pesquisa: usuário encontra hotéis por cidade e categoria" classname="pesquisa.spec.js" time="1.26">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/test-finished-1.png]]
@@ -116,8 +116,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="reserva.spec.js" timestamp="2026-12-08T02:06:46.143Z" hostname="chromium" tests="1" failures="0" skipped="0" time="6.928" errors="0">
-<testcase name="Reserva: usuário cria e acompanha uma reserva até a confirmação" classname="reserva.spec.js" time="6.928">
+<testsuite name="reserva.spec.js" timestamp="2026-12-09T19:26:22.797Z" hostname="chromium" tests="1" failures="0" skipped="0" time="8.801" errors="0">
+<testcase name="Reserva: usuário cria e acompanha uma reserva até a confirmação" classname="reserva.spec.js" time="8.801">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|../test-results/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/test-finished-1.png]]

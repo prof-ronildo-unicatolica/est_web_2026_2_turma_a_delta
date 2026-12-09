@@ -1,0 +1,18 @@
+TESTE DE PERSISTENCIA — POSTGRESQL
+
+Procedimento:
+1. Consulta da reserva em uma primeira sessão SQLAlchemy.
+2. Encerramento da primeira sessão.
+3. Nova sessão SQLAlchemy independente.
+4. Consulta da mesma reserva.
+5. Comparação dos dados e contagem dos eventos Outbox.
+
+Resultado:
+Reserva encontrada nas duas sessões.
+Dados das consultas idênticos.
+Status persistido: Confirmada.
+Valor persistido: 499.80.
+Eventos Outbox persistidos: 3.
+RESULTADO: APROVADO.
+
+A reserva permaneceu disponível após encerrar a sessão original.

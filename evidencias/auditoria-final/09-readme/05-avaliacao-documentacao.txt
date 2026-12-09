@@ -1,0 +1,57 @@
+AVALIACAO DA DOCUMENTACAO — AUDITORIA FINAL
+
+ESCOPO
+README.md
+frontend/README.md
+services/core-service/README.md
+OpenAPI atual da API
+Contratos de frontend e backend
+
+1. README PRINCIPAL
+- Identifica corretamente FastAPI, React, PostgreSQL, MongoDB e RabbitMQ.
+- Endereços documentados: frontend 5173, Swagger 8000/docs e RabbitMQ 15672.
+- O comando de clone utiliza URL SSH genérica como placeholder.
+- A segunda cerca de código iniciada na linha 59 não possui fechamento.
+- O exemplo de fluxo Git recomenda git add ., que pode incluir arquivos indevidos.
+- Não foi reescrito nesta auditoria.
+
+2. README DO FRONTEND
+- Documenta rotas opcionais que não aparecem no OpenAPI atual:
+  /hoteis/{id}/tarifas-temporada
+  /servicos-adicionais
+- O endpoint de busca utiliza GET /hoteis, não GET /busca.
+- O cancelamento real é PATCH /reservas/{reserva_id}/cancelar.
+- O cadastro de reserva retorna HTTP 201, não 202.
+- O README deve distinguir funcionalidades opcionais de endpoints implementados.
+
+3. README DO CORE SERVICE
+- Informa configuração por arquivo env_example, que não foi encontrado.
+- O modelo disponível na raiz é .env.example.
+- As instruções de cópia do arquivo de ambiente precisam considerar a raiz do monorepo.
+- Documenta GET /api/v1/sobre, ausente no OpenAPI atual.
+- A documentação do cadastro diz que is_admin é opcional, mas o schema UsuarioCreate proíbe campos extras.
+- A rota pública define is_admin=False no servidor.
+- O endpoint de saúde documentado existe e foi confirmado.
+
+4. ARQUITETURA E CONTRATOS CONFIRMADOS
+- Backend: FastAPI.
+- Banco relacional: PostgreSQL.
+- Banco NoSQL: MongoDB.
+- Mensageria: RabbitMQ com padrão Outbox.
+- Kafka: não utilizado.
+- OpenAPI: /api/v1/openapi.json.
+- Swagger: /docs.
+- Cadastro público: POST /api/v1/auth/register.
+- Login: POST /api/v1/auth/login.
+- Perfil: GET /api/v1/auth/me.
+- Reserva: POST /api/v1/reservas, HTTP 201.
+- Cancelamento: PATCH /api/v1/reservas/{reserva_id}/cancelar.
+- Saúde: GET /api/v1/health.
+
+5. DECISAO DA AUDITORIA
+- READMEs originais preservados.
+- Nenhuma alteração funcional foi realizada nesta etapa.
+- Divergências registradas para correção documental posterior.
+- Evidências da inspeção e dos contratos mantidas nesta pasta.
+
+RESULTADO: REVISAO DOCUMENTAL CONCLUIDA COM RESSALVAS.

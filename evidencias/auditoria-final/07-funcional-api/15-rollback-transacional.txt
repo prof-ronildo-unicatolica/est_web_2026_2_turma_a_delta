@@ -1,0 +1,21 @@
+TESTE DE ROLLBACK TRANSACIONAL — POSTGRESQL
+
+Execução:
+Função criar_reserva com SessionLocal conectado ao PostgreSQL real.
+
+Procedimento:
+1. Selecionado usuário e quarto existentes.
+2. Iniciada criação de reserva em período distante.
+3. Reserva executada com flush().
+4. Simulada falha controlada na inclusão do segundo evento Outbox.
+5. Bloco except executou db.rollback().
+6. Consultados os registros após a falha.
+
+Resultado:
+Falha controlada: confirmada.
+Reservas restantes: 0.
+Eventos Outbox restantes: 0.
+RESULTADO: APROVADO.
+
+A reserva e os eventos foram revertidos integralmente.
+Nenhum registro parcial permaneceu.

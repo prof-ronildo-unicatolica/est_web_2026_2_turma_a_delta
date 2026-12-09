@@ -1,0 +1,83 @@
+=== INVENTARIO COMPLETO ===
+01-inventario/01-preparacao.txt
+01-inventario/02-inventario-completo.txt
+01-inventario/03-fluxos-mensageria.txt
+02-estatica/01-validacoes-estaticas.txt
+02-estatica/02-reteste-docker.txt
+02-estatica/03-frontend-e-referencias.txt
+03-ia-e-lixo/01-varredura.txt
+04-infra/01-diagnostico-inicial.txt
+04-infra/02-inicializacao-compose.txt
+04-infra/03-validacao-rabbitmq-workers.txt
+04-infra/04-confirmacao-conexoes.txt
+04-infra/05-validacao-bancos.txt
+04-infra/06-inventario-dados.txt
+04-infra/07-esquema-outbox-mongo.txt
+04-infra/08-carga-inicial-mongodb.txt
+04-infra/09-sincronizacao-catalogo.txt
+04-infra/10-chamadas-sincronizacao.txt
+04-infra/11-verificacao-final-infra.txt
+04-infra/12-persistencia-reinicio.txt
+05-testes-backend/01-pytest-cobertura.txt
+05-testes-backend/02-testes-reservas-detalhados.txt
+07-funcional-api/01-diagnostico-api.txt
+07-funcional-api/14-concorrencia-postgresql.txt
+07-funcional-api/15-rollback-transacional.txt
+07-funcional-api/16-persistencia-postgresql.txt
+09-readme/01-inventario-documentacao.txt
+09-readme/02-inspecao-readmes.txt
+09-readme/03-confirmacao-contratos.txt
+09-readme/04-contratos-confirmados.txt
+09-readme/05-avaliacao-documentacao.txt
+10-extras/01-varredura-seguranca.txt
+10-extras/02-classificacao-e-configuracoes.txt
+10-extras/03-analise-credenciais-e-containers.txt
+10-extras/04-credenciais-e-dependencias.txt
+10-extras/05-validacao-python-e-testes.txt
+10-extras/06-diagnostico-poetry.txt
+10-extras/07-avaliacao-seguranca.txt
+11-consolidacao/01-inventario-final.txt
+13-persistencia-mongodb.txt
+ESTADO.md
+
+=== EVIDENCIAS DAS FASES 6 E 8 ===
+evidencias/fase6/relatorio-html/trace/playwright-logo.svg
+evidencias/fase6/test-results/administracao-Administraçã-6a8e6-ueado-na-interface-e-na-API-chromium/test-finished-1.png
+evidencias/fase6/test-results/cadastro-Cadastro-usuário-cria-conta-e-é-autenticado-chromium/test-finished-1.png
+evidencias/fase6/test-results/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/test-finished-1.png
+evidencias/fase6/test-results/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/test-finished-1.png
+evidencias/fase6/test-results/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/test-finished-1.png
+evidencias/fase6/test-results/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/test-finished-1.png
+evidencias/fase6/test-results/filtros-Filtros-usuário-aplica-e-limpa-filtros-de-hospedagem-chromium/test-finished-1.png
+evidencias/fase6/test-results/login-Login-usuário-existente-acessa-sua-conta-chromium/test-finished-1.png
+evidencias/fase6/test-results/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/test-finished-1.png
+evidencias/fase6/test-results/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/test-finished-1.png
+evidencias/fase8/01-build-frontend-falha-20261209-001750.txt
+evidencias/fase8/01-build-frontend.txt
+evidencias/fase8/02-eslint.txt
+evidencias/fase8/03-build-core-service.txt
+evidencias/fase8/03-pytest-final.txt
+evidencias/fase8/03-pytest-results.xml
+evidencias/fase8/03-pytest.txt
+evidencias/fase8/04-compose-build.txt
+evidencias/fase8/08-teste-concorrencia-postgres.txt
+evidencias/fase8/09-recuperacao-reteste.txt
+evidencias/fase8/09-teste-e2e-workers.txt
+
+=== CONTAGEM POR ETAPA ===
+01-inventario            3
+02-estatica              3
+03-ia-e-lixo             1
+04-infra                 12
+05-testes-backend        2
+06-testes-frontend       0
+07-funcional-api         4
+08-frontend-responsivo   0
+09-readme                5
+10-extras                7
+11-consolidacao          1
+correcoes                0
+falhas                   0
+
+=== ARQUIVO AVULSO ===
+Arquivo = | tamanho: 0 bytes

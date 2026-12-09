@@ -1,0 +1,147 @@
+========== DATA ==========
+2026-12-09T18:26:17+00:00
+
+========== USOS DA CLASSE E DO MÉTODO ==========
+services/core-service/app/services/catalogo_sync_service.py:11:class CatalogoSyncService:
+services/core-service/app/services/catalogo_sync_service.py:21:    def construir_documento_hotel(
+services/core-service/app/services/catalogo_sync_service.py:166:    async def sincronizar_hotel(
+services/core-service/app/services/catalogo_sync_service.py:178:        documento = self.construir_documento_hotel(
+
+========== REPOSITÓRIO DO CATÁLOGO MONGO ==========
+from typing import Any
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+from app.core.mongo import COLLECTION_CATALOGO_HOTEIS
+
+
+class CatalogoRepository:
+    def __init__(self, db: AsyncIOMotorDatabase):
+        self.collection = db[COLLECTION_CATALOGO_HOTEIS]
+
+    async def upsert_hotel(
+        self,
+        hotel_id: str,
+        documento: dict[str, Any],
+    ) -> None:
+        await self.collection.replace_one(
+            {"_id": hotel_id},
+            documento,
+            upsert=True,
+        )
+
+    async def delete_hotel(
+        self,
+        hotel_id: str,
+    ) -> None:
+        await self.collection.delete_one(
+            {"_id": hotel_id}
+        )
+
+    async def get_hotel(
+        self,
+        hotel_id: str,
+    ) -> dict[str, Any] | None:
+        return await self.collection.find_one(
+            {"_id": hotel_id}
+        )
+
+    async def list_hoteis(
+        self,
+    ) -> list[dict[str, Any]]:
+        cursor = self.collection.find({})
+        return await cursor.to_list(length=None)
+========== CONFIGURAÇÃO DO WORKER NO COMPOSE ==========
+124-    networks:
+125-      - bigdata
+126-
+127-  # ─── Worker de Reservas ──────────────────────────────────────────
+128-
+129:  reservation-worker:
+130-    build:
+131-      context: ./services/core-service
+132-      dockerfile: Dockerfile
+133-
+134:    container_name: hotel-reservation-worker
+135-    restart: unless-stopped
+136-
+137-    environment:
+138-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+139-
+140-      POSTGRES_SERVER: postgres
+141-      POSTGRES_USER: postgres
+142-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+143-      POSTGRES_DB: hotel_db_dev
+144-      POSTGRES_PORT: 5432
+145-
+146-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+147-      MONGODB_DB: hotel_mongo_dev
+148-
+149-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+150-
+151-    depends_on:
+152-      postgres:
+153-        condition: service_healthy
+154-      mongodb:
+155-        condition: service_healthy
+156-      rabbitmq:
+157-        condition: service_healthy
+158-      core-service:
+159-        condition: service_started
+160-
+161-    command:
+162-      - poetry
+163-      - run
+164-      - python
+165-      - -m
+166-      - app.workers.reservation_worker
+167-
+168-    networks:
+169-      - bigdata
+170-
+171-  # ─── Worker de Auditoria ─────────────────────────────────────────
+172-
+173:  audit-worker:
+174-    build:
+175-      context: ./services/core-service
+176-      dockerfile: Dockerfile
+177-
+178:    container_name: hotel-audit-worker
+179-    restart: unless-stopped
+180-
+181-    environment:
+182-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+183-
+184-      POSTGRES_SERVER: postgres
+185-      POSTGRES_USER: postgres
+186-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+187-      POSTGRES_DB: hotel_db_dev
+188-      POSTGRES_PORT: 5432
+189-
+190-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+191-      MONGODB_DB: hotel_mongo_dev
+192-
+193-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+194-
+195-    depends_on:
+196-      postgres:
+197-        condition: service_healthy
+198-      mongodb:
+199-        condition: service_healthy
+200-      rabbitmq:
+201-        condition: service_healthy
+202-
+203-    command:
+204-      - poetry
+205-      - run
+206-      - python
+207-      - -m
+208-      - app.workers.audit_worker
+209-
+210-    networks:
+211-      - bigdata
+212-
+213-
+
+========== REFERÊNCIAS À FILA NO REPOSITÓRIO ==========
+services/core-service/app/core/rabbitmq.py:17:QUEUE_SYNC_CATALOGO = "catalogo-sync"
