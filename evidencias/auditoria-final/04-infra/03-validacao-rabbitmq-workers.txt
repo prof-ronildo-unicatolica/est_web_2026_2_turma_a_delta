@@ -1,0 +1,182 @@
+========== DATA ==========
+2026-12-09T18:22:37+00:00
+
+========== RABBITMQ ==========
+Ping succeeded
+RC_RABBITMQ=0
+
+========== FILAS E CONSUMIDORES ==========
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages	consumers
+audit.logs	0	1
+solicitacoes-reserva	0	1
+RC_FILAS=0
+
+========== LOGS RECENTES DOS WORKERS ==========
+hotel-reservation-worker  | ERROR:aiormq.connection:error when creating transport: <AMQPConnectionError: (111, "Connect call failed ('172.18.0.2', 5672)")>
+hotel-reservation-worker  | INFO:aio_pika.robust_connection:Connection to amqp://REDACTED:REDACTED@rabbitmq:5672/ closed. Reconnecting after 5 seconds.
+hotel-reservation-worker  | Traceback (most recent call last):
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 326, in create
+hotel-reservation-worker  |     return await asyncio.open_connection(
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/streams.py", line 48, in open_connection
+hotel-reservation-worker  |     transport, _ = await loop.create_connection(
+hotel-reservation-worker  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 1086, in create_connection
+hotel-reservation-worker  |     raise exceptions[0]
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 1070, in create_connection
+hotel-reservation-worker  |     sock = await self._connect_sock(
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 974, in _connect_sock
+hotel-reservation-worker  |     await self.sock_connect(sock, address)
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/selector_events.py", line 638, in sock_connect
+hotel-reservation-worker  |     return await fut
+hotel-reservation-worker  |            ^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/selector_events.py", line 678, in _sock_connect_cb
+hotel-reservation-worker  |     raise OSError(err, f'Connect call failed {address}')
+hotel-reservation-worker  | ConnectionRefusedError: [Errno 111] Connect call failed ('172.18.0.2', 5672)
+hotel-reservation-worker  | 
+hotel-reservation-worker  | The above exception was the direct cause of the following exception:
+hotel-reservation-worker  | 
+hotel-reservation-worker  | Traceback (most recent call last):
+hotel-reservation-worker  |   File "<frozen runpy>", line 198, in _run_module_as_main
+hotel-reservation-worker  |   File "<frozen runpy>", line 88, in _run_code
+hotel-reservation-worker  |   File "/app/app/workers/reservation_worker.py", line 86, in <module>
+hotel-reservation-worker  |     asyncio.run(main())
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+hotel-reservation-worker  |     return runner.run(main)
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+hotel-reservation-worker  |     return self._loop.run_until_complete(task)
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+hotel-reservation-worker  |     return future.result()
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/app/app/workers/reservation_worker.py", line 75, in main
+hotel-reservation-worker  |     connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+hotel-reservation-worker  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-reservation-worker  |     await connection.connect(timeout=timeout)
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-reservation-worker  |     await self.__fail_fast_future
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-reservation-worker  |     await Connection.connect(self, self.__connect_timeout)
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-reservation-worker  |     self.transport = await UnderlayConnection.connect(
+hotel-reservation-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-reservation-worker  |     connection = await cls.make_connection(
+hotel-reservation-worker  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-reservation-worker  |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-reservation-worker  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-reservation-worker  |     return await fut
+hotel-reservation-worker  |            ^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-reservation-worker  |     await connection.connect(client_properties or {})
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-reservation-worker  |     return await self.create_task(func(self, *args, **kwargs))
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-reservation-worker  |     return await self.task
+hotel-reservation-worker  |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-reservation-worker  |     raise e
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-reservation-worker  |     reader, writer = await self._transport_factory.create(
+hotel-reservation-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-reservation-worker  |     raise AMQPConnectionError(*e.args) from e
+hotel-reservation-worker  | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.2', 5672)
+hotel-reservation-worker  | INFO:__main__:Worker de reservas aguardando mensagens
+hotel-audit-worker        | ERROR:aiormq.connection:error when creating transport: <AMQPConnectionError: (111, "Connect call failed ('172.18.0.2', 5672)")>
+hotel-audit-worker        | INFO:aio_pika.robust_connection:Connection to amqp://REDACTED:REDACTED@rabbitmq:5672/ closed. Reconnecting after 5 seconds.
+hotel-audit-worker        | Traceback (most recent call last):
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 326, in create
+hotel-audit-worker        |     return await asyncio.open_connection(
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/streams.py", line 48, in open_connection
+hotel-audit-worker        |     transport, _ = await loop.create_connection(
+hotel-outbox-publisher    | INFO:__main__:Publicador da Outbox iniciado.
+hotel-audit-worker        |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 1086, in create_connection
+hotel-audit-worker        |     raise exceptions[0]
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 1070, in create_connection
+hotel-audit-worker        |     sock = await self._connect_sock(
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 974, in _connect_sock
+hotel-audit-worker        |     await self.sock_connect(sock, address)
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/selector_events.py", line 638, in sock_connect
+hotel-audit-worker        |     return await fut
+hotel-audit-worker        |            ^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/selector_events.py", line 678, in _sock_connect_cb
+hotel-audit-worker        |     raise OSError(err, f'Connect call failed {address}')
+hotel-audit-worker        | ConnectionRefusedError: [Errno 111] Connect call failed ('172.18.0.2', 5672)
+hotel-audit-worker        | 
+hotel-audit-worker        | The above exception was the direct cause of the following exception:
+hotel-audit-worker        | 
+hotel-audit-worker        | Traceback (most recent call last):
+hotel-audit-worker        |   File "<frozen runpy>", line 198, in _run_module_as_main
+hotel-audit-worker        |   File "<frozen runpy>", line 88, in _run_code
+hotel-audit-worker        |   File "/app/app/workers/audit_worker.py", line 35, in <module>
+hotel-audit-worker        |     asyncio.run(main())
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+hotel-audit-worker        |     return runner.run(main)
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+hotel-audit-worker        |     return self._loop.run_until_complete(task)
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+hotel-audit-worker        |     return future.result()
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/app/app/workers/audit_worker.py", line 23, in main
+hotel-audit-worker        |     connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+hotel-audit-worker        |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-audit-worker        |     await connection.connect(timeout=timeout)
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-audit-worker        |     await self.__fail_fast_future
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-audit-worker        |     await Connection.connect(self, self.__connect_timeout)
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-audit-worker        |     self.transport = await UnderlayConnection.connect(
+hotel-audit-worker        |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-audit-worker        |     connection = await cls.make_connection(
+hotel-audit-worker        |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-audit-worker        |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-audit-worker        |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-audit-worker        |     return await fut
+hotel-audit-worker        |            ^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-audit-worker        |     await connection.connect(client_properties or {})
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-audit-worker        |     return await self.create_task(func(self, *args, **kwargs))
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-audit-worker        |     return await self.task
+hotel-audit-worker        |            ^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-audit-worker        |     raise e
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-audit-worker        |     reader, writer = await self._transport_factory.create(
+hotel-audit-worker        |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker        |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-audit-worker        |     raise AMQPConnectionError(*e.args) from e
+hotel-audit-worker        | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.2', 5672)
+hotel-audit-worker        | INFO:__main__:Aguardando eventos de auditoria
+
+========== STATUS FINAL ==========
+NAME                       IMAGE                                             COMMAND                   SERVICE              CREATED              STATUS                        PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"    audit-worker         About a minute ago   Up About a minute             8000/tcp
+hotel-core-service         est_web_2026_2_turma_a_delta-core-service         "sh -c '\n  poetry ru…"   core-service         About a minute ago   Up About a minute             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-frontend             est_web_2026_2_turma_a_delta-frontend             "/docker-entrypoint.…"    frontend             About a minute ago   Up About a minute             0.0.0.0:5173->80/tcp, [::]:5173->80/tcp
+hotel-mongo                mongo:7.0                                         "docker-entrypoint.s…"    mongodb              About a minute ago   Up About a minute (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"    outbox-publisher     About a minute ago   Up About a minute             8000/tcp
+hotel-postgres             postgres:18-alpine                                "docker-entrypoint.s…"    postgres             About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+hotel-rabbitmq             rabbitmq:3-management-alpine                      "docker-entrypoint.s…"    rabbitmq             About a minute ago   Up About a minute (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"    reservation-worker   About a minute ago   Up About a minute             8000/tcp

@@ -29,7 +29,7 @@ test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ 
   const loginData = await loginResponse.json();
   expect(loginData.access_token).toBeTruthy();
 
-  const quartoId = '01a25284-59cc-7159-b5e7-3cc867bc1b04';
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
 
   const checkin = new Date();
   checkin.setDate(checkin.getDate() + 10 + Math.floor(Math.random() * 300));
@@ -68,6 +68,28 @@ test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ 
   expect(reservaResponse.status()).toBe(201);
   const reservaCriada = await reservaResponse.json();
   expect(reservaCriada.id).toBeTruthy();
+
+  await expect.poll(
+    async () => {
+      const statusResponse = await request.get(
+        `http://localhost:8000/api/v1/reservas/${reservaCriada.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${loginData.access_token}`
+          }
+        }
+      );
+
+      if (!statusResponse.ok()) return 'Indisponível';
+
+      const reservaAtual = await statusResponse.json();
+      return reservaAtual.status;
+    },
+    {
+      timeout: 45000,
+      intervals: [500, 1000, 2000, 3000]
+    }
+  ).toBe('Confirmada');
 
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);

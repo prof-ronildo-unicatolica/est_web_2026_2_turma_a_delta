@@ -28,8 +28,8 @@ test('Checkout: usuário configura hospedagem e visualiza orçamento', async ({ 
 
   await expect(page).toHaveURL('http://localhost:5173/');
 
-  const hotelId = '01a25284-59c8-74bc-aeea-1ffed7b5683d';
-  const quartoId = '01a25284-59cc-7159-b5e7-3cc867bc1b04';
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
 
   await page.goto(`/checkout?hotel=${hotelId}&quarto=${quartoId}`);
 

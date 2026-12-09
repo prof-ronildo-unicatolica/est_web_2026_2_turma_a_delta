@@ -1,0 +1,30 @@
+DATA: 2026-12-09T18:17:41+00:00
+ETAPA: E2 - ESLint, build e referências
+
+========== DEPENDÊNCIAS FRONTEND ==========
+node_modules ausente; instalação ficará para E6
+
+========== ESLINT ==========
+ESLint não executado: dependências ausentes
+RC_ESLINT=SKIP
+
+========== VITE BUILD ==========
+Build não executado: dependências ausentes
+RC_VITE_BUILD=SKIP
+
+========== IMPORTS PYTHON ==========
+ Container est_web_2026_2_turma_a_delta-core-service-run-54709b0798cf Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-54709b0798cf Created 
+OK: app.main
+OK: app.core.config
+OK: app.core.database
+OK: app.core.mongo
+OK: app.core.rabbitmq
+OK: app.services.outbox_service
+OK: app.workers.outbox_publisher
+OK: app.workers.reservation_worker
+OK: app.workers.audit_worker
+RC_IMPORTS=0
+
+========== STATUS GIT ==========
+?? evidencias/auditoria-final/

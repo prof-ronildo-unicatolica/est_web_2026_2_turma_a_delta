@@ -1,0 +1,32 @@
+========== DATA ==========
+2026-12-09T18:24:19+00:00
+
+========== POSTGRESQL: ESTIMATIVA DE REGISTROS ==========
+       tabela        | registros_estimados 
+---------------------+---------------------
+ alembic_version     |                   1
+ avaliacoes          |                   0
+ cidades             |                  15
+ comodidades         |                   0
+ hoteis              |                  30
+ hotel_comodidades   |                   0
+ outbox_events       |                   0
+ quartos             |                  30
+ reserva_servicos    |                   0
+ reservas            |                   0
+ servicos_adicionais |                   0
+ tarifas_temporada   |                   0
+ usuarios            |                   0
+(13 rows)
+
+
+========== POSTGRESQL: OUTBOX ==========
+ERROR:  column "status" does not exist
+LINE 1: SELECT status, COUNT(*) FROM outbox_events GROUP BY status O...
+               ^
+
+========== MONGODB: BANCOS DISPONÍVEIS ==========
+[ 'admin', 'config', 'hotel_mongo_dev', 'local' ]
+
+========== MONGODB: COLEÇÕES DO BANCO DA APLICAÇÃO ==========
+[ 'historico_auditoria', 'catalogo_hoteis', 'users' ]

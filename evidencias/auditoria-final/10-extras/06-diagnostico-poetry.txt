@@ -1,0 +1,118 @@
+=== REFERENCIAS README NO PYPROJECT ===
+2:name = "core-service"
+3:version = "0.1.0"
+4:description = "Servico principal do Sistema de Reservas de Rede Hoteleira"
+5:authors = ["Alpha Team"]
+6:readme = "README.md"
+12:uvicorn = {extras = ["standard"], version = "^0.28.0"}
+20:passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+
+=== ARQUIVOS README ===
+./services/core-service/README.md
+./frontend/README.md
+./README.md
+
+=== CONTEXTO E DOCKERFILE DO CORE ===
+85:    build:
+86:      context: ./services/core-service
+87:      dockerfile: Dockerfile
+130:    build:
+131:      context: ./services/core-service
+132:      dockerfile: Dockerfile
+174:    build:
+175:      context: ./services/core-service
+176:      dockerfile: Dockerfile
+217:    build:
+218:      context: ./services/core-service
+219:      dockerfile: Dockerfile
+259:    build:
+260:      context: ./frontend
+261:      dockerfile: Dockerfile
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        curl \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instala o Poetry
+RUN pip install --no-cache-dir poetry
+
+# Não cria ambiente virtual dentro do container
+RUN poetry config virtualenvs.create false
+
+# Copia somente os arquivos de dependências
+COPY pyproject.toml poetry.lock ./
+
+# Instala as dependências travadas no poetry.lock
+RUN poetry install --no-interaction --no-ansi --no-root
+
+# Copia somente os arquivos necessários da aplicação
+COPY app/ ./app/
+COPY alembic/ ./alembic/
+COPY tests/ ./tests/
+COPY alembic.ini ./
+
+EXPOSE 8000
+
+CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+=== METADADOS POETRY ===
+[tool.poetry]
+name = "core-service"
+version = "0.1.0"
+description = "Servico principal do Sistema de Reservas de Rede Hoteleira"
+authors = ["Alpha Team"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.10"
+fastapi = "^0.110.0"
+uvicorn = {extras = ["standard"], version = "^0.28.0"}
+sqlalchemy = "^2.0.28"
+alembic = "^1.13.1"
+psycopg2-binary = "^2.9.9"
+motor = "^3.3.2"
+aio-pika = "^9.4.1"
+pydantic = "^2.6.4"
+pydantic-settings = "^2.2.1"
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+bcrypt = "4.0.1"
+PyJWT = "^2.8.0"
+email-validator = "^2.2.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.3.0"
+pytest = "^8.0.0"
+httpx = "^0.27.0"
+pytest-cov = "^7.1.0"
+pytest-asyncio = "^1.5.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff.per-file-ignores]
+"tests/conftest.py" = ["E402"]
+
+=== ESTADO DOS ARQUIVOS ===
+ M evidencias/fase6/junit/results.xml
+ M frontend/e2e/cancelamento.spec.js
+ M frontend/e2e/checkout.spec.js
+ M frontend/e2e/consulta.spec.js
+ M frontend/e2e/detalhes.spec.js
+ M frontend/e2e/pesquisa.spec.js
+ M frontend/e2e/reserva.spec.js
+ M frontend/src/api/services.js
+ M frontend/src/components/Counter.jsx
+ M frontend/src/pages/CheckoutPage.jsx
+?? =
+?? evidencias/auditoria-final/

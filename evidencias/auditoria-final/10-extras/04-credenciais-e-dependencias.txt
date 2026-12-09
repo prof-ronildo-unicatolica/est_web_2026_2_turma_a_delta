@@ -1,0 +1,38 @@
+=== COMPARACAO SEGURA COM A CREDENCIAL ATUAL ===
+evidencias/fase5/infraestrutura/logs-gerais.txt:15: coincide com senha atual = NÃO
+evidencias/fase5/infraestrutura/logs-gerais.txt:81: coincide com senha atual = NÃO
+evidencias/fase5/infraestrutura/logs-gerais.txt:139: coincide com senha atual = NÃO
+evidencias/fase5/infraestrutura/logs-gerais.txt:201: coincide com senha atual = NÃO
+evidencias/fase5/infraestrutura/logs-gerais.txt:444: coincide com senha atual = NÃO
+evidencias/fase5/infraestrutura/logs-gerais.txt:506: coincide com senha atual = NÃO
+evidencias/fase8/10-observacao-logs.txt:37: coincide com senha atual = NÃO
+evidencias/fase8/10-observacao-logs.txt:111: coincide com senha atual = NÃO
+evidencias/fase8/10-observacao-logs.txt:187: coincide com senha atual = NÃO
+evidencias/fase8/10-observacao-logs.txt:270: coincide com senha atual = NÃO
+Senha atual configurada: SIM
+
+=== AUDITORIA NPM DE PRODUCAO ===
+found 0 vulnerabilities
+RC_NPM_AUDIT=0
+
+=== AUDITORIA DE DEPENDENCIAS PYTHON ===
+ Container hotel-rabbitmq Running 
+ Container hotel-postgres Running 
+ Container hotel-mongo Running 
+ Container hotel-postgres Waiting 
+ Container hotel-mongo Waiting 
+ Container hotel-rabbitmq Waiting 
+ Container hotel-rabbitmq Healthy 
+ Container hotel-postgres Healthy 
+ Container hotel-mongo Healthy 
+ Container est_web_2026_2_turma_a_delta-core-service-run-6c4e06c4d66a Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-6c4e06c4d66a Created 
+The requested command audit does not exist.
+
+Documentation: https://python-poetry.org/docs/cli/
+
+RC_POETRY_AUDIT=124
+
+=== USUARIO DOS CONTAINERS ===
+Core service Config.User=
+Frontend Config.User=

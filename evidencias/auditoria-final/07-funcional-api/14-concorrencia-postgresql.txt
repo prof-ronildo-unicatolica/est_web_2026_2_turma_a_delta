@@ -1,0 +1,29 @@
+TESTE DE CONCORRENCIA — POSTGRESQL
+
+Restrição verificada na tabela real:
+ex_reservas_quarto_periodo
+
+Definição:
+EXCLUDE USING gist (
+    quarto_id WITH =,
+    daterange(data_checkin, data_checkout, '[)') WITH &&
+)
+WHERE status IN ('Pendente', 'Confirmada')
+
+Extensão:
+btree_gist 1.8
+
+Alembic:
+6f6ed07a0a27 (head)
+
+Teste concorrente:
+Duas transações simultâneas em schema temporário,
+reproduzindo a restrição de exclusão do sistema.
+
+Resultado:
+ACEITA: 1
+REJEITADA por conflito de período: 1
+RESULTADO: APROVADO
+
+O schema temporário foi removido ao final.
+Nenhuma reserva real foi alterada.

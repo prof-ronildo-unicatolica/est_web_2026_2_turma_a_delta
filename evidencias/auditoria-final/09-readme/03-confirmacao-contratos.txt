@@ -1,0 +1,173 @@
+=== ARQUIVOS DE CONFIGURAÇÃO ===
+./.env.example
+./services/core-service/pyproject.toml
+./services/core-service/requirements.txt
+
+=== ENDPOINTS USADOS PELO FRONTEND ===
+import { api, ApiError } from './http'
+
+async function opcional(promise) {
+  try {
+    return await promise
+  } catch (err) {
+    if (err instanceof ApiError && [404, 405, 501].includes(err.status)) {
+      return []
+    }
+
+    throw err
+  }
+}
+
+export const healthApi = {
+  check: () => api.get('/health', { auth: false }),
+}
+
+export const authApi = {
+  login: (email, senha) =>
+    api.post('/auth/login', { email, senha }, { auth: false }),
+
+  register: (nome, email, senha) =>
+    api.post('/auth/register', { nome, email, senha }, { auth: false }),
+
+  me: () => api.get('/auth/me'),
+}
+
+export const catalogoApi = {
+  cidades: () => api.get('/cidades', { auth: false }),
+
+  hoteis: (params) => api.get('/hoteis', { params, auth: false }),
+
+  quartos: () => api.get('/quartos', { auth: false }),
+
+  hotel: (id) => api.get(`/hoteis/${id}`, { auth: false }),
+
+  // O backend implementa filtros por cidade_id, estrelas_min e busca em GET /hoteis.
+  buscar: (params = {}) => api.get('/hoteis', {
+    params: {
+      cidade_id: params.cidade_id ?? params.cidade,
+      estrelas_min: params.estrelas ?? params.estrelas_min,
+      busca: params.busca,
+    },
+    auth: false,
+  }),
+
+  tarifas: (hotelId) =>
+    opcional(
+      api.get(`/hoteis/${hotelId}/tarifas-temporada`, {
+        auth: false,
+      }),
+    ),
+
+  servicos: () =>
+    opcional(
+      api.get('/servicos-adicionais', {
+        auth: false,
+      }),
+    ),
+
+  comodidades: () =>
+    opcional(
+      api.get('/comodidades', {
+        auth: false,
+      }),
+    ),
+}
+
+export const reservasApi = {
+  criar: (payload) => api.post('/reservas', payload),
+
+  listar: () => api.get('/reservas'),
+
+  obter: (id) => api.get(`/reservas/${id}`),
+
+  cancelar: (id) => api.patch(`/reservas/${id}/cancelar`),
+}
+
+export const adminApi = {
+  cidades: {
+    criar: (v) => api.post('/admin/cidades', v),
+
+    atualizar: (id, v) =>
+      api.put(`/admin/cidades/${id}`, v),
+
+    remover: (id) =>
+      api.del(`/admin/cidades/${id}`),
+  },
+
+  hoteis: {
+    criar: (v) => api.post('/admin/hoteis', v),
+
+    atualizar: (id, v) =>
+      api.put(`/admin/hoteis/${id}`, v),
+
+    remover: (id) =>
+      api.del(`/admin/hoteis/${id}`),
+  },
+}
+=== ROTAS REAIS DA API ===
+Arquivo OpenAPI temporário não encontrado.
+
+=== SCHEMA DE CADASTRO ===
+services/core-service/app/schemas/usuario.py:6:class UsuarioCreate(BaseModel):
+services/core-service/app/schemas/usuario.py:7:    model_config = ConfigDict(extra="forbid")
+services/core-service/app/schemas/usuario.py:37:    is_admin: bool
+services/core-service/app/api/v1/auth.py:10:from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
+services/core-service/app/api/v1/auth.py:20:def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:36:        is_admin=False,  # nunca aceitar privilégio do cadastro público
+
+=== CONFIGURAÇÃO DE AMBIENTE ===
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        case_sensitive=True,
+        env_file=".env",
+        extra="ignore",
+    )
+
+    PROJECT_NAME: str = "Sistema de Reservas - Core Service"
+    API_V1_STR: str = "/api/v1"
+
+    # PostgreSQL
+    POSTGRES_SERVER: str = "postgres"
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str = "hotel_db_dev"
+    POSTGRES_PORT: int = 5432
+
+    # JWT
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 60
+
+    # MongoDB
+    MONGODB_URL: str
+    MONGODB_DB: str = "hotel_mongo_dev"
+
+    # RabbitMQ
+    RABBITMQ_URL: str
+
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        return URL.create(
+            drivername="postgresql+psycopg2",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_SERVER,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        ).render_as_string(hide_password=False)
+
+
+settings = Settings()
+=== SCRIPTS DO FRONTEND ===
+{
+  "dev": "vite",
+  "build": "vite build",
+  "lint": "eslint . --max-warnings 0",
+  "preview": "vite preview",
+  "test:unit": "node --test tests/*.test.js",
+  "test:e2e": "playwright test"
+}

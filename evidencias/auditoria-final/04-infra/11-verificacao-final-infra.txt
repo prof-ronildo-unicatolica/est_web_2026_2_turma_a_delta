@@ -1,0 +1,29 @@
+========== DATA ==========
+2026-12-09T18:26:42+00:00
+
+========== VOLUMES DO COMPOSE ==========
+est_web_2026_2_turma_a_delta_mongo_data
+est_web_2026_2_turma_a_delta_postgres_data
+
+========== MONTAGENS DOS BANCOS ==========
+hotel-postgres: [{"Type":"volume","Name":"est_web_2026_2_turma_a_delta_postgres_data","Source":"/var/lib/docker/volumes/est_web_2026_2_turma_a_delta_postgres_data/_data","Destination":"/var/lib/postgresql","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+hotel-mongo: [{"Type":"volume","Name":"e2b884fe6bb0edb02baf53e66aa2305100169eef069ffdcabc30368270ba7549","Source":"/var/lib/docker/volumes/e2b884fe6bb0edb02baf53e66aa2305100169eef069ffdcabc30368270ba7549/_data","Destination":"/data/configdb","Driver":"local","Mode":"","RW":true,"Propagation":""},{"Type":"volume","Name":"est_web_2026_2_turma_a_delta_mongo_data","Source":"/var/lib/docker/volumes/est_web_2026_2_turma_a_delta_mongo_data/_data","Destination":"/data/db","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+
+========== SAÚDE DOS CONTAINERS ==========
+hotel-postgres status=running health=healthy restart=0
+hotel-mongo status=running health=healthy restart=0
+hotel-rabbitmq status=running health=healthy restart=0
+hotel-core-service status=running health=sem-healthcheck restart=0
+hotel-frontend status=running health=sem-healthcheck restart=0
+hotel-outbox-publisher status=running health=sem-healthcheck restart=0
+hotel-reservation-worker status=running health=sem-healthcheck restart=1
+hotel-audit-worker status=running health=sem-healthcheck restart=1
+
+========== ERROS RECENTES ==========
+hotel-postgres  | 2026-12-09 18:24:20.027 UTC [245] ERROR:  column "status" does not exist at character 8
+
+========== CONFIGURAÇÃO DO COMPOSE ==========
+RC_COMPOSE_CONFIG=0
+
+========== STATUS DO GIT ==========
+?? evidencias/auditoria-final/

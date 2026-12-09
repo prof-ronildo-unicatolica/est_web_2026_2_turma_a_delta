@@ -1,0 +1,19 @@
+DATA: 2026-12-09T18:17:01+00:00
+COMANDO: reteste Ruff e Alembic sem TTY
+
+========== RUFF ==========
+ Container est_web_2026_2_turma_a_delta-core-service-run-8074e4613ee3 Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-8074e4613ee3 Created 
+warning: The top-level linter settings are deprecated in favour of their counterparts in the `lint` section. Please update the following options in `pyproject.toml`:
+  - 'per-file-ignores' -> 'lint.per-file-ignores'
+All checks passed!
+RC_RUFF=0
+
+========== ALEMBIC HEADS ==========
+ Container est_web_2026_2_turma_a_delta-core-service-run-684bd11c0035 Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-684bd11c0035 Created 
+6f6ed07a0a27 (head)
+RC_ALEMBIC=0
+
+========== STATUS GIT ==========
+?? evidencias/auditoria-final/

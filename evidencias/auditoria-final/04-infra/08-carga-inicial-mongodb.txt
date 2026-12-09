@@ -1,0 +1,36 @@
+========== DATA ==========
+2026-12-09T18:25:17+00:00
+
+========== ARQUIVOS DE SEED E REPOSITÓRIOS MONGO ==========
+services/core-service/app/core/__pycache__/mongo.cpython-314.pyc
+services/core-service/app/core/__pycache__/seed_catalogo.cpython-314.pyc
+services/core-service/app/core/__pycache__/seed_mongo.cpython-314.pyc
+services/core-service/app/core/mongo.py
+services/core-service/app/core/seed_catalogo.py
+services/core-service/app/core/seed_mongo.py
+
+========== REFERÊNCIAS ÀS COLEÇÕES E AO SEED ==========
+services/core-service/app/main.py:14:from app.core.seed_mongo import seed_mongo_users
+services/core-service/app/main.py:21:    await seed_mongo_users(mongo_db)
+services/core-service/app/core/seed_mongo.py:10:async def seed_mongo_users(db: AsyncIOMotorDatabase):
+services/core-service/app/core/seed_mongo.py:23:            await users_collection.insert_one(admin_user)
+services/core-service/app/core/mongo.py:25:COLLECTION_CATALOGO_HOTEIS = "catalogo_hoteis"
+services/core-service/app/core/mongo.py:26:COLLECTION_HISTORICO_AUDITORIA = "historico_auditoria"
+services/core-service/app/repositories/mongo/auditoria_repository.py:16:        await self.collection.insert_one(documento)
+services/core-service/app/schemas/mongo/catalogo_hotel.py:3:Schemas Pydantic para a coleção `catalogo_hoteis` (seção 4.1 do documento
+services/core-service/app/schemas/mongo/evento_auditoria.py:3:Schemas Pydantic para a coleção `historico_auditoria` (seção 4.2 do
+services/core-service/README.md:105:│   │   └── seed_mongo.py     # Script de inicialização automática de usuários no MongoDB
+services/core-service/app/main.py:14:from app.core.seed_mongo import seed_mongo_users
+services/core-service/app/main.py:21:    await seed_mongo_users(mongo_db)
+services/core-service/app/core/seed_mongo.py:10:async def seed_mongo_users(db: AsyncIOMotorDatabase):
+services/core-service/app/core/seed_mongo.py:23:            await users_collection.insert_one(admin_user)
+services/core-service/app/core/mongo.py:25:COLLECTION_CATALOGO_HOTEIS = "catalogo_hoteis"
+services/core-service/app/core/mongo.py:26:COLLECTION_HISTORICO_AUDITORIA = "historico_auditoria"
+services/core-service/app/repositories/mongo/auditoria_repository.py:16:        await self.collection.insert_one(documento)
+services/core-service/app/schemas/mongo/catalogo_hotel.py:3:Schemas Pydantic para a coleção `catalogo_hoteis` (seção 4.1 do documento
+services/core-service/app/schemas/mongo/evento_auditoria.py:3:Schemas Pydantic para a coleção `historico_auditoria` (seção 4.2 do
+
+========== LOG COMPLETO DE INICIALIZAÇÃO DA API ==========
+hotel-core-service  | INFO:     Started server process [11]
+hotel-core-service  | INFO:     Waiting for application startup.
+hotel-core-service  | INFO:     Application startup complete.

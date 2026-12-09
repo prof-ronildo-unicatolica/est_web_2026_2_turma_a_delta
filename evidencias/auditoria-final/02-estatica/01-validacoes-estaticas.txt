@@ -1,0 +1,49 @@
+DATA: 2026-12-09T18:11:20+00:00
+ETAPA: E2 - Validações estáticas
+
+
+========== PYTHON_COMPILE ==========
+RC_PYTHON_COMPILE=0
+
+========== RUFF ==========
+ Container est_web_2026_2_turma_a_delta-core-service-run-5b57ec2252c7 Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-5b57ec2252c7 Created 
+warning: The top-level linter settings are deprecated in favour of their counterparts in the `lint` section. Please update the following options in `pyproject.toml`:
+  - 'per-file-ignores' -> 'lint.per-file-ignores'
+All checks passed!
+RC_RUFF=124
+
+========== DOCKER_COMPOSE_CONFIG ==========
+RC_DOCKER_COMPOSE_CONFIG=0
+
+========== JSON_TOML ==========
+OK: evidencias/fase4/htmlcov/status.json
+OK: evidencias/fase7/sonar-indicadores.json
+OK: evidencias/fase7/sonar-quality-gate.json
+OK: frontend/package-lock.json
+OK: frontend/package.json
+OK: package-lock.json
+OK: services/core-service/poetry.toml
+OK: services/core-service/pyproject.toml
+OK: services/core-service/ruff.toml
+ARQUIVOS=9 FALHAS=0
+RC_JSON_TOML=0
+
+========== BASH_SYNTAX ==========
+OK: scripts/fase8/01-build-frontend.sh
+OK: scripts/fase8/02-eslint.sh
+OK: scripts/fase8/03-backend.sh
+SCRIPTS=3 FALHAS=0
+RC_BASH_SYNTAX=0
+
+========== ALEMBIC_HEADS ==========
+ Container est_web_2026_2_turma_a_delta-core-service-run-0905c0b406bf Creating 
+ Container est_web_2026_2_turma_a_delta-core-service-run-0905c0b406bf Created 
+6f6ed07a0a27 (head)
+RC_ALEMBIC_HEADS=124
+
+========== ARQUIVO DE WORKER VAZIO ==========
+0 services/core-service/app/workers/sync_catalogo_worker.py
+
+========== STATUS GIT ==========
+?? evidencias/auditoria-final/

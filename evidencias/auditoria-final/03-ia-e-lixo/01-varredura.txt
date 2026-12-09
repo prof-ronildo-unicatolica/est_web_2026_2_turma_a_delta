@@ -1,0 +1,234 @@
+DATA: 2026-12-09T18:18:15+00:00
+ETAPA: E3 - Varredura de conteúdo e arquivos
+
+========== UNICODE DECORATIVO / EMOJIS ==========
+README.md:40: U+1F4D6 OPEN BOOK
+  📖 **Passo a passo completo** — pré-requisitos de instalação, como rodar o backend fora
+docker-compose.yml:3: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Bancos de Dados ─────────────────────────────────────────────
+docker-compose.yml:82: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Backend ─────────────────────────────────────────────────────
+docker-compose.yml:127: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Worker de Reservas ──────────────────────────────────────────
+docker-compose.yml:171: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Worker de Auditoria ─────────────────────────────────────────
+docker-compose.yml:214: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Publicador da Outbox ────────────────────────────────────────
+docker-compose.yml:256: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+    # ─── Frontend ─────────────────────────────────────────────────────
+docker-compose.yml:275: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+  # ─── Volumes ───────────────────────────────────────────────────────
+docker-compose.yml:281: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+  # ─── Rede ──────────────────────────────────────────────────────────
+evidencias/fase4/htmlcov/style_cb_4667309f.css:303: U+25B6 BLACK RIGHT-POINTING TRIANGLE
+  #source p input ~ .r label.ctx::before { content: "▶ "; }
+evidencias/fase4/htmlcov/style_cb_4667309f.css:317: U+25BC BLACK DOWN-POINTING TRIANGLE
+  #source p input:checked ~ .r label.ctx::before { content: "▼ "; }
+evidencias/fase4/htmlcov/style_cb_4667309f.css:361: U+25B2 BLACK UP-POINTING TRIANGLE
+  #index th[aria-sort="ascending"] .arrows::after { content: " ▲"; }
+evidencias/fase4/htmlcov/style_cb_4667309f.css:363: U+25BC BLACK DOWN-POINTING TRIANGLE
+  #index th[aria-sort="descending"] .arrows::after { content: " ▼"; }
+evidencias/fase7/build.log:7: U+2713 CHECK MARK
+  ✓ 70 modules transformed.
+evidencias/fase7/build.log:10: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/index.html                   0.81 kB │ gzip:  0.45 kB
+evidencias/fase7/build.log:11: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/assets/index-BK1sWH09.css  244.45 kB │ gzip: 34.58 kB
+evidencias/fase7/build.log:12: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/assets/index-oCFjMF0U.js   220.81 kB │ gzip: 68.40 kB
+evidencias/fase7/build.log:13: U+2713 CHECK MARK
+  ✓ built in 1.75s
+evidencias/fase7/lint-antes.log:31: U+2716 HEAVY MULTIPLICATION X
+  ✖ 9 problems (9 errors, 0 warnings)
+evidencias/fase7/test-unit-antes.log:5: U+2714 HEAVY CHECK MARK
+  ✔ valida e-mail obrigatório e formato (1.039851ms)
+evidencias/fase7/test-unit-antes.log:6: U+2714 HEAVY CHECK MARK
+  ✔ aplica os requisitos de senha do cadastro (1.100093ms)
+evidencias/fase7/test-unit-antes.log:7: U+2714 HEAVY CHECK MARK
+  ✔ valida nome e confirmação no cadastro (1.051703ms)
+evidencias/fase7/test-unit-antes.log:8: U+2714 HEAVY CHECK MARK
+  ✔ não exige nome ou confirmação no login (0.205614ms)
+evidencias/fase7/test-unit-antes.log:9: U+2714 HEAVY CHECK MARK
+  ✔ bloqueia redirecionamento externo e preserva rotas permitidas (0.25729ms)
+evidencias/fase7/test-unit-antes.log:10: U+2714 HEAVY CHECK MARK
+  ✔ mantém mensagens específicas de autenticação (0.168945ms)
+evidencias/fase7/test-unit.log:5: U+2714 HEAVY CHECK MARK
+  ✔ aceita e-mail válido com espaços externos (1.045142ms)
+evidencias/fase7/test-unit.log:6: U+2714 HEAVY CHECK MARK
+  ✔ rejeita e-mail sem arroba (0.161151ms)
+evidencias/fase7/test-unit.log:7: U+2714 HEAVY CHECK MARK
+  ✔ rejeita e-mail com mais de um arroba (4.194662ms)
+evidencias/fase7/test-unit.log:8: U+2714 HEAVY CHECK MARK
+  ✔ rejeita domínio sem ponto (0.16035ms)
+evidencias/fase7/test-unit.log:9: U+2714 HEAVY CHECK MARK
+  ✔ rejeita domínio com ponto no início ou no final (0.261929ms)
+evidencias/fase7/test-unit.log:10: U+2714 HEAVY CHECK MARK
+  ✔ rejeita espaços internos (0.147045ms)
+evidencias/fase7/test-unit.log:11: U+2714 HEAVY CHECK MARK
+  ✔ rejeita entradas extensas sem custo de backtracking (7.978415ms)
+evidencias/fase7/test-unit.log:12: U+2714 HEAVY CHECK MARK
+  ✔ valida e-mail obrigatório e formato (1.052035ms)
+evidencias/fase7/test-unit.log:13: U+2714 HEAVY CHECK MARK
+  ✔ aplica os requisitos de senha do cadastro (1.172015ms)
+evidencias/fase7/test-unit.log:14: U+2714 HEAVY CHECK MARK
+  ✔ valida nome e confirmação no cadastro (1.286562ms)
+evidencias/fase7/test-unit.log:15: U+2714 HEAVY CHECK MARK
+  ✔ não exige nome ou confirmação no login (0.172051ms)
+evidencias/fase7/test-unit.log:16: U+2714 HEAVY CHECK MARK
+  ✔ bloqueia redirecionamento externo e preserva rotas permitidas (0.26227ms)
+evidencias/fase7/test-unit.log:17: U+2714 HEAVY CHECK MARK
+  ✔ mantém mensagens específicas de autenticação (0.172402ms)
+evidencias/fase8/01-build-frontend.txt:20: U+2713 CHECK MARK
+  ✓ 71 modules transformed.
+evidencias/fase8/01-build-frontend.txt:23: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/index.html                   0.81 kB │ gzip:  0.45 kB
+evidencias/fase8/01-build-frontend.txt:24: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/assets/index-BK1sWH09.css  244.45 kB │ gzip: 34.58 kB
+evidencias/fase8/01-build-frontend.txt:25: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  dist/assets/index-D7Eiriep.js   220.99 kB │ gzip: 68.46 kB
+evidencias/fase8/01-build-frontend.txt:26: U+2713 CHECK MARK
+  ✓ built in 1.49s
+evidencias/fase8/04-compose-build.txt:258: U+2713 CHECK MARK
+  #42 2.755 ✓ 71 modules transformed.
+evidencias/fase8/04-compose-build.txt:261: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  #42 3.022 dist/index.html                   0.81 kB │ gzip:  0.45 kB
+evidencias/fase8/04-compose-build.txt:262: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  #42 3.023 dist/assets/index-BK1sWH09.css  244.45 kB │ gzip: 34.58 kB
+evidencias/fase8/04-compose-build.txt:263: U+2502 BOX DRAWINGS LIGHT VERTICAL
+  #42 3.023 dist/assets/index-D7Eiriep.js   220.99 kB │ gzip: 68.46 kB
+evidencias/fase8/04-compose-build.txt:264: U+2713 CHECK MARK
+  #42 3.023 ✓ built in 2.30s
+frontend/src/components/Counter.jsx:6: U+25CB WHITE CIRCLE; U+2713 CHECK MARK
+            <span aria-hidden="true">{regra.ok ? '✓' : '○'}</span> {regra.texto}
+frontend/src/components/Stars.jsx:5: U+2605 BLACK STAR
+        {'★'.repeat(n)}
+frontend/src/components/Stars.jsx:6: U+2605 BLACK STAR
+        <span className="stars-off">{'★'.repeat(5 - n)}</span>
+frontend/src/components/auth/RegrasSenha.jsx:6: U+25CB WHITE CIRCLE; U+2713 CHECK MARK
+            <span aria-hidden="true">{regra.ok ? '✓' : '○'}</span> {regra.texto}
+frontend/src/custom.css:1: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+  /* ───────────────────────────────────────────────────────────────
+frontend/src/custom.css:4: U+2500 BOX DRAWINGS LIGHT HORIZONTAL
+     ─────────────────────────────────────────────────────────────── */
+frontend/src/custom.css:218: U+2302 HOUSE
+  .brand::before { content: '⌂'; display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-right: .45rem; border-radius: .55rem; background: rgba(255,255,255,.14); font-size: 1.15rem; }
+frontend/src/pages/HomePage.jsx:205: U+1F3E8 HOTEL
+          🏨
+frontend/src/pages/HomePage.jsx:273: U+2605 BLACK STAR
+                {'★'.repeat(Math.min(estrelas, 5))}
+frontend/src/pages/LoginPage.jsx:89: U+2302 HOUSE
+                  ⌂
+frontend/src/pages/LoginPage.jsx:109: U+2713 CHECK MARK
+                  <span><b>✓</b> Reserva direta</span>
+frontend/src/pages/LoginPage.jsx:110: U+2713 CHECK MARK
+                  <span><b>✓</b> Mais transparência</span>
+frontend/src/pages/LoginPage.jsx:111: U+2713 CHECK MARK
+                  <span><b>✓</b> Sem taxas de intermediação</span>
+frontend/src/pages/LoginPage.jsx:299: U+25A3 WHITE SQUARE CONTAINING BLACK SMALL SQUARE
+                <span aria-hidden="true">▣</span>
+frontend/src/pages/ReservaStatusPage.jsx:95: U+2713 CHECK MARK
+                ✓
+services/core-service/README.md:97: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  ├── alembic/                  # Configurações e scripts de migração do banco relacional
+services/core-service/README.md:98: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+2514 BOX DRAWINGS LIGHT UP AND RIGHT
+  │   └── versions/             # Histórico de alterações e dados seeds estruturados
+services/core-service/README.md:99: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  ├── app/
+services/core-service/README.md:100: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── api/
+services/core-service/README.md:101: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+2514 BOX DRAWINGS LIGHT UP AND RIGHT
+  │   │   └── v1/               # Controladores e Rotas da API (health e sobre)
+services/core-service/README.md:102: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── core/
+services/core-service/README.md:103: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   │   ├── config.py         # Variáveis e configurações obtidas do .env
+services/core-service/README.md:104: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   │   ├── database.py       # Gerenciamento de conexões com Postgres e MongoDB
+services/core-service/README.md:105: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+2514 BOX DRAWINGS LIGHT UP AND RIGHT
+  │   │   └── seed_mongo.py     # Script de inicialização automática de usuários no MongoDB
+services/core-service/README.md:106: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── models/               # Modelos ORM SQLAlchemy (relacionamento 1:1, 1:N, N:M)
+services/core-service/README.md:107: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── schemas/              # Schemas Pydantic (validação de dados e Swagger)
+services/core-service/README.md:108: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── repositories/         # Camada de abstracao de dados (queries SQL)
+services/core-service/README.md:109: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  │   ├── services/             # Logica de negocio intermediaria
+services/core-service/README.md:110: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2502 BOX DRAWINGS LIGHT VERTICAL; U+2514 BOX DRAWINGS LIGHT UP AND RIGHT
+  │   └── main.py               # Inicializador do app FastAPI e eventos de startup
+services/core-service/README.md:111: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  ├── env_example               # Template visível de variáveis de ambiente para os alunos
+services/core-service/README.md:112: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+251C BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+  ├── pyproject.toml            # Arquivo de dependências do Poetry
+services/core-service/README.md:113: U+2500 BOX DRAWINGS LIGHT HORIZONTAL; U+2514 BOX DRAWINGS LIGHT UP AND RIGHT
+  └── requirements.txt          # Dependências legíveis para instalação via pip tradicional
+TOTAL_LINHAS_COM_SIMBOLOS=80
+RC_UNICODE=0
+
+========== MENÇÕES A IA / ASSISTENTE ==========
+RC_MENCOES=1
+
+========== TODO / FIXME / XXX / HACK ==========
+evidencias/fase8/08-teste-concorrencia-postgres.txt:7:LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
+evidencias/fase8/09-teste-e2e-workers.txt:10:LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
+evidencias/fase8/RESUMO.md:30:- Concorrência: teste real com duas sessões PostgreSQL simultâneas. Uma reserva foi aceita e a outra rejeitada pela constraint `ex_reservas_quarto_periodo`. Limpeza dos registros temporários concluída.
+evidencias/fase8/RESUMO.md:31:- Processamento dos workers: três eventos da Outbox publicados; reservation-worker confirmou a reserva; audit-worker registrou `RESERVA_SOLICITADA`, `RESERVA_EM_FILA` e `PAGAMENTO_APROVADO` no MongoDB. Dados temporários removidos. O teste inseriu diretamente no banco a reserva e os eventos equivalentes ao contrato da API; não realizou chamada HTTP.
+frontend/README.md:20:| `src/api/services.js` | **Contrato de API** (todos os caminhos em um só lugar) |
+frontend/src/pages/HomePage.jsx:135:function fotoDoHotel(hotel) {
+frontend/src/pages/HomePage.jsx:242:          src={fotoDoHotel(hotel)}
+frontend/src/pages/HomePage.jsx:511:                Compare hospedagens em todo o Brasil e reserve direto com o hotel,
+scripts/fase8/08-teste-concorrencia-postgres.py:138:        print("LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS")
+scripts/fase8/09-teste-e2e-workers.py:235:                print("LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS")
+services/core-service/app/api/v1/reservas.py:184:        # 10. Registra todos os eventos na Outbox.
+services/core-service/app/schemas/mongo/evento_auditoria.py:64:# --- Campos comuns a todo evento (sem `evento`/`detalhes`, que cada
+RC_MARCADORES=0
+
+========== ARQUIVOS SUSPEITOS ==========
+-rw-rw-rw- 1 codespace root 107 Dec  9 18:03 package-lock.json
+  6 107 package-lock.json
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 597 Dec  9 18:03 frontend/.eslintrc.cjs.bak
+ 22 597 frontend/.eslintrc.cjs.bak
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 1.5K Dec  9 18:03 services/core-service/teste_issue17.py
+  66 1471 services/core-service/teste_issue17.py
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 397 Dec  9 18:03 frontend/src/components/Counter.jsx
+ 11 397 frontend/src/components/Counter.jsx
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 3.2K Dec  9 18:03 frontend/src/components/HoteisRaw.jsx
+ 106 3210 frontend/src/components/HoteisRaw.jsx
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 16K Dec  9 18:03 backup_antes_limpeza.sql
+  551 15388 backup_antes_limpeza.sql
+TRACKED_RC=0
+-rw-rw-rw- 1 codespace root 0 Dec  9 18:03 services/core-service/app/workers/sync_catalogo_worker.py
+0 0 services/core-service/app/workers/sync_catalogo_worker.py
+TRACKED_RC=0
+
+========== BACKUPS E ARQUIVOS TEMPORÁRIOS ==========
+
+========== REFERÊNCIAS A ARQUIVOS SUSPEITOS ==========
+--- Counter.jsx ---
+RC_REFERENCIA=1
+--- HoteisRaw.jsx ---
+RC_REFERENCIA=1
+--- teste_issue17.py ---
+RC_REFERENCIA=1
+--- backup_antes_limpeza.sql ---
+RC_REFERENCIA=1
+--- .eslintrc.cjs.bak ---
+RC_REFERENCIA=1
+--- package-lock.json ---
+frontend/Dockerfile:5:COPY package.json package-lock.json ./
+RC_REFERENCIA=0
+--- sync_catalogo_worker.py ---
+RC_REFERENCIA=1
+
+========== ARQUIVOS VAZIOS VERSIONADOS ==========
+services/core-service/app/workers/sync_catalogo_worker.py
+TOTAL_VAZIOS=1
+RC_VAZIOS=0
+
+========== STATUS GIT ==========
+?? evidencias/auditoria-final/

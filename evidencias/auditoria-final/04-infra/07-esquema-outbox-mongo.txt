@@ -1,0 +1,33 @@
+========== DATA ==========
+2026-12-09T18:24:52+00:00
+
+========== COLUNAS DA OUTBOX ==========
+  column_name   |        data_type         
+----------------+--------------------------
+ id             | uuid
+ event_type     | character varying
+ queue_name     | character varying
+ aggregate_type | character varying
+ aggregate_id   | character varying
+ payload        | json
+ created_at     | timestamp with time zone
+ published_at   | timestamp with time zone
+ attempts       | integer
+ last_error     | text
+(10 rows)
+
+
+========== REGISTROS DA OUTBOX ==========
+ total_eventos 
+---------------
+             0
+(1 row)
+
+
+========== CONTAGEM DAS COLEÇÕES MONGODB ==========
+historico_auditoria: 0
+catalogo_hoteis: 0
+users: 1
+
+========== STATUS DA API ==========
+{"status":"healthy","postgres":"healthy","mongodb":"healthy"}

@@ -1,0 +1,170 @@
+=== DOCUMENTOS RASTREADOS ===
+README.md
+evidencias/fase4/relatorio-cobertura.md
+evidencias/fase5/bancos/mongodb.txt
+evidencias/fase5/bancos/postgresql.txt
+evidencias/fase5/cobertura/relatorio.txt
+evidencias/fase5/infraestrutura/containers.txt
+evidencias/fase5/infraestrutura/logs-gerais.txt
+evidencias/fase5/infraestrutura/servicos.txt
+evidencias/fase5/mensageria/filas.txt
+evidencias/fase5/testes/coleta.txt
+evidencias/fase5/testes/reservas.txt
+evidencias/fase5/testes/suite-completa.txt
+evidencias/fase7/RESUMO.md
+evidencias/fase7/e2e-nao-executado.txt
+evidencias/fase7/git-diff-stat.txt
+evidencias/fase7/git-status.txt
+evidencias/fase7/sonar-depois.txt
+evidencias/fase8/01-build-frontend-falha-20261209-001750.txt
+evidencias/fase8/01-build-frontend.txt
+evidencias/fase8/02-eslint.txt
+evidencias/fase8/03-backend-final.txt
+evidencias/fase8/03-backend.txt
+evidencias/fase8/03-build-core-service.txt
+evidencias/fase8/03-pytest-final.txt
+evidencias/fase8/03-pytest.txt
+evidencias/fase8/03-ruff-final.txt
+evidencias/fase8/03-ruff-revalidacao.txt
+evidencias/fase8/04-compose-build.txt
+evidencias/fase8/04-compose-config.txt
+evidencias/fase8/04-compose-ps.txt
+evidencias/fase8/04-compose-up.txt
+evidencias/fase8/04-http-verificacao.txt
+evidencias/fase8/04-mongodb-correcao.txt
+evidencias/fase8/04-validacao-http-final.txt
+evidencias/fase8/04-validacao-pos-correcao.txt
+evidencias/fase8/05-migracoes.txt
+evidencias/fase8/06-workers.txt
+evidencias/fase8/07-analise-logs.txt
+evidencias/fase8/08-protecao-concorrencia.txt
+evidencias/fase8/08-teste-concorrencia-postgres.txt
+evidencias/fase8/09-recuperacao-reteste.txt
+evidencias/fase8/09-recuperacao.txt
+evidencias/fase8/09-teste-e2e-workers.txt
+evidencias/fase8/10-observacao-logs.txt
+evidencias/fase8/RESUMO.md
+evidencias/testes/reservas-tests.txt
+evidencias/testes/testes-backend-docker.txt
+frontend/README.md
+services/core-service/README.md
+services/core-service/requirements.txt
+
+=== README PRINCIPAL ===
+# Estágio II em Desenvolvimento Web — Turma A · Equipe Delta
+
+Repositório oficial da equipe **Delta** (Turma A) na disciplina de **Estágio II em
+Desenvolvimento Web** — 2026.2.
+
+## Integrantes
+
+- Larissa Kelly da Silva Lopes
+- Kayky Barbosa Maciel
+- João Pedro de Melo Bezerra
+- Jonas Miguel de Oliveira Costa
+- Matheus Arruda Duarte Maia
+
+## Começando
+
+Este repositório **já vem com o projeto-base pronto**: backend em FastAPI, frontend em
+React e toda a infraestrutura (PostgreSQL, MongoDB, RabbitMQ) em Docker. Você não
+precisa criar a estrutura do zero — seu trabalho é evoluí-la a cada sprint.
+
+Para colocar tudo no ar:
+
+```bash
+# 1. Clone o repositório (o clone já cai na branch develop)
+git clone <url-ssh-deste-repositorio>
+cd <pasta-do-repositorio>
+
+# 2. Suba a stack completa (a primeira vez demora alguns minutos)
+docker compose up -d --build
+
+# 3. Confirme que a API respondeu
+curl http://localhost:8000/api/v1/health
+```
+
+| Serviço | Endereço |
+| :--- | :--- |
+| Frontend | http://localhost:5173 |
+| API + Swagger | http://localhost:8000/docs |
+| Painel do RabbitMQ | http://localhost:15672 |
+
+📖 **Passo a passo completo** — pré-requisitos de instalação, como rodar o backend fora
+do Docker, o que já vem pronto e solução de problemas comuns:
+[**Guia de Primeiros Passos**](https://github.com/prof-ronildo-unicatolica/estagio-desenvolvimento-web/blob/main/docs/04_guias_tutoriais/guia_primeiros_passos.md)
+
+## Fluxo de trabalho
+
+A branch padrão do repositório é a **`develop`** — é nela que o trabalho da equipe
+acontece. A `main` é reservada para versões estáveis e **não** recebe commits diretos.
+
+**Regras:**
+
+1. Trabalhe sempre a partir da `develop`, e nunca faça commit direto nela.
+2. Crie sua branch **a partir da `develop`**, com nome descritivo
+   (ex: `feature/cadastro-hospede`, `fix/validacao-cpf`).
+3. Abra o **Pull Request sempre com destino à `develop`** — nunca para a `main`.
+4. O PR precisa da revisão de pelo menos um colega antes do merge.
+
+
+
+```bash
+# 1. Garanta que sua develop local está atualizada
+git checkout develop
+git pull origin develop
+
+# 2. Crie sua branch a partir da develop
+git checkout -b feature/minha-tarefa
+
+
+git add .
+git commit -m "feat: descreve o que foi feito"
+git push -u origin feature/minha-tarefa
+
+
+
+## Documentação da disciplina
+
+Plano de ensino, arquitetura, roadmap das sprints e guias de instalação:
+https://github.com/prof-ronildo-unicatolica/estagio-desenvolvimento-web
+
+=== DOCUMENTAÇÃO COMPLEMENTAR ===
+evidencias/auditoria-final/13-persistencia-mongodb.txt
+evidencias/auditoria-final/ESTADO.md
+evidencias/fase4/relatorio-cobertura.md
+evidencias/fase7/RESUMO.md
+evidencias/fase7/e2e-nao-executado.txt
+evidencias/fase7/git-diff-stat.txt
+evidencias/fase7/git-status.txt
+evidencias/fase7/sonar-depois.txt
+evidencias/fase8/01-build-frontend-falha-20261209-001750.txt
+evidencias/fase8/01-build-frontend.txt
+evidencias/fase8/02-eslint.txt
+evidencias/fase8/03-backend-final.txt
+evidencias/fase8/03-backend.txt
+evidencias/fase8/03-build-core-service.txt
+evidencias/fase8/03-pytest-final.txt
+evidencias/fase8/03-pytest.txt
+evidencias/fase8/03-ruff-final.txt
+evidencias/fase8/03-ruff-revalidacao.txt
+evidencias/fase8/04-compose-build.txt
+evidencias/fase8/04-compose-config.txt
+evidencias/fase8/04-compose-ps.txt
+evidencias/fase8/04-compose-up.txt
+evidencias/fase8/04-http-verificacao.txt
+evidencias/fase8/04-mongodb-correcao.txt
+evidencias/fase8/04-validacao-http-final.txt
+evidencias/fase8/04-validacao-pos-correcao.txt
+evidencias/fase8/05-migracoes.txt
+evidencias/fase8/06-workers.txt
+evidencias/fase8/07-analise-logs.txt
+evidencias/fase8/08-protecao-concorrencia.txt
+evidencias/fase8/08-teste-concorrencia-postgres.txt
+evidencias/fase8/09-recuperacao-reteste.txt
+evidencias/fase8/09-recuperacao.txt
+evidencias/fase8/09-teste-e2e-workers.txt
+evidencias/fase8/10-observacao-logs.txt
+evidencias/fase8/RESUMO.md
+evidencias/testes/reservas-tests.txt
+evidencias/testes/testes-backend-docker.txt

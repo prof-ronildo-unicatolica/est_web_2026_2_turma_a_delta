@@ -1,0 +1,37 @@
+DATA: 2026-12-09T18:10:16+00:00
+COMANDO: inspeção dos consumidores e publicadores RabbitMQ
+
+========== WORKERS ==========
+services/core-service/app/workers/outbox_publisher.py
+services/core-service/app/workers/reservation_worker.py
+services/core-service/app/workers/sync_catalogo_worker.py
+services/core-service/app/workers/audit_worker.py
+
+========== WORKER DE SINCRONIZAÇÃO ==========
+
+========== CHAMADAS DE PUBLICAÇÃO ==========
+services/core-service/app/core/rabbitmq.py:15:QUEUE_SOLICITACOES_RESERVA = "solicitacoes-reserva"
+services/core-service/app/core/rabbitmq.py:16:QUEUE_AUDITORIA = "audit.logs"
+services/core-service/app/core/rabbitmq.py:17:QUEUE_SYNC_CATALOGO = "catalogo-sync"
+services/core-service/app/core/rabbitmq.py:49:async def publish_event(
+services/core-service/app/services/outbox_service.py:10:from app.core.rabbitmq import publish_event
+services/core-service/app/services/outbox_service.py:81:                    await publish_event(event.queue_name, message)
+services/core-service/app/workers/reservation_worker.py:12:from app.core.rabbitmq import QUEUE_AUDITORIA, QUEUE_SOLICITACOES_RESERVA, publish_event
+services/core-service/app/workers/reservation_worker.py:52:                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "indisponibilidade"}))
+services/core-service/app/workers/reservation_worker.py:60:                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "pagamento_reprovado"}))
+services/core-service/app/workers/reservation_worker.py:65:            await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "PAGAMENTO_APROVADO", {"valor": str(reserva.valor_total)}))
+services/core-service/app/workers/reservation_worker.py:79:        queue = await channel.declare_queue(QUEUE_SOLICITACOES_RESERVA, durable=True)
+services/core-service/app/workers/audit_worker.py:27:        queue = await channel.declare_queue("audit.logs", durable=True)
+services/core-service/app/api/v1/reservas.py:13:    QUEUE_AUDITORIA,
+services/core-service/app/api/v1/reservas.py:14:    QUEUE_SOLICITACOES_RESERVA,
+services/core-service/app/api/v1/reservas.py:165:                "fila": QUEUE_AUDITORIA,
+services/core-service/app/api/v1/reservas.py:172:                "fila": QUEUE_AUDITORIA,
+services/core-service/app/api/v1/reservas.py:179:                "fila": QUEUE_SOLICITACOES_RESERVA,
+
+========== REFERÊNCIAS A EXCHANGES E BINDINGS ==========
+services/core-service/app/core/rabbitmq.py:78:        queue = await channel.declare_queue(
+services/core-service/app/core/rabbitmq.py:96:        confirmation = await channel.default_exchange.publish(
+services/core-service/app/core/rabbitmq.py:98:            routing_key=queue.name,
+services/core-service/app/workers/reservation_worker.py:79:        queue = await channel.declare_queue(QUEUE_SOLICITACOES_RESERVA, durable=True)
+services/core-service/app/workers/audit_worker.py:27:        queue = await channel.declare_queue("audit.logs", durable=True)
+RC=0

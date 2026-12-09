@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from '../router/hooks'
 import {
   asList,
   normalizeHotel,
+  normalizeQuarto,
   normalizeServico,
   normalizeTarifa,
   saveReservaSnapshot,
@@ -31,14 +32,22 @@ export default function CheckoutPage() {
   const quartoId = params.get('quarto')
 
   const catalogo = useFetch(async () => {
-    const [hotel, tarifas, servicos] = await Promise.all([
+    const [hotel, quartos, tarifas, servicos] = await Promise.all([
       catalogoApi.hotel(hotelId),
+      catalogoApi.quartos(),
       catalogoApi.tarifas(hotelId),
       catalogoApi.servicos(),
     ])
 
+    const quartosDoHotel = asList(quartos)
+      .filter((quarto) => String(quarto.hotel_id) === String(hotelId))
+      .map(normalizeQuarto)
+
     return {
-      hotel: normalizeHotel(hotel),
+      hotel: {
+        ...normalizeHotel(hotel),
+        quartos: quartosDoHotel,
+      },
       tarifas: asList(tarifas).map(normalizeTarifa),
       servicos: asList(servicos).map(normalizeServico),
     }

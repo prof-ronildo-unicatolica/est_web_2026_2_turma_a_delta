@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Detalhes: usuário consulta hotel, comodidades e quartos', async ({ page }) => {
-  const hotelId = '01a25284-59c8-74bc-aeea-1ffed7b5683d';
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
 
   const quartosResponsePromise = page.waitForResponse(response =>
     response.url().includes('/api/v1/quartos') &&
