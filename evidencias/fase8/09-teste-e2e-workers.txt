@@ -1,0 +1,17 @@
+VALIDACAO E2E DOS WORKERS - FASE 8
+
+RESERVA TEMPORARIA: 01a25866-3592-715e-bd73-5b9f61c0f33f
+EVENTOS INSERIDOS NA OUTBOX: 3
+AGUARDANDO PUBLICADOR E WORKERS...
+STATUS FINAL: Confirmada
+EVENTOS OUTBOX PUBLICADOS: 3 / 3
+EVENTOS REGISTRADOS NO MONGO: ['PAGAMENTO_APROVADO', 'RESERVA_EM_FILA', 'RESERVA_SOLICITADA']
+RESULTADO: TESTE E2E DOS WORKERS APROVADO
+LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
+
+ESCOPO:
+Reserva temporaria e eventos inseridos diretamente no PostgreSQL,
+seguindo o formato de eventos produzido pela API. O teste validou
+o publicador da Outbox, o worker de reservas, o worker de auditoria
+e a persistencia dos eventos na colecao historico_auditoria do MongoDB.
+Nao representa um teste HTTP do endpoint de reservas.
