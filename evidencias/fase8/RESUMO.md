@@ -13,7 +13,7 @@ As validações previstas foram executadas. As falhas iniciais identificadas dur
 | 05 | Migrações Alembic | Aprovado: revisão atual corresponde ao head |
 | 06 | Inicialização dos workers | Aprovado |
 | 07 | Análise dos logs | Nenhum padrão de erro pesquisado encontrado na janela analisada |
-| 08 | Proteção contra sobreposição | Constraint de exclusão validada no PostgreSQL |
+| 08 | Proteção contra sobreposição | Aprovado: duas sessões simultâneas; uma reserva aceita e outra rejeitada |
 | 09 | Recuperação após reinicialização | Aprovado após aguardar a inicialização dos serviços |
 
 ## Detalhes e evidências
@@ -27,15 +27,14 @@ As validações previstas foram executadas. As falhas iniciais identificadas dur
 - Migrações: revisão `6f6ed07a0a27` identificada como revisão atual e head.
 - Workers: reservation-worker, audit-worker e outbox-publisher inicializados.
 - Logs: análise limitada aos serviços e à janela de tempo registrados no arquivo da etapa 07.
-- Concorrência: constraint `ex_reservas_quarto_periodo` validada, com intervalo semiaberto `[)` e proteção para reservas ativas. Não foi executado teste simultâneo com duas transações concorrentes.
+- Concorrência: teste real com duas sessões PostgreSQL simultâneas. Uma reserva foi aceita e a outra rejeitada pela constraint `ex_reservas_quarto_periodo`. Limpeza dos registros temporários concluída.
 - Recuperação: após reinicialização, API e frontend responderam HTTP 200; PostgreSQL e MongoDB reportaram estado healthy; workers voltaram a inicializar.
 
 ## Limitações
 
 1. A inicialização dos workers não comprova processamento ponta a ponta de mensagens.
-2. A proteção estrutural contra sobreposição foi verificada no banco, mas não houve teste de corrida com transações simultâneas.
-3. A análise de logs não representa monitoramento contínuo de produção.
-4. Ruff apresentou aviso de configuração depreciada; a verificação terminou com sucesso.
+2. A análise de logs não representa monitoramento contínuo de produção.
+3. Ruff apresentou aviso de configuração depreciada; a verificação terminou com sucesso.
 
 ## Arquivos de evidência
 
@@ -49,4 +48,4 @@ Execute os scripts a partir da raiz do repositório:
 - `bash scripts/fase8/02-eslint.sh`
 - `bash scripts/fase8/03-backend.sh`
 
-As demais validações de infraestrutura estão documentadas nos arquivos de evidência correspondentes.
+As demais validações de infraestrutura estão documentadas nos arquivos de evidência correspondentes. O teste de concorrência PostgreSQL está implementado em `scripts/fase8/08-teste-concorrencia-postgres.py` e sua execução está registrada em `evidencias/fase8/08-teste-concorrencia-postgres.txt`.

@@ -1,0 +1,7 @@
+ Container est_web_2026_2_turma_a_delta-core-service-run-74b1e1d9cc1c Creating
+ Container est_web_2026_2_turma_a_delta-core-service-run-74b1e1d9cc1c Created
+RESULTADOS: ['REJEITADA_PELA_RESTRICAO', 'ACEITA']
+RESERVAS ACEITAS: 1
+REJEITADAS PELA RESTRICAO: 1
+RESULTADO: TESTE DE CONCORRENCIA APROVADO
+LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
