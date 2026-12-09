@@ -41,12 +41,14 @@ class HotelRepository:
         self.db.flush()
 
         for comodidade_id in comodidade_ids or []:
-            self.db.add(HotelComodidade(
-                hotel_id=hotel.id,
-                comodidade_id=comodidade_id,
-            ))
+            self.db.add(
+                HotelComodidade(
+                    hotel_id=hotel.id,
+                    comodidade_id=comodidade_id,
+                )
+            )
 
-        self.db.commit()
+        self.db.flush()
         return self.get_by_id(hotel.id)
 
     def update(
@@ -67,13 +69,16 @@ class HotelRepository:
         self.db.query(HotelComodidade).filter(
             HotelComodidade.hotel_id == hotel.id
         ).delete(synchronize_session=False)
-        for comodidade_id in comodidade_ids or []:
-            self.db.add(HotelComodidade(
-                hotel_id=hotel.id,
-                comodidade_id=comodidade_id,
-            ))
 
-        self.db.commit()
+        for comodidade_id in comodidade_ids or []:
+            self.db.add(
+                HotelComodidade(
+                    hotel_id=hotel.id,
+                    comodidade_id=comodidade_id,
+                )
+            )
+
+        self.db.flush()
         self.db.expire(hotel, ["cidade", "comodidades"])
         return self.get_by_id(hotel.id)
 
@@ -85,8 +90,9 @@ class HotelRepository:
         )
         if possui_quartos:
             return False
+
         self.db.delete(hotel)
-        self.db.commit()
+        self.db.flush()
         return True
 
     def list(self) -> list[Hotel]:

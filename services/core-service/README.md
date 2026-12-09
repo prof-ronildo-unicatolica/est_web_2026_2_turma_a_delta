@@ -2,7 +2,7 @@
 
 Este diretório contém o **Core Service**, a API principal do Sistema de Reservas de Rede Hoteleira, desenvolvida em **FastAPI** (Python). 
 
-Atualmente, o projeto inclui uma estrutura de tutorial acadêmico que demonstra o acesso e a manipulação de dados em bancos relacional (PostgreSQL via SQLAlchemy e Alembic) e NoSQL (MongoDB via Motor).
+O serviço implementa autenticação, catálogo hoteleiro, reservas e integração entre PostgreSQL, MongoDB e RabbitMQ.
 
 ---
 
@@ -27,43 +27,20 @@ docker compose up -d
 ```
 
 ### 2. Configurar o Arquivo de Variáveis (.env)
-Duplique o arquivo de modelo `env_example` com o nome `.env`:
-* **Linux/macOS**: `cp env_example .env`
-* **Windows (PowerShell)**: `copy env_example .env`
+Na raiz do monorepo, copie `.env.example` para `.env`:
+
+    cp .env.example .env
+
+No Windows PowerShell: `Copy-Item .env.example .env`.
 
 ---
 
 ### 3. Instalação e Execução
 
-#### Opção A: Com Virtualenv Padrão (`venv`)
-1. **Criar e Ativar Ambiente Virtual**:
-   * No Linux/macOS:
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     ```
-   * No Windows (PowerShell):
-     ```powershell
-     python -m venv .venv
-     .venv\Scripts\Activate.ps1
-     ```
-2. **Instalar Dependências**:
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-3. **Rodar Migrações e Seeds (Alembic)**:
-   ```bash
-   alembic upgrade head
-   ```
-4. **Executar o Servidor**:
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   ```
+A instalação local utiliza Poetry, conforme definido em `pyproject.toml` e `poetry.lock`.
 
 ---
 
-#### Opção B: Com Poetry
 1. **Instalar e Ativar Ambiente**:
    ```bash
    poetry config virtualenvs.in-project true
@@ -81,34 +58,48 @@ Duplique o arquivo de modelo `env_example` com o nome `.env`:
 
 ---
 
-## Rotas Disponíveis (Endpoints)
+## Rotas Disponíveis
 
-Após iniciar o servidor, acesse a documentação interativa oficial do Swagger em **`http://localhost:8000/docs`**.
+A documentação interativa está disponível em `http://localhost:8000/docs`. O documento OpenAPI pode ser acessado em `http://localhost:8000/api/v1/openapi.json`.
 
-* **`GET /`**: Rota raiz de boas-vindas.
-* **`GET /api/v1/health`**: Verifica a saúde do sistema e testa ativamente a conexão com o Postgres e MongoDB.
-* **`GET /api/v1/sobre`**: Retorna dados de equipes e relacionamentos complexos do banco (Professor, Disciplina, Stacks, Tecnologias e Linguagens).
+* `GET /`: rota raiz.
+* `GET /api/v1/health`: verifica as conexões com PostgreSQL e MongoDB.
+* `POST /api/v1/auth/register`: cadastro de usuário.
+* `POST /api/v1/auth/login`: autenticação.
+* `GET /api/v1/auth/me`: consulta o usuário autenticado.
+* `GET /api/v1/auth/admin/verificacao`: verifica acesso administrativo.
+* `GET /api/v1/cidades` e `GET /api/v1/comodidades`: consulta o catálogo.
+* `GET /api/v1/hoteis` e `GET /api/v1/hoteis/{hotel_id}`: consulta hotéis.
+* `GET /api/v1/quartos`: consulta quartos.
+* `GET /api/v1/reservas` e `POST /api/v1/reservas`: consulta e solicita reservas.
+* `GET /api/v1/reservas/{reserva_id}`: consulta uma reserva.
+* `PATCH /api/v1/reservas/{reserva_id}/cancelar`: cancela uma reserva.
+
+As operações administrativas de cidades, hotéis, comodidades e quartos estão disponíveis em `/api/v1/admin/` e exigem permissão de administrador.
 
 ---
 
-## Estrutura de Diretórios Interna
+## Estrutura de Diretórios
 
 ```text
 ├── alembic/                  # Configurações e scripts de migração do banco relacional
 │   └── versions/             # Histórico de alterações e dados seeds estruturados
 ├── app/
 │   ├── api/
-│   │   └── v1/               # Controladores e Rotas da API (health e sobre)
+│   │   └── v1/               # Rotas de autenticação, catálogo, reservas e saúde
 │   ├── core/
 │   │   ├── config.py         # Variáveis e configurações obtidas do .env
 │   │   ├── database.py       # Gerenciamento de conexões com Postgres e MongoDB
-│   │   └── seed_mongo.py     # Script de inicialização automática de usuários no MongoDB
+│   │   └── seed_mongo.py     # Criação do usuário administrativo inicial no MongoDB
 │   ├── models/               # Modelos ORM SQLAlchemy (relacionamento 1:1, 1:N, N:M)
-│   ├── schemas/              # Schemas Pydantic (validação de dados e Swagger)
-│   ├── repositories/         # Camada de abstracao de dados (queries SQL)
+│   ├── schemas/              # Schemas Pydantic
+│   │   └── mongo/            # Schemas dos documentos MongoDB
+│   ├── repositories/         # Acesso aos dados
+│   │   └── mongo/            # Repositórios MongoDB
 │   ├── services/             # Logica de negocio intermediaria
-│   └── main.py               # Inicializador do app FastAPI e eventos de startup
-├── env_example               # Template visível de variáveis de ambiente para os alunos
+│   ├── workers/              # Workers de reservas, auditoria, Outbox e catálogo
+│   └── main.py               # Inicializador do app FastAPI
+├── tests/                    # Testes automatizados
 ├── pyproject.toml            # Arquivo de dependências do Poetry
 └── requirements.txt          # Dependências legíveis para instalação via pip tradicional
 ```
@@ -125,7 +116,7 @@ Rotas:
 - `GET /api/v1/auth/admin/verificacao` (Bearer + admin)
 
 Fluxo:
-1. `register` recebe `nome`, `email`, `senha` e opcionalmente `is_admin`.
+1. `register` recebe `nome`, `email` e `senha`. O cadastro público define `is_admin=false`.
 2. A senha é armazenada somente como `senha_hash` usando bcrypt.
 3. `login` retorna `access_token`.
 4. O frontend envia `Authorization: Bearer <access_token>`.

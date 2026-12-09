@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Sistema de Reservas - Core Service"
     API_V1_STR: str = "/api/v1"
 
+    CORS_ORIGINS: str = "http://localhost:5173"
     # PostgreSQL
     POSTGRES_SERVER: str = "postgres"
     POSTGRES_USER: str = "postgres"

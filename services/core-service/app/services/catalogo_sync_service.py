@@ -42,10 +42,6 @@ class CatalogoSyncService:
         if hotel.localizacao:
             coordenadas = hotel.localizacao
 
-        if coordenadas is None:
-            raise ValueError(
-                f"Hotel {hotel.id} não possui localizacao válida."
-            )
 
         cidade_documento = {
             "cidade_id": str(cidade.id),

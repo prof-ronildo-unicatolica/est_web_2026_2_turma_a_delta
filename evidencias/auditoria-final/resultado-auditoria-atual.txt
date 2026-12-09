@@ -1,0 +1,6 @@
+Data: 2026-12-09
+Auditoria final das dependencias do core-service
+Escopo: dependencias diretas e transitivas exportadas do poetry.lock.
+Ferramenta: pip-audit.
+Resultado: No known vulnerabilities found.
+Conclusao: nenhuma vulnerabilidade conhecida encontrada nas dependencias auditadas.

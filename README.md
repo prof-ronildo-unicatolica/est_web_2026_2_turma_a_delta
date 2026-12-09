@@ -21,8 +21,8 @@ Para colocar tudo no ar:
 
 ```bash
 # 1. Clone o repositório (o clone já cai na branch develop)
-git clone <url-ssh-deste-repositorio>
-cd <pasta-do-repositorio>
+git clone https://github.com/prof-ronildo-unicatolica/est_web_2026_2_turma_a_delta.git
+cd est_web_2026_2_turma_a_delta
 
 # 2. Suba a stack completa (a primeira vez demora alguns minutos)
 docker compose up -d --build
@@ -65,11 +65,13 @@ git pull origin develop
 git checkout -b feature/minha-tarefa
 
 
-git add .
+git add caminho/do/arquivo
 git commit -m "feat: descreve o que foi feito"
 git push -u origin feature/minha-tarefa
 
 
+
+```
 
 ## Documentação da disciplina
 

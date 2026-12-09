@@ -111,13 +111,14 @@ def test_construir_documento_hotel_com_dados_completos(
     ]
 
 
-def test_construir_documento_rejeita_hotel_sem_localizacao(
+def test_construir_documento_aceita_hotel_sem_localizacao(
     service, hotel_catalogo
 ):
     hotel_catalogo.localizacao = None
 
-    with pytest.raises(ValueError, match="não possui localizacao válida"):
-        service.construir_documento_hotel(hotel_catalogo)
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["cidade"]["coordenadas"] is None
 
 
 def test_construir_documento_ignora_associacao_sem_comodidade(
@@ -249,7 +250,7 @@ def test_sincronizar_hotel_rejeita_hotel_inexistente(
     service.catalogo_repository.upsert_hotel.assert_not_awaited()
 
 
-def test_sincronizar_hotel_propagada_erro_de_localizacao(
+def test_sincronizar_hotel_aceita_hotel_sem_localizacao(
     service, hotel_catalogo, monkeypatch
 ):
     hotel_catalogo.localizacao = None
@@ -260,7 +261,10 @@ def test_sincronizar_hotel_propagada_erro_de_localizacao(
         Mock(return_value=hotel_catalogo),
     )
 
-    with pytest.raises(ValueError, match="localizacao válida"):
-        asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
+    resultado = asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
 
-    service.catalogo_repository.upsert_hotel.assert_not_awaited()
+    assert resultado["cidade"]["coordenadas"] is None
+    service.catalogo_repository.upsert_hotel.assert_awaited_once_with(
+        str(hotel_catalogo.id),
+        resultado,
+    )

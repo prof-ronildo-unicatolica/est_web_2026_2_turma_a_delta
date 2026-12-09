@@ -90,6 +90,7 @@ services:
     restart: unless-stopped
 
     environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
 
       POSTGRES_SERVER: postgres
@@ -211,6 +212,49 @@ services:
       - bigdata
 
 
+  # ─── Worker de Sincronização do Catálogo ─────────────────────────
+
+  catalogo-sync-worker:
+    build:
+      context: ./services/core-service
+      dockerfile: Dockerfile
+
+    container_name: hotel-catalogo-sync-worker
+    restart: unless-stopped
+
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: hotel_db_dev
+      POSTGRES_PORT: 5432
+
+      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+      MONGODB_DB: hotel_mongo_dev
+
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.sync_catalogo_worker
+
+    networks:
+      - bigdata
+
+
   # ─── Publicador da Outbox ────────────────────────────────────────
 
   outbox-publisher:
@@ -264,7 +308,7 @@ services:
     restart: unless-stopped
 
     ports:
-      - "5173:80"
+      - "5173:8080"
 
     depends_on:
       - core-service
