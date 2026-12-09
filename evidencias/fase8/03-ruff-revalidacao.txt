@@ -1,0 +1,5 @@
+ Container est_web_2026_2_turma_a_delta-core-service-run-1c38185621dd Creating
+ Container est_web_2026_2_turma_a_delta-core-service-run-1c38185621dd Created
+warning: The top-level linter settings are deprecated in favour of their counterparts in the `lint` section. Please update the following options in `pyproject.toml`:
+  - 'per-file-ignores' -> 'lint.per-file-ignores'
+All checks passed!

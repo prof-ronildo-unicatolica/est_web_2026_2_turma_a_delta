@@ -1,0 +1,289 @@
+ETAPA 4 — BUILD DAS IMAGENS
+Data e hora: 2026-12-09T00:35:09+00:00
+ Image est_web_2026_2_turma_a_delta-core-service Building
+ Image est_web_2026_2_turma_a_delta-outbox-publisher Building
+ Image est_web_2026_2_turma_a_delta-audit-worker Building
+ Image est_web_2026_2_turma_a_delta-frontend Building
+ Image est_web_2026_2_turma_a_delta-reservation-worker Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.86kB done
+#1 DONE 0.0s
+
+#2 [outbox-publisher internal] load build definition from Dockerfile
+#2 transferring dockerfile: 862B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 440B done
+#3 DONE 0.0s
+
+#4 [auth] library/nginx:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [outbox-publisher internal] load metadata for docker.io/library/python:3.11-slim
+#6 DONE 0.1s
+
+#7 [core-service internal] load .dockerignore
+#7 transferring context: 193B done
+#7 DONE 0.0s
+
+#8 [outbox-publisher internal] load build context
+#8 transferring context: 4.15kB done
+#8 DONE 0.0s
+
+#9 [outbox-publisher  1/11] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#9 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#9 DONE 0.0s
+
+#10 [outbox-publisher  3/11] RUN apt-get update     && apt-get install -y --no-install-recommends         curl         build-essential     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [outbox-publisher  7/11] RUN poetry install --no-interaction --no-ansi --no-root
+#11 CACHED
+
+#12 [outbox-publisher  9/11] COPY alembic/ ./alembic/
+#12 CACHED
+
+#13 [outbox-publisher 10/11] COPY tests/ ./tests/
+#13 CACHED
+
+#14 [outbox-publisher  8/11] COPY app/ ./app/
+#14 CACHED
+
+#15 [outbox-publisher  4/11] RUN pip install --no-cache-dir poetry
+#15 CACHED
+
+#16 [outbox-publisher  2/11] WORKDIR /app
+#16 CACHED
+
+#17 [outbox-publisher  5/11] RUN poetry config virtualenvs.create false
+#17 CACHED
+
+#18 [outbox-publisher  6/11] COPY pyproject.toml poetry.lock ./
+#18 CACHED
+
+#19 [outbox-publisher 11/11] COPY alembic.ini ./
+#19 CACHED
+
+#20 [core-service] exporting to image
+#20 exporting layers 0.0s done
+#20 exporting manifest sha256:d2966e1d2e9593c0c4e2b3a8d3c84fdf0f73c4010210dbb57a857fa4f6061aaa 0.0s done
+#20 exporting config sha256:7179a604c12f987796c27edaa80e9e2cbd237078ece376c01ba8c76f624b75a5 0.0s done
+#20 exporting attestation manifest sha256:c56eca87585ebc22387a2a147bec14e93867585af33e2d2d2059fbbd24b6e375
+#20 exporting attestation manifest sha256:c56eca87585ebc22387a2a147bec14e93867585af33e2d2d2059fbbd24b6e375 0.1s done
+#20 exporting manifest list sha256:a74eb3096be1e5167b3ee50536d2e7bcf672d395950dc5f1935cb15a67fe79c7 0.1s done
+#20 naming to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest 0.0s done
+#20 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest
+#20 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest 0.1s done
+#20 DONE 0.4s
+
+#21 [audit-worker] exporting to image
+#21 exporting layers 0.0s done
+#21 exporting manifest sha256:f8fb66ae8fb8e4e4bebb55346d1dc934479763be801df0f1a8842c9d4322d2fb 0.1s done
+#21 exporting config sha256:8f9579c5e1a659ef6e7114b46099835a954a0f109f345dad06fdb7c1100f1551 0.1s done
+#21 exporting attestation manifest sha256:f3371cc038eff834144e2a4bdac6d3ab682437db9cfbaac0f55c1357399c1456 0.1s done
+#21 exporting manifest list sha256:21c2e0f7441216c9f52803605001ec5eeb15c587a03893621f0751b1265dcdd3 0.1s done
+#21 naming to docker.io/library/est_web_2026_2_turma_a_delta-audit-worker:latest 0.0s done
+#21 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-audit-worker:latest 0.1s done
+#21 ...
+
+#22 [frontend internal] load metadata for docker.io/library/node:20-alpine
+#22 DONE 0.7s
+
+#23 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#23 DONE 0.7s
+
+#24 [outbox-publisher] exporting to image
+#24 exporting layers 0.0s done
+#24 exporting manifest sha256:88e428cdb320a908422da91505591d00024fec9eec9e0220bf63fddfa4c8fd5e 0.0s done
+#24 exporting config sha256:495e61992373659bb7103df51732223b1acfad46b7dc0507873784d4737b63ef 0.1s done
+#24 exporting attestation manifest sha256:eb71bc5c6b7d5a7c12c8ad6f104236fba4d1514bee032987840f605ee9965424 0.1s done
+#24 exporting manifest list sha256:19293f7759e786438a435a685e075b768b55ef38d84964e8fc1099a0c4e3327b 0.1s done
+#24 naming to docker.io/library/est_web_2026_2_turma_a_delta-outbox-publisher:latest 0.0s done
+#24 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-outbox-publisher:latest 0.1s done
+#24 DONE 0.6s
+
+#21 [audit-worker] exporting to image
+#21 DONE 0.6s
+
+#25 [reservation-worker] exporting to image
+#25 exporting layers 0.0s done
+#25 exporting manifest sha256:61db8f40537ddf8ccb3999f6041db83474b896e335a37c862dd898319388ba55 0.1s done
+#25 exporting config sha256:37647f632e96bf52a58e2dd5497ede806f21052287b835e724919e9aae907e2c 0.1s done
+#25 exporting attestation manifest sha256:669b95e0d483f8cfaeae515d9483d31b12a3a97f72aeca21841905ba23f3c671 0.1s done
+#25 exporting manifest list sha256:15f762c70510124476c65c5c8fa44cb41f7f28a7ba758929dd0ef9d67c132b99 0.1s done
+#25 naming to docker.io/library/est_web_2026_2_turma_a_delta-reservation-worker:latest 0.0s done
+#25 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-reservation-worker:latest 0.1s done
+#25 DONE 0.6s
+
+#26 [frontend internal] load .dockerignore
+#26 transferring context: 186B done
+#26 DONE 0.1s
+
+#27 [frontend internal] load build context
+#27 DONE 0.0s
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 resolve docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 resolve docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae 0.2s done
+#28 ...
+
+#27 [frontend internal] load build context
+#27 transferring context: 279.48kB 0.0s done
+#27 DONE 0.1s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.2s done
+#29 sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 445B / 445B 0.0s done
+#29 sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 1.26MB / 1.26MB 0.1s done
+#29 ...
+
+#30 [outbox-publisher] resolving provenance for metadata file
+#30 DONE 0.2s
+
+#31 [reservation-worker] resolving provenance for metadata file
+#31 DONE 0.3s
+
+#32 [core-service] resolving provenance for metadata file
+#32 DONE 0.3s
+
+#33 [audit-worker] resolving provenance for metadata file
+#33 DONE 0.0s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 3.86MB / 3.86MB 0.2s done
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 4.85MB / 43.23MB 0.2s
+#29 ...
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 DONE 0.9s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 14.68MB / 43.23MB 0.3s
+#29 extracting sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 28.31MB / 43.23MB 0.5s
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 36.70MB / 43.23MB 0.6s
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 43.23MB / 43.23MB 0.8s
+#29 extracting sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 1.3s done
+#29 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 43.23MB / 43.23MB 2.0s done
+#29 extracting sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287
+#29 ...
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 sha256:3623869d224d7166e17864edf35efe7a597df1f3a04e68d17c745b903c00bcda 1.40kB / 1.40kB 0.1s done
+#28 sha256:e9820988621b9d4f3f959b73badb1d607f93da221e42eb4a5d30c5301f70bc60 1.21kB / 1.21kB 0.1s done
+#28 sha256:e5f8fe67c1e12b44e2c94d2a3d28ab9dc50d18231a774cb5809f9a00f1f13c7e 20.54MB / 20.54MB 1.6s done
+#28 sha256:85b05bfd25bc068837a4ecb73f940ce6252369eea7cd8c3660d4d5354db76a86 404B / 404B 0.1s done
+#28 sha256:96001c9779a126dfde151a983697b92e22f24f24d05f8afbadcda643a98c55da 964B / 964B 0.1s done
+#28 sha256:272cbe758287982b2c7b62a27569df2d74716fdea812b4b3573dab2658c8ddbe 4.42MB / 4.42MB 1.3s done
+#28 sha256:fbbe454312b97bc348f30147303ed234da7a58f6ccda9c7d390e2bbdc8ff85ea 629B / 629B 0.9s done
+#28 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 3.85MB / 3.85MB 0.1s done
+#28 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 0.2s done
+#28 DONE 2.9s
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 extracting sha256:272cbe758287982b2c7b62a27569df2d74716fdea812b4b3573dab2658c8ddbe
+#28 extracting sha256:272cbe758287982b2c7b62a27569df2d74716fdea812b4b3573dab2658c8ddbe 0.3s done
+#28 DONE 3.2s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 ...
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 extracting sha256:fbbe454312b97bc348f30147303ed234da7a58f6ccda9c7d390e2bbdc8ff85ea 0.0s done
+#28 extracting sha256:96001c9779a126dfde151a983697b92e22f24f24d05f8afbadcda643a98c55da 0.0s done
+#28 extracting sha256:85b05bfd25bc068837a4ecb73f940ce6252369eea7cd8c3660d4d5354db76a86 0.0s done
+#28 extracting sha256:e9820988621b9d4f3f959b73badb1d607f93da221e42eb4a5d30c5301f70bc60 0.0s done
+#28 DONE 3.3s
+
+#28 [frontend runner 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#28 extracting sha256:3623869d224d7166e17864edf35efe7a597df1f3a04e68d17c745b903c00bcda 0.0s done
+#28 extracting sha256:e5f8fe67c1e12b44e2c94d2a3d28ab9dc50d18231a774cb5809f9a00f1f13c7e
+#28 extracting sha256:e5f8fe67c1e12b44e2c94d2a3d28ab9dc50d18231a774cb5809f9a00f1f13c7e 0.9s done
+#28 DONE 4.3s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 ...
+
+#34 [frontend runner 2/4] RUN rm /etc/nginx/conf.d/default.conf
+#34 ...
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 extracting sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 5.7s done
+#29 DONE 8.3s
+
+#34 [frontend runner 2/4] RUN rm /etc/nginx/conf.d/default.conf
+#34 DONE 4.0s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 extracting sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 0.1s done
+#29 DONE 8.4s
+
+#35 [frontend runner 3/4] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#35 DONE 0.2s
+
+#29 [frontend builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#29 extracting sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096
+#29 extracting sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 0.1s done
+#29 DONE 8.5s
+
+#36 [frontend builder 2/8] WORKDIR /app
+#36 DONE 0.0s
+
+#37 [frontend builder 3/8] COPY package.json package-lock.json ./
+#37 DONE 0.0s
+
+#38 [frontend builder 4/8] RUN npm ci --silent
+#38 DONE 8.4s
+
+#39 [frontend builder 5/8] COPY index.html ./
+#39 DONE 0.2s
+
+#40 [frontend builder 6/8] COPY vite.config.js ./
+#40 DONE 0.0s
+
+#41 [frontend builder 7/8] COPY src/ ./src/
+#41 DONE 0.1s
+
+#42 [frontend builder 8/8] RUN npm run build
+#42 0.385
+#42 0.385 > frontend@0.0.0 build
+#42 0.385 > vite build
+#42 0.385
+#42 0.689 vite v6.4.5 building for production...
+#42 0.770 transforming...
+#42 2.755 ✓ 71 modules transformed.
+#42 3.000 rendering chunks...
+#42 3.011 computing gzip size...
+#42 3.022 dist/index.html                   0.81 kB │ gzip:  0.45 kB
+#42 3.023 dist/assets/index-BK1sWH09.css  244.45 kB │ gzip: 34.58 kB
+#42 3.023 dist/assets/index-D7Eiriep.js   220.99 kB │ gzip: 68.46 kB
+#42 3.023 ✓ built in 2.30s
+#42 DONE 3.1s
+
+#43 [frontend runner 4/4] COPY --from=builder /app/dist /usr/share/nginx/html
+#43 DONE 0.1s
+
+#44 [frontend] exporting to image
+#44 exporting layers
+#44 exporting layers 0.2s done
+#44 exporting manifest sha256:e663a1a4ca0942673a8778b6fd63acd89f898c0670b4c8b5c6b9fd135543a59f 0.0s done
+#44 exporting config sha256:6f3086d17962c0b88d7d7dff8d54058d37aabceceb10c6e275db3838d0186cd8 0.0s done
+#44 exporting attestation manifest sha256:6e6224f487ccc8e1368a3d9c662ddea08b185eb5105bd3a15476a2f3726f83bb 0.0s done
+#44 exporting manifest list sha256:09e5a46d18a5206b709fbb61fcb771b20e4d3efc1984e5b4243f34b1f96b9bb1 0.0s done
+#44 naming to docker.io/library/est_web_2026_2_turma_a_delta-frontend:latest done
+#44 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-frontend:latest
+#44 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-frontend:latest 0.9s done
+#44 DONE 1.2s
+
+#45 [frontend] resolving provenance for metadata file
+#45 DONE 0.0s
+ Image est_web_2026_2_turma_a_delta-frontend Built
+ Image est_web_2026_2_turma_a_delta-outbox-publisher Built
+ Image est_web_2026_2_turma_a_delta-reservation-worker Built
+ Image est_web_2026_2_turma_a_delta-audit-worker Built
+ Image est_web_2026_2_turma_a_delta-core-service Built
+Código de saída do build: 0

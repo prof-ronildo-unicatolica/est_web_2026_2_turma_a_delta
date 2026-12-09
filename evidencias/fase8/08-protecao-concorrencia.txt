@@ -1,0 +1,14 @@
+ETAPA 8 — PROTEÇÃO CONTRA CONCORRÊNCIA
+Data e hora: 2026-12-09T00:47:43+00:00
+ version_num
+--------------
+ 6f6ed07a0a27
+(1 row)
+
+          conname           | contype | convalidated |                                                                                                pg_get_constraintdef
+----------------------------+---------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ex_reservas_quarto_periodo | x       | t            | EXCLUDE USING gist (quarto_id WITH =, daterange(data_checkin, data_checkout, '[)'::text) WITH &&) WHERE (((status)::text = ANY ((ARRAY['Pendente'::character varying, 'Confirmada'::character varying])::text[])))
+(1 row)
+
+Resultado: restrição de exclusão encontrada e validada.
+Observação: concorrência simultânea não foi exercitada diretamente.

@@ -1,0 +1,19 @@
+ETAPA 4 — VALIDAÇÃO APÓS CORREÇÃO DO MONGODB
+Data e hora: 2026-12-09T00:43:49+00:00
+=== STATUS DOS CONTAINERS ===
+NAME                       IMAGE                                             COMMAND                   SERVICE              CREATED          STATUS                   PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"    audit-worker         33 seconds ago   Up 21 seconds            8000/tcp
+hotel-core-service         est_web_2026_2_turma_a_delta-core-service         "sh -c '\n  poetry ru…"   core-service         33 seconds ago   Up 21 seconds            0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-frontend             est_web_2026_2_turma_a_delta-frontend             "/docker-entrypoint.…"    frontend             6 minutes ago    Up 6 minutes             0.0.0.0:5173->80/tcp, [::]:5173->80/tcp
+hotel-mongo                mongo:7.0                                         "docker-entrypoint.s…"    mongodb              7 minutes ago    Up 6 minutes (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"    outbox-publisher     33 seconds ago   Up 20 seconds            8000/tcp
+hotel-postgres             postgres:18-alpine                                "docker-entrypoint.s…"    postgres             7 minutes ago    Up 6 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+hotel-rabbitmq             rabbitmq:3-management-alpine                      "docker-entrypoint.s…"    rabbitmq             7 minutes ago    Up 6 minutes (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"    reservation-worker   33 seconds ago   Up 20 seconds            8000/tcp
+=== API ===
+HTTP 404
+=== FRONTEND ===
+HTTP 200
+Resultado API: 0
+Resultado frontend: 0
+Código de saída da validação: 0

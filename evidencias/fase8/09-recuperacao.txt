@@ -1,0 +1,24 @@
+ETAPA 9 — RECUPERAÇÃO DOS SERVIÇOS
+Data e hora: 2026-12-09T00:48:06+00:00
+ Container hotel-audit-worker Restarting
+ Container hotel-outbox-publisher Restarting
+ Container hotel-core-service Restarting
+ Container hotel-reservation-worker Restarting
+ Container hotel-audit-worker Started
+ Container hotel-outbox-publisher Started
+ Container hotel-reservation-worker Started
+ Container hotel-core-service Started
+=== ESTADO DOS SERVIÇOS ===
+NAME                       IMAGE                                             COMMAND                   SERVICE              CREATED         STATUS                  PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"    audit-worker         5 minutes ago   Up 1 second             8000/tcp
+hotel-core-service         est_web_2026_2_turma_a_delta-core-service         "sh -c '\n  poetry ru…"   core-service         5 minutes ago   Up Less than a second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"    outbox-publisher     5 minutes ago   Up Less than a second   8000/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"    reservation-worker   5 minutes ago   Up Less than a second   8000/tcp
+=== HEALTH CHECK DA API ===
+curl: (56) Recv failure: Connection reset by peer
+HTTP 000
+{"status":"healthy","postgres":"healthy","mongodb":"healthy"}
+=== FRONTEND ===
+HTTP 200
+=== MIGRATION ===
+6f6ed07a0a27
