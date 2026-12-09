@@ -1,0 +1,9 @@
+DATA/HORA: 2026-12-09 00:17:08 UTC
+COMANDO: cd frontend && npm run build
+
+> frontend@0.0.0 build
+> vite build
+
+sh: 1: vite: not found
+CODIGO DE SAIDA: 127
+RESULTADO: FALHA

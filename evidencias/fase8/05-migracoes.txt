@@ -1,0 +1,9 @@
+ETAPA 5 — VALIDAÇÃO DAS MIGRAÇÕES
+Data e hora: 2026-12-09T00:44:48+00:00
+=== REVISÃO ATUAL DO BANCO ===
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+6f6ed07a0a27 (head)
+=== REVISÕES DISPONÍVEIS ===
+6f6ed07a0a27 (head)
+Código de saída: 0

@@ -1,0 +1,12 @@
+ETAPA 4 — STATUS DOS CONTAINERS
+Data e hora: 2026-12-09T00:38:03+00:00
+NAME                       IMAGE                                             COMMAND                   SERVICE              CREATED              STATUS                        PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"    audit-worker         About a minute ago   Up 56 seconds                 8000/tcp
+hotel-core-service         est_web_2026_2_turma_a_delta-core-service         "sh -c '\n  poetry ru…"   core-service         About a minute ago   Up Less than a second         0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-frontend             est_web_2026_2_turma_a_delta-frontend             "/docker-entrypoint.…"    frontend             About a minute ago   Up 56 seconds                 0.0.0.0:5173->80/tcp, [::]:5173->80/tcp
+hotel-mongo                mongo:7.0                                         "docker-entrypoint.s…"    mongodb              About a minute ago   Up About a minute (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"    outbox-publisher     About a minute ago   Up 55 seconds                 8000/tcp
+hotel-postgres             postgres:18-alpine                                "docker-entrypoint.s…"    postgres             About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+hotel-rabbitmq             rabbitmq:3-management-alpine                      "docker-entrypoint.s…"    rabbitmq             About a minute ago   Up About a minute (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"    reservation-worker   About a minute ago   Up 54 seconds                 8000/tcp
+Código de saída: 0

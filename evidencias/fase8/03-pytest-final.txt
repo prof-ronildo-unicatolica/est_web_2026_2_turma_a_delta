@@ -1,0 +1,90 @@
+ Container est_web_2026_2_turma_a_delta-core-service-run-fbff12c24e8a Creating
+ Container est_web_2026_2_turma_a_delta-core-service-run-fbff12c24e8a Created
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.15.1, asyncio-1.5.0, platformdirs-4.14.9
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 66 items
+
+tests/test_api.py::test_rota_principal PASSED                            [  1%]
+tests/test_api.py::test_documentacao_openapi PASSED                      [  3%]
+tests/test_api.py::test_cancelamento_usa_patch PASSED                    [  4%]
+tests/test_api.py::test_cadastro_publico_rejeita_campo_administrativo PASSED [  6%]
+tests/test_auth_basico.py::test_hash_e_verify_password PASSED            [  7%]
+tests/test_auth_basico.py::test_create_e_decode_token PASSED             [  9%]
+tests/test_auth_basico.py::test_token_expirado_e_rejeitado PASSED        [ 10%]
+tests/test_catalogo_schemas.py::test_hotel_response_exposes_complete_city_and_comodidades PASSED [ 12%]
+tests/test_catalogo_schemas.py::test_hotel_create_accepts_comodidade_ids PASSED [ 13%]
+tests/test_catalogo_sync_service.py::test_construir_documento_hotel_com_dados_completos PASSED [ 15%]
+tests/test_catalogo_sync_service.py::test_construir_documento_rejeita_hotel_sem_localizacao PASSED [ 16%]
+tests/test_catalogo_sync_service.py::test_construir_documento_ignora_associacao_sem_comodidade PASSED [ 18%]
+tests/test_catalogo_sync_service.py::test_construir_documento_sem_quartos_e_avaliacoes PASSED [ 19%]
+tests/test_catalogo_sync_service.py::test_construir_documento_calcula_media_e_ordena_avaliacoes PASSED [ 21%]
+tests/test_catalogo_sync_service.py::test_carregar_hotel_consulta_com_relacionamentos PASSED [ 22%]
+tests/test_catalogo_sync_service.py::test_carregar_hotel_retorna_none_quando_nao_encontrado PASSED [ 24%]
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_publica_documento_no_catalogo PASSED [ 25%]
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_rejeita_hotel_inexistente PASSED [ 27%]
+tests/test_catalogo_sync_service.py::test_sincronizar_hotel_propagada_erro_de_localizacao PASSED [ 28%]
+tests/test_hotel_service.py::test_cidade_service_cria_com_nome_e_estado_normalizados PASSED [ 30%]
+tests/test_hotel_service.py::test_cidade_service_rejeita_nome_duplicado PASSED [ 31%]
+tests/test_hotel_service.py::test_cidade_service_lista_cidades PASSED    [ 33%]
+tests/test_hotel_service.py::test_hotel_service_cria_hotel_com_comodidades_sem_duplicar PASSED [ 34%]
+tests/test_hotel_service.py::test_hotel_service_cria_hotel_sem_comodidades PASSED [ 36%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_cidade_inexistente_ao_criar PASSED [ 37%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_comodidade_inexistente PASSED [ 39%]
+tests/test_hotel_service.py::test_validar_comodidades_retorna_quando_lista_vazia PASSED [ 40%]
+tests/test_hotel_service.py::test_hotel_service_lista_com_filtros PASSED [ 42%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[0] PASSED [ 43%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[6] PASSED [ 45%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_filtro_de_estrelas_invalido[-1] PASSED [ 46%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_cidade_inexistente_ao_listar PASSED [ 48%]
+tests/test_hotel_service.py::test_hotel_service_obtem_hotel_existente PASSED [ 50%]
+tests/test_hotel_service.py::test_hotel_service_rejeita_hotel_inexistente PASSED [ 51%]
+tests/test_hotel_service.py::test_hotel_service_atualiza_hotel PASSED    [ 53%]
+tests/test_hotel_service.py::test_hotel_service_atualizacao_rejeita_cidade_inexistente PASSED [ 54%]
+tests/test_hotel_service.py::test_hotel_service_remove_hotel_sem_quartos PASSED [ 56%]
+tests/test_hotel_service.py::test_hotel_service_nao_remove_hotel_com_quartos PASSED [ 57%]
+tests/test_hotel_service.py::test_hotel_para_resposta_converte_relacionamentos PASSED [ 59%]
+tests/test_outbox_service.py::test_publica_evento_pendente PASSED        [ 60%]
+tests/test_outbox_service.py::test_falha_rabbitmq_mantem_evento_pendente PASSED [ 62%]
+tests/test_outbox_service.py::test_reprocessa_evento_apos_recuperacao_do_rabbitmq PASSED [ 63%]
+tests/test_outbox_service.py::test_event_id_permanece_igual_nas_tentativas PASSED [ 65%]
+tests/test_reservas.py::test_schema_rejeita_checkout_igual_checkin PASSED [ 66%]
+tests/test_reservas.py::test_schema_rejeita_checkout_anterior_checkin PASSED [ 68%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[0] PASSED [ 69%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_adultos_invalida[-1] PASSED [ 71%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_criancas_negativa[-1] PASSED [ 72%]
+tests/test_reservas.py::test_schema_rejeita_quantidade_bebes_negativa[-1] PASSED [ 74%]
+tests/test_reservas.py::test_criar_reserva_calcula_valor_e_limite_cancelamento[asyncio] PASSED [ 75%]
+tests/test_reservas.py::test_criar_reserva_tarifa_nao_reembolsavel[asyncio] PASSED [ 77%]
+tests/test_reservas.py::test_criar_reserva_quarto_inexistente[asyncio] PASSED [ 78%]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_adultos[asyncio] PASSED [ 80%]
+tests/test_reservas.py::test_criar_reserva_excede_limite_de_criancas[asyncio] PASSED [ 81%]
+tests/test_reservas.py::test_criar_reserva_quarto_indisponivel[asyncio] PASSED [ 83%]
+tests/test_reservas.py::test_usuario_nao_consulta_reserva_de_outra_pessoa PASSED [ 84%]
+tests/test_reservas.py::test_administrador_pode_consultar_reserva_alheia PASSED [ 86%]
+tests/test_reservas.py::test_listar_reservas_filtra_por_usuario PASSED   [ 87%]
+tests/test_reservas.py::test_administrador_pode_listar_reservas PASSED   [ 89%]
+tests/test_reservas.py::test_cancelar_reserva_atualiza_status PASSED     [ 90%]
+tests/test_reservas.py::test_cancelar_reserva_ja_cancelada_nao_repete_commit PASSED [ 92%]
+tests/test_reservas.py::test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa PASSED [ 93%]
+tests/test_reservas.py::test_administrador_pode_cancelar_reserva_alheia PASSED [ 95%]
+tests/test_reservas.py::test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa PASSED [ 96%]
+tests/test_reservas.py::test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral PASSED [ 98%]
+tests/test_reservas.py::test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.11/site-packages/starlette/testclient.py:41
+  /usr/local/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+../usr/local/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /usr/local/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------ generated xml file: /evidencias/03-pytest-results.xml -------------
+======================== 66 passed, 2 warnings in 1.29s ========================

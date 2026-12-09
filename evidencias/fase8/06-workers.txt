@@ -1,0 +1,14 @@
+ETAPA 6 — VERIFICAÇÃO DOS WORKERS
+Data e hora: 2026-12-09T00:45:13+00:00
+=== STATUS ===
+NAME                       IMAGE                                             COMMAND                  SERVICE              CREATED              STATUS              PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"   audit-worker         About a minute ago   Up About a minute   8000/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"   outbox-publisher     About a minute ago   Up About a minute   8000/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"   reservation-worker   About a minute ago   Up About a minute   8000/tcp
+=== LOGS RECENTES ===
+----- reservation-worker -----
+hotel-reservation-worker  | INFO:__main__:Worker de reservas aguardando mensagens
+----- audit-worker -----
+hotel-audit-worker  | INFO:__main__:Aguardando eventos de auditoria
+----- outbox-publisher -----
+hotel-outbox-publisher  | INFO:__main__:Publicador da Outbox iniciado.

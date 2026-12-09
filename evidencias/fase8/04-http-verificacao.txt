@@ -1,0 +1,13 @@
+ETAPA 4 — VERIFICAÇÃO HTTP DA API E DO FRONTEND
+Data e hora: 2026-12-09T00:38:25+00:00
+=== API — OpenAPI ===
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+HTTP 000
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; d=json.load(open('/tmp/fase8-openapi.json')); print('Rotas de saúde:', [p for p in d.get('paths', {}) if 'health' in p.lower()])
+                             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/fase8-openapi.json'
+=== FRONTEND ===
+HTTP 200
+Código de saída: 0

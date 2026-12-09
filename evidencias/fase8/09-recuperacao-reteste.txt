@@ -1,0 +1,19 @@
+RETESTE DA ETAPA 9
+Data e hora: 2026-12-09T00:48:43+00:00
+API HTTP 200 na tentativa 1
+{"status":"healthy","postgres":"healthy","mongodb":"healthy"}
+=== ESTADO FINAL ===
+NAME                       IMAGE                                             COMMAND                   SERVICE              CREATED         STATUS          PORTS
+hotel-audit-worker         est_web_2026_2_turma_a_delta-audit-worker         "poetry run python -…"    audit-worker         5 minutes ago   Up 26 seconds   8000/tcp
+hotel-core-service         est_web_2026_2_turma_a_delta-core-service         "sh -c '\n  poetry ru…"   core-service         5 minutes ago   Up 26 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-outbox-publisher     est_web_2026_2_turma_a_delta-outbox-publisher     "poetry run python -…"    outbox-publisher     5 minutes ago   Up 26 seconds   8000/tcp
+hotel-reservation-worker   est_web_2026_2_turma_a_delta-reservation-worker   "poetry run python -…"    reservation-worker   5 minutes ago   Up 26 seconds   8000/tcp
+=== LOGS DE INICIALIZAÇÃO DOS WORKERS ===
+--- reservation-worker ---
+hotel-reservation-worker  | INFO:__main__:Worker de reservas aguardando mensagens
+--- audit-worker ---
+hotel-audit-worker  | INFO:__main__:Aguardando eventos de auditoria
+--- outbox-publisher ---
+hotel-outbox-publisher  | INFO:__main__:Publicador da Outbox iniciado.
+=== FRONTEND ===
+HTTP 200

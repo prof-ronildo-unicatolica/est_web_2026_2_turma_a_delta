@@ -3,7 +3,7 @@ import uuid
 from datetime import date, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import Mock
 
 import pytest
 from fastapi import HTTPException
@@ -61,25 +61,6 @@ def db():
     session.refresh = Mock()
     session.rollback = Mock()
     return session
-
-
-@pytest.fixture
-def publicador_eventos(monkeypatch):
-    """
-    Simula o RabbitMQ sem exigir um broker durante
-    os testes unitários.
-
-    A publicação continua sendo aguardada com await,
-    exatamente como acontece na aplicação.
-    """
-    publicador = AsyncMock()
-
-    monkeypatch.setattr(
-        "app.api.v1.reservas.publish_event",
-        publicador,
-    )
-
-    return publicador
 
 
 # ============================================================
@@ -160,7 +141,6 @@ async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
     usuario,
     quarto,
     payload,
-    publicador_eventos,
 ):
     db.scalar.side_effect = [
         quarto,
@@ -190,37 +170,36 @@ async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
     # A confirmação é responsabilidade do worker.
     assert resultado.status == "Pendente"
 
-    db.add.assert_called_once_with(resultado)
-    db.commit.assert_called_once()
-    db.refresh.assert_called_once_with(resultado)
+    from app.models.outbox_event import OutboxEvent
 
-    # Auditoria, evento de fila e solicitação de reserva.
-    assert publicador_eventos.await_count == 3
-
-    # As duas primeiras mensagens são eventos de auditoria.
-    eventos_auditoria = [
-        chamada.args[1]["evento"]
-        for chamada in publicador_eventos.await_args_list[:2]
+    eventos = [
+        chamada.args[0]
+        for chamada in db.add.call_args_list
+        if isinstance(chamada.args[0], OutboxEvent)
     ]
 
-    assert eventos_auditoria == [
+    assert len(eventos) == 3
+    assert [evento.event_type for evento in eventos] == [
         "RESERVA_SOLICITADA",
         "RESERVA_EM_FILA",
+        "RESERVA_PROCESSAMENTO_SOLICITADO",
     ]
 
-    # A terceira mensagem é enviada para o worker de reservas.
-    mensagem_worker = publicador_eventos.await_args_list[2].args[1]
+    assert all(evento.aggregate_type == "Reserva" for evento in eventos)
+    assert all(evento.aggregate_id == str(resultado.id) for evento in eventos)
 
-    assert mensagem_worker == {
-        "reserva_id": str(resultado.id),
-    }
+    assert eventos[0].payload["detalhes"]["valor_total"] == "450.00"
+    assert eventos[1].payload["detalhes"]["status"] == "Pendente"
+    assert eventos[2].payload["reserva_id"] == str(resultado.id)
+
+    db.commit.assert_called_once()
+    db.refresh.assert_called_once_with(resultado)
 
 @pytest.mark.anyio
 async def test_criar_reserva_tarifa_nao_reembolsavel(
     db,
     usuario,
     quarto,
-    publicador_eventos,
 ):
     payload = ReservaCreateSchema(
         quarto_id=quarto.id,
@@ -246,10 +225,25 @@ async def test_criar_reserva_tarifa_nao_reembolsavel(
     assert resultado.tarifa_tipo == "Nao Reembolsavel"
     assert resultado.status == "Pendente"
 
-    db.commit.assert_called_once()
-    db.add.assert_called_once_with(resultado)
+    from app.models.outbox_event import OutboxEvent
 
-    assert publicador_eventos.await_count == 3
+    eventos = [
+        chamada.args[0]
+        for chamada in db.add.call_args_list
+        if isinstance(chamada.args[0], OutboxEvent)
+    ]
+
+    assert len(eventos) == 3
+    assert [evento.event_type for evento in eventos] == [
+        "RESERVA_SOLICITADA",
+        "RESERVA_EM_FILA",
+        "RESERVA_PROCESSAMENTO_SOLICITADO",
+    ]
+
+    assert eventos[0].payload["detalhes"]["valor_total"] == "300.00"
+    assert eventos[1].payload["detalhes"]["status"] == "Pendente"
+
+    db.commit.assert_called_once()
 
 
 @pytest.mark.anyio

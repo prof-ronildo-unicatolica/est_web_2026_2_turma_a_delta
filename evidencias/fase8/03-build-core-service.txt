@@ -1,0 +1,123 @@
+ Image est_web_2026_2_turma_a_delta-core-service Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 642B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 862B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 193B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 5.03kB 0.0s done
+#5 DONE 0.0s
+
+#6 [ 1/11] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#6 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#6 DONE 0.0s
+
+#7 [ 2/11] WORKDIR /app
+#7 CACHED
+
+#8 [ 3/11] RUN apt-get update     && apt-get install -y --no-install-recommends         curl         build-essential     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [ 4/11] RUN pip install --no-cache-dir poetry
+#9 CACHED
+
+#10 [ 5/11] RUN poetry config virtualenvs.create false
+#10 CACHED
+
+#11 [ 6/11] COPY pyproject.toml poetry.lock ./
+#11 DONE 0.0s
+
+#12 [ 7/11] RUN poetry install --no-interaction --no-ansi --no-root
+#12 2.364 Installing dependencies from lock file
+#12 2.565
+#12 2.565 Package operations: 45 installs, 4 updates, 0 removals
+#12 2.565
+#12 2.566   - Installing aio-pika (9.6.2)
+#12 2.567   - Installing aiormq (6.9.4)
+#12 2.569   - Installing alembic (1.20.0)
+#12 2.572   - Installing annotated-types (0.8.0)
+#12 2.575   - Downgrading anyio (4.16.0 -> 4.15.1)
+#12 2.577   - Installing bcrypt (4.0.1)
+#12 2.788   - Downgrading certifi (2026.11.20 -> 2026.7.22)
+#12 2.804   - Installing click (8.5.0)
+#12 2.843   - Installing coverage (7.16.2)
+#12 2.909   - Installing dnspython (2.8.0)
+#12 2.954   - Installing email-validator (2.3.0)
+#12 2.996   - Installing fastapi (0.110.3)
+#12 3.113   - Installing greenlet (3.5.6)
+#12 3.152   - Installing httpcore (1.0.9)
+#12 3.174   - Installing httptools (0.8.0)
+#12 3.205   - Installing httpx (0.27.2)
+#12 3.337   - Downgrading idna (3.21 -> 3.20)
+#12 3.382   - Installing iniconfig (2.3.0)
+#12 3.399   - Installing markupsafe (3.0.3)
+#12 3.400   - Installing mako (1.4.1)
+#12 3.540   - Installing motor (3.7.1)
+#12 3.542   - Installing multidict (6.9.0)
+#12 3.595   - Downgrading packaging (26.4 -> 26.3)
+#12 3.664   - Installing pamqp (3.3.0)
+#12 3.723   - Installing passlib (1.7.4)
+#12 3.777   - Installing pluggy (1.6.0)
+#12 3.898   - Installing propcache (0.5.4)
+#12 3.962   - Installing psycopg2-binary (2.9.13)
+#12 4.055   - Installing pydantic (2.13.5)
+#12 4.501   - Installing pydantic-core (2.46.5)
+#12 4.798   - Installing pydantic-settings (2.15.0)
+#12 4.831   - Installing pygments (2.21.0)
+#12 4.945   - Installing pyjwt (2.14.0)
+#12 5.090   - Installing pymongo (4.18.1)
+#12 5.793   - Installing pytest (8.4.2)
+#12 5.871   - Installing pytest-asyncio (1.5.0)
+#12 6.059   - Installing pytest-cov (7.1.0)
+#12 6.133   - Installing python-dotenv (1.2.3)
+#12 6.207   - Installing pyyaml (6.0.3)
+#12 6.279   - Installing ruff (0.3.7)
+#12 6.495   - Installing sniffio (1.3.1)
+#12 6.635   - Installing sqlalchemy (2.0.54)
+#12 7.446   - Installing starlette (0.37.2)
+#12 7.536   - Installing typing-inspection (0.4.4)
+#12 7.606   - Installing uvicorn (0.28.1)
+#12 7.640   - Installing uvloop (0.22.1)
+#12 7.789   - Installing watchfiles (1.2.0)
+#12 8.009   - Installing websockets (16.1.1)
+#12 8.217   - Installing yarl (1.25.1)
+#12 DONE 12.2s
+
+#13 [ 8/11] COPY app/ ./app/
+#13 DONE 0.1s
+
+#14 [ 9/11] COPY alembic/ ./alembic/
+#14 DONE 0.0s
+
+#15 [10/11] COPY tests/ ./tests/
+#15 DONE 0.0s
+
+#16 [11/11] COPY alembic.ini ./
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 4.9s done
+#17 exporting manifest sha256:f0f3d59cf5a63d257ee7a605801455d2ee65ed580077d8b8ba9f89d3f84672d8
+#17 exporting manifest sha256:f0f3d59cf5a63d257ee7a605801455d2ee65ed580077d8b8ba9f89d3f84672d8 0.0s done
+#17 exporting config sha256:c2d5e124cbc3570ec51ac396f6ecc43c3f57065f02006c0c12390834f51831bd 0.0s done
+#17 exporting attestation manifest sha256:f37e17316d0a2b935f6a865bca3a7cf021deb915441a9de88fbc460a0be42ae0 0.0s done
+#17 exporting manifest list sha256:4c16173856eafd49d31d2deea3c6415e269ebd1d84a695aef341a3bb21a77b5d 0.0s done
+#17 naming to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest done
+#17 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest
+#17 unpacking to docker.io/library/est_web_2026_2_turma_a_delta-core-service:latest 1.7s done
+#17 DONE 6.7s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image est_web_2026_2_turma_a_delta-core-service Built
