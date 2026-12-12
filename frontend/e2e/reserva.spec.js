@@ -28,8 +28,24 @@ test('Reserva: usuário cria e acompanha uma reserva até a confirmação', asyn
 
   await expect(page).toHaveURL('http://localhost:5173/');
 
-  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
-  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+  const hoteisResponse = await request.get('http://localhost:8000/api/v1/hoteis');
+  expect(hoteisResponse.status()).toBe(200);
+  const hoteis = await hoteisResponse.json();
+
+  const hotel = hoteis.find(item => item.nome === 'Hotel Beira-Mar Fortaleza');
+  expect(hotel).toBeTruthy();
+
+  const quartosResponse = await request.get('http://localhost:8000/api/v1/quartos');
+  expect(quartosResponse.status()).toBe(200);
+  const quartos = await quartosResponse.json();
+
+  const quarto = quartos.find(
+    item => item.hotel_id === hotel.id && item.numero === '101'
+  );
+  expect(quarto).toBeTruthy();
+
+  const hotelId = hotel.id;
+  const quartoId = quarto.id;
 
   await page.goto(`/checkout?hotel=${hotelId}&quarto=${quartoId}`);
 
@@ -80,7 +96,6 @@ test('Reserva: usuário cria e acompanha uma reserva até a confirmação', asyn
   await expect(page.locator('#c-adultos')).toHaveValue('2');
   await expect(aumentarAdultos).toBeDisabled();
   await expect(botaoConfirmar).toBeEnabled();
-
 
   await page.locator('#t-nao').check();
   await expect(page.locator('#t-nao')).toBeChecked();

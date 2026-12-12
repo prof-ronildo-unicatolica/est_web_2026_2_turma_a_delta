@@ -1,0 +1,404 @@
+=== DEPENDÊNCIAS DE AUTORIZAÇÃO NAS ROTAS ===
+services/core-service/app/api/v1/reservas.py-52-    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/reservas.py-53-)
+services/core-service/app/api/v1/reservas.py-54-async def criar_reserva(
+services/core-service/app/api/v1/reservas.py-55-    payload: ReservaCreateSchema,
+services/core-service/app/api/v1/reservas.py-56-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:57:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-58-):
+services/core-service/app/api/v1/reservas.py-59-    """
+services/core-service/app/api/v1/reservas.py-60-    Cria uma reserva e registra seus eventos na Outbox
+services/core-service/app/api/v1/reservas.py-61-    dentro da mesma transação PostgreSQL.
+services/core-service/app/api/v1/reservas.py-62-    """
+--
+services/core-service/app/api/v1/reservas.py-218-    "",
+services/core-service/app/api/v1/reservas.py-219-    response_model=list[ReservaResponseSchema],
+services/core-service/app/api/v1/reservas.py-220-)
+services/core-service/app/api/v1/reservas.py-221-def listar_reservas(
+services/core-service/app/api/v1/reservas.py-222-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:223:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-224-):
+services/core-service/app/api/v1/reservas.py-225-    """
+services/core-service/app/api/v1/reservas.py-226-    Lista as reservas do usuário autenticado.
+services/core-service/app/api/v1/reservas.py-227-    Administradores podem visualizar todas as reservas.
+services/core-service/app/api/v1/reservas.py-228-    """
+--
+services/core-service/app/api/v1/reservas.py-244-    response_model=ReservaResponseSchema,
+services/core-service/app/api/v1/reservas.py-245-)
+services/core-service/app/api/v1/reservas.py-246-def obter_reserva(
+services/core-service/app/api/v1/reservas.py-247-    reserva_id: UUID,
+services/core-service/app/api/v1/reservas.py-248-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:249:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-250-):
+services/core-service/app/api/v1/reservas.py-251-    """
+services/core-service/app/api/v1/reservas.py-252-    Retorna uma reserva específica, respeitando as permissões.
+services/core-service/app/api/v1/reservas.py-253-    """
+services/core-service/app/api/v1/reservas.py-254-
+--
+services/core-service/app/api/v1/reservas.py-264-    response_model=ReservaResponseSchema,
+services/core-service/app/api/v1/reservas.py-265-)
+services/core-service/app/api/v1/reservas.py-266-def cancelar_reserva(
+services/core-service/app/api/v1/reservas.py-267-    reserva_id: UUID,
+services/core-service/app/api/v1/reservas.py-268-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:269:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-270-):
+services/core-service/app/api/v1/reservas.py-271-    """
+services/core-service/app/api/v1/reservas.py-272-    Cancela uma reserva do usuário autenticado.
+services/core-service/app/api/v1/reservas.py-273-    """
+services/core-service/app/api/v1/reservas.py-274-
+--
+services/core-service/app/api/v1/catalogo.py-47-    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/catalogo.py-48-)
+services/core-service/app/api/v1/catalogo.py-49-def criar_cidade(
+services/core-service/app/api/v1/catalogo.py-50-    payload: CidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py-51-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:52:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-53-):
+services/core-service/app/api/v1/catalogo.py-54-    cidade = Cidade(
+services/core-service/app/api/v1/catalogo.py-55-        nome=payload.nome.strip(),
+services/core-service/app/api/v1/catalogo.py-56-        estado=payload.estado.strip().upper(),
+services/core-service/app/api/v1/catalogo.py-57-        limite_territorial=payload.limite_territorial,
+--
+services/core-service/app/api/v1/catalogo.py-77-)
+services/core-service/app/api/v1/catalogo.py-78-def atualizar_cidade(
+services/core-service/app/api/v1/catalogo.py-79-    cidade_id: UUID,
+services/core-service/app/api/v1/catalogo.py-80-    payload: CidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py-81-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:82:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-83-):
+services/core-service/app/api/v1/catalogo.py-84-    cidade = db.get(Cidade, cidade_id)
+services/core-service/app/api/v1/catalogo.py-85-
+services/core-service/app/api/v1/catalogo.py-86-    if cidade is None:
+services/core-service/app/api/v1/catalogo.py-87-        raise HTTPException(
+--
+services/core-service/app/api/v1/catalogo.py-129-    status_code=status.HTTP_204_NO_CONTENT,
+services/core-service/app/api/v1/catalogo.py-130-)
+services/core-service/app/api/v1/catalogo.py-131-def remover_cidade(
+services/core-service/app/api/v1/catalogo.py-132-    cidade_id: UUID,
+services/core-service/app/api/v1/catalogo.py-133-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:134:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-135-):
+services/core-service/app/api/v1/catalogo.py-136-    cidade = db.scalar(
+services/core-service/app/api/v1/catalogo.py-137-        select(Cidade)
+services/core-service/app/api/v1/catalogo.py-138-        .where(Cidade.id == cidade_id)
+services/core-service/app/api/v1/catalogo.py-139-        .with_for_update()
+--
+services/core-service/app/api/v1/catalogo.py-175-    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/catalogo.py-176-)
+services/core-service/app/api/v1/catalogo.py-177-def criar_comodidade(
+services/core-service/app/api/v1/catalogo.py-178-    payload: ComodidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py-179-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:180:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-181-):
+services/core-service/app/api/v1/catalogo.py-182-    comodidade = Comodidade(nome=payload.nome.strip())
+services/core-service/app/api/v1/catalogo.py-183-    db.add(comodidade)
+services/core-service/app/api/v1/catalogo.py-184-
+services/core-service/app/api/v1/catalogo.py-185-    try:
+--
+services/core-service/app/api/v1/catalogo.py-231-    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/catalogo.py-232-)
+services/core-service/app/api/v1/catalogo.py-233-def criar_hotel(
+services/core-service/app/api/v1/catalogo.py-234-    payload: HotelCreateSchema,
+services/core-service/app/api/v1/catalogo.py-235-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:236:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-237-):
+services/core-service/app/api/v1/catalogo.py-238-    try:
+services/core-service/app/api/v1/catalogo.py-239-        hotel = HotelService(db).criar(
+services/core-service/app/api/v1/catalogo.py-240-            nome=payload.nome,
+services/core-service/app/api/v1/catalogo.py-241-            cidade_id=payload.cidade_id,
+--
+services/core-service/app/api/v1/catalogo.py-262-)
+services/core-service/app/api/v1/catalogo.py-263-def atualizar_hotel(
+services/core-service/app/api/v1/catalogo.py-264-    hotel_id: UUID,
+services/core-service/app/api/v1/catalogo.py-265-    payload: HotelCreateSchema,
+services/core-service/app/api/v1/catalogo.py-266-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:267:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-268-):
+services/core-service/app/api/v1/catalogo.py-269-    try:
+services/core-service/app/api/v1/catalogo.py-270-        hotel = HotelService(db).atualizar(
+services/core-service/app/api/v1/catalogo.py-271-            hotel_id,
+services/core-service/app/api/v1/catalogo.py-272-            nome=payload.nome,
+--
+services/core-service/app/api/v1/catalogo.py-292-    status_code=status.HTTP_204_NO_CONTENT,
+services/core-service/app/api/v1/catalogo.py-293-)
+services/core-service/app/api/v1/catalogo.py-294-def remover_hotel(
+services/core-service/app/api/v1/catalogo.py-295-    hotel_id: UUID,
+services/core-service/app/api/v1/catalogo.py-296-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:297:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-298-):
+services/core-service/app/api/v1/catalogo.py-299-    try:
+services/core-service/app/api/v1/catalogo.py-300-        HotelService(db).remover(hotel_id)
+services/core-service/app/api/v1/catalogo.py-301-    except HotelNaoEncontradoError as erro:
+services/core-service/app/api/v1/catalogo.py-302-        raise HTTPException(status_code=404, detail=str(erro)) from erro
+--
+services/core-service/app/api/v1/catalogo.py-320-    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/catalogo.py-321-)
+services/core-service/app/api/v1/catalogo.py-322-def criar_quarto(
+services/core-service/app/api/v1/catalogo.py-323-    payload: QuartoCreateSchema,
+services/core-service/app/api/v1/catalogo.py-324-    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:325:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-326-):
+services/core-service/app/api/v1/catalogo.py-327-    hotel = db.scalar(
+services/core-service/app/api/v1/catalogo.py-328-        select(Hotel).where(Hotel.id == payload.hotel_id)
+services/core-service/app/api/v1/catalogo.py-329-    )
+services/core-service/app/api/v1/catalogo.py-330-
+--
+services/core-service/app/api/v1/auth.py-66-
+services/core-service/app/api/v1/auth.py-67-    return Token(access_token=create_access_token(str(usuario.id)))
+services/core-service/app/api/v1/auth.py-68-
+services/core-service/app/api/v1/auth.py-69-
+services/core-service/app/api/v1/auth.py-70-@router.get("/me", response_model=UsuarioPublic)
+services/core-service/app/api/v1/auth.py:71:def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+services/core-service/app/api/v1/auth.py-72-    """Retorna os dados do usuário autenticado."""
+services/core-service/app/api/v1/auth.py-73-    return usuario_atual
+services/core-service/app/api/v1/auth.py-74-
+services/core-service/app/api/v1/auth.py-75-
+services/core-service/app/api/v1/auth.py-76-@router.get("/admin/verificacao")
+services/core-service/app/api/v1/auth.py:77:def somente_admin(admin: Usuario = Depends(get_current_admin)):
+services/core-service/app/api/v1/auth.py-78-    """Rota protegida para comprovar o RBAC de administrador."""
+services/core-service/app/api/v1/auth.py-79-    return {
+services/core-service/app/api/v1/auth.py-80-        "mensagem": f"Acesso administrativo concedido para {admin.nome}",
+services/core-service/app/api/v1/auth.py-81-        "usuario_id": str(admin.id),
+services/core-service/app/api/v1/auth.py-82-    }
+--
+services/core-service/app/api/deps.py-47-
+services/core-service/app/api/deps.py-48-    return usuario
+services/core-service/app/api/deps.py-49-
+services/core-service/app/api/deps.py-50-
+services/core-service/app/api/deps.py-51-def get_current_admin(
+services/core-service/app/api/deps.py:52:    usuario: Usuario = Depends(get_current_user),
+services/core-service/app/api/deps.py-53-) -> Usuario:
+services/core-service/app/api/deps.py-54-    """Exige que o usuário autenticado tenha is_admin=True."""
+services/core-service/app/api/deps.py-55-    if not usuario.is_admin:
+services/core-service/app/api/deps.py-56-        raise HTTPException(
+services/core-service/app/api/deps.py-57-            status_code=status.HTTP_403_FORBIDDEN,
+
+=== DEFINIÇÃO DOS GUARDS DE AUTORIZAÇÃO ===
+from uuid import UUID
+
+import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models.usuario import Usuario
+
+bearer_scheme = HTTPBearer(
+    description="Informe o JWT retornado por POST /api/v1/auth/login.",
+    auto_error=True,
+)
+
+
+def _unauthorized(detail: str = "Token inválido ou expirado") -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Usuario:
+    """Valida o Bearer Token e busca o usuário no PostgreSQL."""
+    token = credentials.credentials
+
+    try:
+        payload = decode_token(token)
+        subject = payload.get("sub")
+        if not subject:
+            raise _unauthorized()
+        user_id = UUID(subject)
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        raise _unauthorized()
+
+    usuario = db.scalar(select(Usuario).where(Usuario.id == user_id))
+
+    if usuario is None:
+        raise _unauthorized("Usuário do token não encontrado")
+
+    return usuario
+
+
+def get_current_admin(
+    usuario: Usuario = Depends(get_current_user),
+) -> Usuario:
+    """Exige que o usuário autenticado tenha is_admin=True."""
+    if not usuario.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso restrito a administradores",
+        )
+    return usuario
+
+=== TESTES DE ACESSO A RESERVAS ===
+361-
+362-# ============================================================
+363-# CONSULTA DE RESERVAS
+364-# ============================================================
+365-
+366:def test_usuario_nao_consulta_reserva_de_outra_pessoa(
+367-    db,
+368-    usuario,
+369-):
+370-    reserva = SimpleNamespace(
+371-        id=uuid.uuid4(),
+372-        usuario_id=uuid.uuid4(),
+373-    )
+374-
+375-    db.scalar.return_value = reserva
+376-
+377-    with pytest.raises(HTTPException) as erro:
+378-        obter_reserva(
+--
+382-        )
+383-
+384-    assert erro.value.status_code == 404
+385-
+386-
+387:def test_administrador_pode_consultar_reserva_alheia(db):
+388-    admin = SimpleNamespace(
+389-        id=uuid.uuid4(),
+390-        is_admin=True,
+391-    )
+392-
+393-    reserva = SimpleNamespace(
+394-        id=uuid.uuid4(),
+395-        usuario_id=uuid.uuid4(),
+396-    )
+397-
+398-    db.scalar.return_value = reserva
+399-
+--
+404-    )
+405-
+406-    assert resultado is reserva
+407-
+408-
+409:def test_listar_reservas_filtra_por_usuario(
+410-    db,
+411-    usuario,
+412-):
+413-    reservas = [
+414-        SimpleNamespace(id=uuid.uuid4()),
+415-    ]
+416-
+417-    db.scalars.return_value.all.return_value = reservas
+418-
+419-    resultado = listar_reservas(
+420-        db,
+421-        usuario,
+--
+423-
+424-    assert resultado == reservas
+425-    db.scalars.assert_called_once()
+426-
+427-
+428:def test_administrador_pode_listar_reservas(db):
+429-    admin = SimpleNamespace(
+430-        id=uuid.uuid4(),
+431-        is_admin=True,
+432-    )
+433-
+434-    reservas = [
+435-        SimpleNamespace(id=uuid.uuid4()),
+436-        SimpleNamespace(id=uuid.uuid4()),
+437-    ]
+438-
+439-    db.scalars.return_value.all.return_value = reservas
+440-
+--
+497-
+498-    db.commit.assert_not_called()
+499-    db.refresh.assert_not_called()
+500-
+501-
+502:def test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa(
+503-    db,
+504-    usuario,
+505-):
+506-    reserva = SimpleNamespace(
+507-        id=uuid.uuid4(),
+508-        usuario_id=uuid.uuid4(),
+509-        status="Confirmada",
+510-    )
+511-
+512-    db.scalar.return_value = reserva
+513-
+514-    with pytest.raises(HTTPException) as erro:
+--
+521-    assert erro.value.status_code == 404
+522-
+523-    db.commit.assert_not_called()
+524-
+525-
+526:def test_administrador_pode_cancelar_reserva_alheia(db):
+527-    admin = SimpleNamespace(
+528-        id=uuid.uuid4(),
+529-        is_admin=True,
+530-    )
+531-
+532-    reserva = SimpleNamespace(
+533-        id=uuid.uuid4(),
+534-        usuario_id=uuid.uuid4(),
+535-        status="Confirmada",
+536-    )
+537-
+538-    db.scalar.return_value = reserva
+--
+545-
+546-    assert resultado.status == "Cancelada"
+547-    db.commit.assert_called_once()
+548-
+549-
+550:def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+551-    reserva = SimpleNamespace(
+552-        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+553-        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today(),
+554-        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+555-    )
+556-    db.scalar.return_value = reserva
+557-
+558-    resultado = cancelar_reserva(reserva.id, db, usuario)
+559-
+560-    assert resultado.status == "Cancelada"
+561-    assert resultado.valor_multa_cancelamento == Decimal("0.00")
+562-    db.commit.assert_called_once()
+563-
+564-
+565:def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+566-    reserva = SimpleNamespace(
+567-        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+568-        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today() - timedelta(days=1),
+569-        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+570-    )
+571-    db.scalar.return_value = reserva
+572-
+573-    resultado = cancelar_reserva(reserva.id, db, usuario)
+574-
+575-    assert resultado.status == "Cancelada"
+576-    assert resultado.valor_multa_cancelamento == Decimal("450.00")
+577-    db.commit.assert_called_once()
+578-
+579-
+580:def test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral(db, usuario):
+581-    reserva = SimpleNamespace(
+582-        id=uuid.uuid4(), usuario_id=usuario.id, status="Confirmada",
+583-        tarifa_tipo="Nao Reembolsavel", data_limite_cancelamento=None,
+584-        valor_total=Decimal("300.00"), valor_multa_cancelamento=Decimal("0.00"),
+585-    )
+586-    db.scalar.return_value = reserva
+587-
+588-    resultado = cancelar_reserva(reserva.id, db, usuario)
+589-
+590-    assert resultado.status == "Cancelada"
+591-    assert resultado.valor_multa_cancelamento == Decimal("300.00")
+592-    db.commit.assert_called_once()
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

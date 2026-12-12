@@ -1,0 +1,776 @@
+=== CENÁRIOS E2E ===
+--- frontend/e2e/administracao.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Administração: cliente não autorizado é bloqueado na interface e na API', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const nome = 'Usuário E2E Administração';
+  const email = `e2e.admin.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: { nome, email, senha }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  await page.goto('/login');
+
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  const usuarioResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/login',
+    {
+      data: { email, senha }
+    }
+  );
+
+  expect(usuarioResponse.status()).toBe(200);
+
+  const loginData = await usuarioResponse.json();
+  expect(loginData.access_token).toBeTruthy();
+
+  const verificacaoResponse = await request.get(
+    'http://localhost:8000/api/v1/auth/admin/verificacao',
+    {
+      headers: {
+        Authorization: `Bearer ${loginData.access_token}`
+      }
+    }
+  );
+
+  expect(verificacaoResponse.status()).toBe(403);
+
+  await page.goto('/admin');
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'Acesso restrito a administradores'
+    })
+  ).toBeVisible();
+
+  await expect(page.getByText('403', { exact: true })).toBeVisible();
+
+  await expect(
+    page.getByText('Sua conta de cliente não tem permissão para abrir esta área.')
+  ).toBeVisible();
+});
+--- frontend/e2e/cadastro.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Cadastro: usuário cria conta e é autenticado', async ({ page }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const nome = 'Usuário E2E';
+  const email = `e2e.cadastro.${identificador}@example.com`;
+  const senha = process.env.E2E_CADASTRO_PASSWORD || 'TesteE2e2026!';
+
+  await page.goto('/login?modo=cadastro');
+
+  await expect(
+    page.getByRole('heading', { name: 'Crie sua conta' })
+  ).toBeVisible();
+
+  await page.getByLabel('Nome completo').fill(nome);
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+  await page.getByRole('textbox', { name: 'Confirmar senha' }).fill(senha);
+
+  const cadastroResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/auth/register') &&
+    response.request().method() === 'POST'
+  );
+
+  const loginResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/auth/login') &&
+    response.request().method() === 'POST'
+  );
+
+  const usuarioResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/auth/me') &&
+    response.request().method() === 'GET'
+  );
+
+  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+
+  const cadastroResponse = await cadastroResponsePromise;
+  expect(cadastroResponse.status()).toBe(201);
+
+  const usuarioCriado = await cadastroResponse.json();
+  expect(usuarioCriado.email).toBe(email);
+  expect(usuarioCriado.is_admin).toBe(false);
+
+  const loginResponse = await loginResponsePromise;
+  expect(loginResponse.ok()).toBeTruthy();
+
+  const usuarioResponse = await usuarioResponsePromise;
+  expect(usuarioResponse.ok()).toBeTruthy();
+
+  const usuarioAutenticado = await usuarioResponse.json();
+  expect(usuarioAutenticado.email).toBe(email);
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+});
+--- frontend/e2e/cancelamento.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Cancelamento: usuário cancela uma reserva não reembolsável', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const email = `e2e.checkout.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: {
+        nome: 'Usuário E2E Checkout',
+        email,
+        senha
+      }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+
+  await page.goto(`/checkout?hotel=${hotelId}&quarto=${quartoId}`);
+
+  await expect(
+    page.getByRole('heading', { name: 'Finalizar reserva' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await expect(page.getByText('Quarto 101, Casal')).toBeVisible();
+
+  const botaoConfirmar = page.getByRole('button', {
+    name: 'Confirmar e pagar'
+  });
+
+  await expect(botaoConfirmar).toBeDisabled();
+
+  const hoje = new Date();
+  const checkin = new Date(hoje);
+  checkin.setDate(checkin.getDate() + 10 + Math.floor(Math.random() * 300));
+
+  const checkout = new Date(checkin);
+  checkout.setDate(checkout.getDate() + 2);
+
+  const formatarData = data => {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  };
+
+  await page.locator('#c-checkin').fill(formatarData(checkin));
+  await page.locator('#c-checkout').fill(formatarData(checkout));
+
+  await expect(page.getByText('Total estimado')).toBeVisible();
+  await expect(page.locator('.price-total strong')).toContainText('779,80');
+
+  const aumentarAdultos = page.getByRole('button', { name: 'Aumentar Adultos' });
+  const diminuirAdultos = page.getByRole('button', { name: 'Diminuir Adultos' });
+
+  await expect(aumentarAdultos).toBeDisabled();
+  await diminuirAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('1');
+  await expect(aumentarAdultos).toBeEnabled();
+  await aumentarAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('2');
+  await expect(aumentarAdultos).toBeDisabled();
+  await expect(botaoConfirmar).toBeEnabled();
+
+
+  await page.locator('#t-nao').check();
+  await expect(page.locator('#t-nao')).toBeChecked();
+
+  await expect(botaoConfirmar).toBeEnabled();
+  const respostaReservaPromise = page.waitForResponse(response => response.url().includes("/api/v1/reservas") && response.request().method() === "POST");
+  await botaoConfirmar.click();
+  const respostaReserva = await respostaReservaPromise;
+  expect(respostaReserva.status()).toBe(201);
+  const reservaCriada = await respostaReserva.json();
+  expect(reservaCriada.id).toBeTruthy();
+  expect(reservaCriada.quarto_id).toBe(quartoId);
+  expect(reservaCriada.data_checkin).toBe(formatarData(checkin));
+  expect(reservaCriada.data_checkout).toBe(formatarData(checkout));
+  expect(Number(reservaCriada.valor_total)).toBe(779.8);
+  expect(["Pendente", "Confirmada"]).toContain(reservaCriada.status);
+  await expect(page).toHaveURL(new RegExp(`/reservas/${reservaCriada.id}$`));
+  await expect(page.getByRole("heading", { name: "Reserva confirmada" })).toBeVisible({ timeout: 45000 });
+  await expect(page.locator(".voucher")).toContainText(reservaCriada.id);
+  await expect(page.locator(".voucher")).toContainText("Hotel Beira-Mar Fortaleza");
+
+  await page.goto('/minhas-reservas');
+
+  await expect(
+    page.getByRole('heading', { name: 'Minhas reservas' })
+  ).toBeVisible();
+
+  const cartaoReserva = page.locator('.reserva-card');
+  await expect(cartaoReserva).toHaveCount(1);
+  await expect(cartaoReserva).toContainText('Confirmada', { timeout: 45000 });
+
+  await page.getByRole('button', { name: 'Cancelar reserva' }).click();
+
+  const modal = page.getByRole('dialog', { name: 'Cancelar reserva' });
+  await expect(modal).toBeVisible();
+
+  const respostaCancelamentoPromise = page.waitForResponse(
+    response =>
+      response.url().includes(`/api/v1/reservas/${reservaCriada.id}/cancelar`) &&
+      response.request().method() === 'PATCH'
+  );
+
+  await modal.getByRole('button', { name: 'Confirmar cancelamento' }).click();
+
+  const respostaCancelamento = await respostaCancelamentoPromise;
+  expect(respostaCancelamento.status()).toBe(200);
+
+  const reservaCancelada = await respostaCancelamento.json();
+  expect(reservaCancelada.status).toBe('Cancelada');
+  expect(Number(reservaCancelada.valor_multa_cancelamento)).toBe(779.8);
+
+  await expect(cartaoReserva).toContainText('Cancelada');
+  await expect(cartaoReserva).toContainText('779,80');
+});
+--- frontend/e2e/checkout.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Checkout: usuário configura hospedagem e visualiza orçamento', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const email = `e2e.checkout.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: {
+        nome: 'Usuário E2E Checkout',
+        email,
+        senha
+      }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+
+  await page.goto(`/checkout?hotel=${hotelId}&quarto=${quartoId}`);
+
+  await expect(
+    page.getByRole('heading', { name: 'Finalizar reserva' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await expect(page.getByText('Quarto 101, Casal')).toBeVisible();
+
+  const botaoConfirmar = page.getByRole('button', {
+    name: 'Confirmar e pagar'
+  });
+
+  await expect(botaoConfirmar).toBeDisabled();
+
+  const hoje = new Date();
+  const checkin = new Date(hoje);
+  checkin.setDate(checkin.getDate() + 10);
+
+  const checkout = new Date(checkin);
+  checkout.setDate(checkout.getDate() + 2);
+
+  const formatarData = data => {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  };
+
+  await page.locator('#c-checkin').fill(formatarData(checkin));
+  await page.locator('#c-checkout').fill(formatarData(checkout));
+
+  await expect(page.getByText('Total estimado')).toBeVisible();
+  await expect(page.locator('.price-total strong')).toContainText('779,80');
+
+  const aumentarAdultos = page.getByRole('button', { name: 'Aumentar Adultos' });
+  const diminuirAdultos = page.getByRole('button', { name: 'Diminuir Adultos' });
+
+  await expect(aumentarAdultos).toBeDisabled();
+  await diminuirAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('1');
+  await expect(aumentarAdultos).toBeEnabled();
+  await aumentarAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('2');
+  await expect(aumentarAdultos).toBeDisabled();
+  await expect(botaoConfirmar).toBeEnabled();
+
+
+  await page.locator('#t-nao').check();
+  await expect(page.locator('#t-nao')).toBeChecked();
+
+  await expect(botaoConfirmar).toBeEnabled();
+});
+--- frontend/e2e/consulta.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const email = `e2e.consulta.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: {
+        nome: 'Usuário E2E Consulta',
+        email,
+        senha
+      }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  const loginResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/login',
+    {
+      data: { email, senha }
+    }
+  );
+
+  expect(loginResponse.status()).toBe(200);
+  const loginData = await loginResponse.json();
+  expect(loginData.access_token).toBeTruthy();
+
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+
+  const checkin = new Date();
+  checkin.setDate(checkin.getDate() + 10 + Math.floor(Math.random() * 300));
+
+  const checkout = new Date(checkin);
+  checkout.setDate(checkout.getDate() + 2);
+
+  const formatarData = data => {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  };
+
+  const reservaResponse = await request.post(
+    'http://localhost:8000/api/v1/reservas',
+    {
+      headers: {
+        Authorization: `Bearer ${loginData.access_token}`
+      },
+      data: {
+        quarto_id: quartoId,
+        data_checkin: formatarData(checkin),
+        data_checkout: formatarData(checkout),
+        quantidade_adultos: 2,
+        quantidade_criancas: 0,
+        quantidade_bebes: 0,
+        early_checkin: false,
+        late_checkout: false,
+        necessita_berco: false,
+        tarifa_tipo: 'Nao Reembolsavel'
+      }
+    }
+  );
+
+  expect(reservaResponse.status()).toBe(201);
+  const reservaCriada = await reservaResponse.json();
+  expect(reservaCriada.id).toBeTruthy();
+
+  await expect.poll(
+    async () => {
+      const statusResponse = await request.get(
+        `http://localhost:8000/api/v1/reservas/${reservaCriada.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${loginData.access_token}`
+          }
+        }
+      );
+
+      if (!statusResponse.ok()) return 'Indisponível';
+
+      const reservaAtual = await statusResponse.json();
+      return reservaAtual.status;
+    },
+    {
+      timeout: 45000,
+      intervals: [500, 1000, 2000, 3000]
+    }
+  ).toBe('Confirmada');
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  await page.getByRole('link', { name: 'Minhas reservas' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Minhas reservas' })
+  ).toBeVisible();
+
+  const cartaoReserva = page.locator('.reserva-card').filter({
+    hasText: reservaCriada.id.slice(0, 8)
+  });
+
+  await expect(page.locator('.reserva-card')).toHaveCount(1);
+  await expect(cartaoReserva).toContainText('Não reembolsável');
+  await expect(cartaoReserva).toContainText('779,80');
+
+  await page.getByRole('button', { name: 'Confirmada' }).click();
+  await expect(page.locator('.reserva-card')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Pendente' }).click();
+  await expect(page.getByText('Nenhuma reserva pendente.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Cancelada' }).click();
+  await expect(page.getByText('Nenhuma reserva cancelada.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Todas' }).click();
+  await expect(page.locator('.reserva-card')).toHaveCount(1);
+});
+--- frontend/e2e/detalhes.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Detalhes: usuário consulta hotel, comodidades e quartos', async ({ page }) => {
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+
+  const quartosResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/quartos') &&
+    response.request().method() === 'GET'
+  );
+
+  await page.goto(`/hoteis/${hotelId}`);
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'Comodidades' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'Quartos' })
+  ).toBeVisible();
+
+  const quartosResponse = await quartosResponsePromise;
+  expect(quartosResponse.status()).toBe(200);
+
+  await expect(
+    page.getByRole('heading', { name: /^Quarto 101/ })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('link', { name: 'Reservar' }).first()
+  ).toBeVisible();
+});
+--- frontend/e2e/filtros.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Filtros: usuário aplica e limpa filtros de hospedagem', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('#cidade')).toBeVisible();
+  await expect(page.locator('#estrelas')).toBeVisible();
+
+  await page.locator('#cidade').selectOption({ label: 'Fortaleza - CE' });
+  await page.locator('#estrelas').selectOption('4');
+
+  await page.getByRole('button', { name: 'Buscar hotéis' }).click();
+
+  await expect(page).toHaveURL(/cidade=.*estrelas=4/);
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Limpar', exact: true }).click();
+
+  await expect(page.locator('#cidade')).toHaveValue('');
+  await expect(page.locator('#estrelas')).toHaveValue('');
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  await expect(
+    page.getByText('Explore nossas opções de hospedagem e escolha seu próximo destino.')
+  ).toBeVisible();
+});
+--- frontend/e2e/login.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Login: usuário existente acessa sua conta', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const nome = 'Usuário E2E Login';
+  const email = `e2e.login.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: { nome, email, senha }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  await page.goto('/login');
+
+  await expect(
+    page.getByRole('heading', { name: 'Acesse sua conta' })
+  ).toBeVisible();
+
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  const loginResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/auth/login') &&
+    response.request().method() === 'POST'
+  );
+
+  const usuarioResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/api/v1/auth/me') &&
+    response.request().method() === 'GET'
+  );
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  const loginResponse = await loginResponsePromise;
+  expect(loginResponse.status()).toBe(200);
+
+  const loginData = await loginResponse.json();
+  expect(loginData.access_token).toBeTruthy();
+
+  const usuarioResponse = await usuarioResponsePromise;
+  expect(usuarioResponse.ok()).toBeTruthy();
+
+  const usuario = await usuarioResponse.json();
+  expect(usuario.email).toBe(email);
+  expect(usuario.is_admin).toBe(false);
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+});
+--- frontend/e2e/pesquisa.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Pesquisa: usuário encontra hotéis por cidade e categoria', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('#cidade')).toBeVisible();
+  await expect(page.locator('#estrelas')).toBeVisible();
+
+  await page.locator('#cidade').selectOption({ label: 'Fortaleza - CE' });
+  await page.locator('#estrelas').selectOption('4');
+
+  const pesquisaResponsePromise = page.waitForResponse(response => {
+    if (
+      !response.url().includes('/api/v1/hoteis') ||
+      response.request().method() !== 'GET'
+    ) {
+      return false;
+    }
+
+    const url = new URL(response.url());
+
+    return (
+      url.searchParams.get('cidade_id') === '01a25c0a-196e-7ea0-8d21-68b6cec72e14' &&
+      url.searchParams.get('estrelas_min') === '4'
+    );
+  });
+
+  await page.getByRole('button', { name: 'Buscar hotéis' }).click();
+
+  const pesquisaResponse = await pesquisaResponsePromise;
+  expect(pesquisaResponse.ok()).toBeTruthy();
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await expect(page).toHaveURL(/cidade=.*estrelas=4/);
+});
+--- frontend/e2e/reserva.spec.js ---
+import { test, expect } from '@playwright/test';
+
+test('Reserva: usuário cria e acompanha uma reserva até a confirmação', async ({ page, request }) => {
+  const identificador = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const email = `e2e.checkout.${identificador}@example.com`;
+  const senha = process.env.E2E_LOGIN_PASSWORD || 'TesteE2e2026!';
+
+  const cadastroResponse = await request.post(
+    'http://localhost:8000/api/v1/auth/register',
+    {
+      data: {
+        nome: 'Usuário E2E Checkout',
+        email,
+        senha
+      }
+    }
+  );
+
+  expect(cadastroResponse.status()).toBe(201);
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+
+  await page.getByRole('button', {
+    name: 'Entrar na minha conta'
+  }).click();
+
+  await expect(page).toHaveURL('http://localhost:5173/');
+
+  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+
+  await page.goto(`/checkout?hotel=${hotelId}&quarto=${quartoId}`);
+
+  await expect(
+    page.getByRole('heading', { name: 'Finalizar reserva' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })
+  ).toBeVisible();
+
+  await expect(page.getByText('Quarto 101, Casal')).toBeVisible();
+
+  const botaoConfirmar = page.getByRole('button', {
+    name: 'Confirmar e pagar'
+  });
+
+  await expect(botaoConfirmar).toBeDisabled();
+
+  const hoje = new Date();
+  const checkin = new Date(hoje);
+  checkin.setDate(checkin.getDate() + 10 + Math.floor(Math.random() * 300));
+
+  const checkout = new Date(checkin);
+  checkout.setDate(checkout.getDate() + 2);
+
+  const formatarData = data => {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  };
+
+  await page.locator('#c-checkin').fill(formatarData(checkin));
+  await page.locator('#c-checkout').fill(formatarData(checkout));
+
+  await expect(page.getByText('Total estimado')).toBeVisible();
+  await expect(page.locator('.price-total strong')).toContainText('779,80');
+
+  const aumentarAdultos = page.getByRole('button', { name: 'Aumentar Adultos' });
+  const diminuirAdultos = page.getByRole('button', { name: 'Diminuir Adultos' });
+
+  await expect(aumentarAdultos).toBeDisabled();
+  await diminuirAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('1');
+  await expect(aumentarAdultos).toBeEnabled();
+  await aumentarAdultos.click();
+  await expect(page.locator('#c-adultos')).toHaveValue('2');
+  await expect(aumentarAdultos).toBeDisabled();
+  await expect(botaoConfirmar).toBeEnabled();
+
+
+  await page.locator('#t-nao').check();
+  await expect(page.locator('#t-nao')).toBeChecked();
+
+  await expect(botaoConfirmar).toBeEnabled();
+  const respostaReservaPromise = page.waitForResponse(response => response.url().includes("/api/v1/reservas") && response.request().method() === "POST");
+  await botaoConfirmar.click();
+  const respostaReserva = await respostaReservaPromise;
+  expect(respostaReserva.status()).toBe(201);
+  const reservaCriada = await respostaReserva.json();
+  expect(reservaCriada.id).toBeTruthy();
+  expect(reservaCriada.quarto_id).toBe(quartoId);
+  expect(reservaCriada.data_checkin).toBe(formatarData(checkin));
+  expect(reservaCriada.data_checkout).toBe(formatarData(checkout));
+  expect(Number(reservaCriada.valor_total)).toBe(779.8);
+  expect(["Pendente", "Confirmada"]).toContain(reservaCriada.status);
+  await expect(page).toHaveURL(new RegExp(`/reservas/${reservaCriada.id}$`));
+  await expect(page.getByRole("heading", { name: "Reserva confirmada" })).toBeVisible({ timeout: 45000 });
+  await expect(page.locator(".voucher")).toContainText(reservaCriada.id);
+  await expect(page.locator(".voucher")).toContainText("Hotel Beira-Mar Fortaleza");
+});
+=== USUÁRIOS E SEEDS ===
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:48:    sa.Column('is_admin', sa.Boolean(), server_default=sa.text('false'), nullable=False),
+services/core-service/tests/test_reservas.py:29:        is_admin=False,
+services/core-service/tests/test_reservas.py:390:        is_admin=True,
+services/core-service/tests/test_reservas.py:431:        is_admin=True,
+services/core-service/tests/test_reservas.py:529:        is_admin=True,
+services/core-service/tests/test_api.py:61:            is_admin=True,
+services/core-service/app/models/usuario.py:42:    is_admin: Mapped[bool] = mapped_column(
+services/core-service/app/main.py:13:from app.core.seed_catalogo import seed_catalogo
+services/core-service/app/main.py:14:from app.core.seed_mongo import seed_mongo_users
+services/core-service/app/main.py:21:    await seed_mongo_users(mongo_db)
+services/core-service/app/main.py:22:    seed_catalogo()
+services/core-service/app/core/seed_mongo.py:10:async def seed_mongo_users(db: AsyncIOMotorDatabase):
+services/core-service/app/core/seed_mongo.py:13:        existing_user = await users_collection.find_one({"email": "admin@hotel.com"})
+services/core-service/app/core/seed_mongo.py:15:            hashed_password = pwd_context.hash("admin123")
+services/core-service/app/core/seed_mongo.py:18:                "email": "admin@hotel.com",
+services/core-service/app/core/seed_mongo.py:20:                "role": "admin_master",
+services/core-service/app/core/seed_mongo.py:24:            logger.info("MongoDB seed user created successfully.")
+services/core-service/app/core/seed_mongo.py:26:            logger.info("MongoDB seed user already exists.")
+services/core-service/app/core/seed_mongo.py:28:        logger.error(f"Error seeding MongoDB: {str(e)}")
+services/core-service/app/core/seed_catalogo.py:77:def seed_catalogo() -> None:
+services/core-service/app/core/security.py:31:def create_access_token(user_id: str) -> str:
+services/core-service/app/schemas/usuario.py:37:    is_admin: bool
+services/core-service/app/api/v1/reservas.py:38:        not usuario_atual.is_admin
+services/core-service/app/api/v1/reservas.py:234:    if not usuario_atual.is_admin:
+services/core-service/app/api/v1/auth.py:36:        is_admin=False,  # nunca aceitar privilégio do cadastro público
+services/core-service/app/api/deps.py:54:    """Exige que o usuário autenticado tenha is_admin=True."""
+services/core-service/app/api/deps.py:55:    if not usuario.is_admin:
+=== ESTADO DO GIT ===
+?? evidencias/auditoria-v2/

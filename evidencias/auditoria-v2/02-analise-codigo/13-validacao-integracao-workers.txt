@@ -1,0 +1,156 @@
+=== REPOSITÓRIO DO CATÁLOGO MONGODB ===
+from typing import Any
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+from app.core.mongo import COLLECTION_CATALOGO_HOTEIS
+
+
+class CatalogoRepository:
+    def __init__(self, db: AsyncIOMotorDatabase):
+        self.collection = db[COLLECTION_CATALOGO_HOTEIS]
+
+    async def upsert_hotel(
+        self,
+        hotel_id: str,
+        documento: dict[str, Any],
+    ) -> None:
+        await self.collection.replace_one(
+            {"_id": hotel_id},
+            documento,
+            upsert=True,
+        )
+
+    async def delete_hotel(
+        self,
+        hotel_id: str,
+    ) -> None:
+        await self.collection.delete_one(
+            {"_id": hotel_id}
+        )
+
+    async def get_hotel(
+        self,
+        hotel_id: str,
+    ) -> dict[str, Any] | None:
+        return await self.collection.find_one(
+            {"_id": hotel_id}
+        )
+
+    async def list_hoteis(
+        self,
+    ) -> list[dict[str, Any]]:
+        cursor = self.collection.find({})
+        return await cursor.to_list(length=None)
+=== EVIDÊNCIAS EXISTENTES DA FASE 8 ===
+01-build-frontend-falha-20261209-001750.txt
+01-build-frontend.txt
+02-eslint.txt
+03-backend-final.txt
+03-backend.txt
+03-build-core-service.txt
+03-pytest-final.txt
+03-pytest-results.xml
+03-pytest.txt
+03-ruff-final.txt
+03-ruff-revalidacao.txt
+04-compose-build.txt
+04-compose-config.txt
+04-compose-ps.txt
+04-compose-up.txt
+04-http-verificacao.txt
+04-mongodb-correcao.txt
+04-validacao-http-final.txt
+04-validacao-pos-correcao.txt
+05-migracoes.txt
+06-workers.txt
+07-analise-logs.txt
+08-protecao-concorrencia.txt
+08-teste-concorrencia-postgres.txt
+09-recuperacao-reteste.txt
+09-recuperacao.txt
+09-teste-e2e-workers.txt
+10-observacao-logs.txt
+RESUMO.md
+
+=== evidencias/fase8/08-teste-concorrencia-postgres.txt ===
+ Container est_web_2026_2_turma_a_delta-core-service-run-74b1e1d9cc1c Creating
+ Container est_web_2026_2_turma_a_delta-core-service-run-74b1e1d9cc1c Created
+RESULTADOS: ['REJEITADA_PELA_RESTRICAO', 'ACEITA']
+RESERVAS ACEITAS: 1
+REJEITADAS PELA RESTRICAO: 1
+RESULTADO: TESTE DE CONCORRENCIA APROVADO
+LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
+
+=== evidencias/fase8/09-teste-e2e-workers.txt ===
+VALIDACAO E2E DOS WORKERS - FASE 8
+
+RESERVA TEMPORARIA: 01a25866-3592-715e-bd73-5b9f61c0f33f
+EVENTOS INSERIDOS NA OUTBOX: 3
+AGUARDANDO PUBLICADOR E WORKERS...
+STATUS FINAL: Confirmada
+EVENTOS OUTBOX PUBLICADOS: 3 / 3
+EVENTOS REGISTRADOS NO MONGO: ['PAGAMENTO_APROVADO', 'RESERVA_EM_FILA', 'RESERVA_SOLICITADA']
+RESULTADO: TESTE E2E DOS WORKERS APROVADO
+LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS
+
+ESCOPO:
+Reserva temporaria e eventos inseridos diretamente no PostgreSQL,
+seguindo o formato de eventos produzido pela API. O teste validou
+o publicador da Outbox, o worker de reservas, o worker de auditoria
+e a persistencia dos eventos na colecao historico_auditoria do MongoDB.
+Nao representa um teste HTTP do endpoint de reservas.
+
+=== TESTES DE WORKERS NO BACKEND ===
+services/core-service/tests/test_outbox_service.py
+
+=== REFERÊNCIAS A UPSERT E DELETE NO CATÁLOGO ===
+bash: rg: command not found
+
+=== ESTADO DA AUDITORIA ===
+# Estado da Auditoria Técnica V2
+
+Projeto: est_web_2026_2_turma_a_delta
+Origem: develop
+Branch: chore/auditoria-completa-v2
+
+## Etapas
+
+| Etapa | Resultado | Situação |
+|---|---|---|
+| 0 - Preparação e .env | OK | Credenciais protegidas; Compose validado |
+| 1 - Inventário completo | OK | Dez specs E2E, quatro migrações e estrutura mapeadas |
+| 2 - Análise do código | Em andamento | 63 testes backend identificados; análise de concorrência e integridade em andamento |
+| 3 - Análise estática e dependências | Pendente | Não iniciada |
+| 4 - README versus código | Pendente | Não iniciada |
+| 5 - Infraestrutura | Pendente | Não iniciada |
+| 6 - Testes automatizados | Pendente | Não iniciada |
+| 7 - Testes funcionais | Pendente | Não iniciada |
+| 8 - Reteste e fechamento | Pendente | Não iniciada |
+
+## Achados confirmados
+- Cadeia Alembic: inicial -> unique_nome_cidade -> impede_sobreposicao_de_reservas -> cria_tabela_outbox_events.
+- Dez specs E2E identificadas.
+- Backend: 63 testes encontrados em sete arquivos; 22 em test_reservas.py.
+- Scripts separados de concorrência PostgreSQL e integração E2E de workers existem.
+- Arquivo `her to docker compose"` contém saída de `git diff --stat`.
+- Backup SQL versionado contém 12 tabelas e 12 blocos COPY; não contém INSERT.
+
+## Correções
+Nenhuma alteração de código.
+
+## Pendências
+- Confirmar eficácia do teste de concorrência e restrições do banco.
+- Concluir auditoria dos serviços, modelos, workers e frontend.
+
+
+## Etapa 2 — achados adicionais de integridade
+- Confirmada restrição PostgreSQL `ex_reservas_quarto_periodo`, com intervalo semiaberto `[)` e exclusão de períodos sobrepostos para reservas Pendente/Confirmada.
+- Script de concorrência usa duas threads, barreira sincronizada e exige exatamente uma inserção aceita e uma rejeitada pela restrição.
+- Rota de criação grava reserva e três eventos Outbox na mesma transação; executa rollback em exceção.
+- Testes unitários de reservas usam mocks; não comprovam sozinhos persistência ou rollback real.
+- Execução real do script de concorrência ainda precisa ser confirmada pelas evidências de execução.
+- Auditoria de cancelamento e workers Outbox em andamento.
+
+- Cancelamento altera status para `Cancelada` e confirma a transação; a restrição parcial deixa de considerar o período após o commit.
+- Worker de reservas confirma a reserva antes de publicar auditoria diretamente no RabbitMQ; possível janela de perda de evento se a publicação falhar após o commit, pendente de verificar Outbox e testes.

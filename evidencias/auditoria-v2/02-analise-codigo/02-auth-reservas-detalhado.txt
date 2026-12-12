@@ -1,0 +1,621 @@
+=== MIDDLEWARE CORS ===
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.auth import router as auth_router
+from app.api.v1.catalogo import router as catalogo_router
+from app.api.v1.health import router as health_router
+from app.api.v1.reservas import router as reservas_router
+from app.core.config import settings
+from app.core.database import get_mongo_db
+from app.core.mongo import create_indexes, mongo_client
+from app.core.seed_catalogo import seed_catalogo
+from app.core.seed_mongo import seed_mongo_users
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mongo_db = get_mongo_db()
+    await create_indexes()
+    await seed_mongo_users(mongo_db)
+    seed_catalogo()
+    yield
+    mongo_client.close()
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origem.strip()
+        for origem in settings.CORS_ORIGINS.split(",")
+        if origem.strip()
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(
+    health_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    auth_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    catalogo_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    reservas_router,
+    prefix=settings.API_V1_STR,
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "message": "Bem-vindo ao Core Service do Sistema de Reservas!"
+    }
+=== DEPENDENCIAS DE AUTENTICACAO ===
+from uuid import UUID
+
+import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models.usuario import Usuario
+
+bearer_scheme = HTTPBearer(
+    description="Informe o JWT retornado por POST /api/v1/auth/login.",
+    auto_error=True,
+)
+
+
+def _unauthorized(detail: str = "Token inválido ou expirado") -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Usuario:
+    """Valida o Bearer Token e busca o usuário no PostgreSQL."""
+    token = credentials.credentials
+
+    try:
+        payload = decode_token(token)
+        subject = payload.get("sub")
+        if not subject:
+            raise _unauthorized()
+        user_id = UUID(subject)
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        raise _unauthorized()
+
+    usuario = db.scalar(select(Usuario).where(Usuario.id == user_id))
+
+    if usuario is None:
+        raise _unauthorized("Usuário do token não encontrado")
+
+    return usuario
+
+
+def get_current_admin(
+    usuario: Usuario = Depends(get_current_user),
+) -> Usuario:
+    """Exige que o usuário autenticado tenha is_admin=True."""
+    if not usuario.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso restrito a administradores",
+        )
+    return usuario
+
+=== SEGURANCA JWT ===
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from passlib.context import CryptContext
+
+from app.core.config import settings
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto",
+)
+
+
+def hash_password(password: str) -> str:
+    """Gera um hash bcrypt para armazenamento seguro da senha."""
+    if not password:
+        raise ValueError("A senha não pode ser vazia.")
+    return pwd_context.hash(password)
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    """Verifica uma senha em texto contra seu hash bcrypt."""
+    if not password or not password_hash:
+        return False
+    try:
+        return pwd_context.verify(password, password_hash)
+    except (ValueError, TypeError):
+        return False
+
+
+def create_access_token(user_id: str) -> str:
+    """Cria um JWT assinado contendo o ID do usuário no claim `sub`."""
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+
+    payload = {
+        "sub": str(user_id),
+        "iat": now,
+        "exp": expire,
+    }
+
+    return jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+
+def decode_token(token: str) -> dict:
+    """Valida e decodifica um JWT."""
+    return jwt.decode(
+        token,
+        settings.JWT_SECRET_KEY,
+        algorithms=[settings.JWT_ALGORITHM],
+    )
+
+
+# Compatibilidade com código que utilizava o nome anterior.
+decode_access_token = decode_token
+
+=== ROTAS DE AUTENTICACAO ===
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin, get_current_user
+from app.core.database import get_db
+from app.core.security import create_access_token, hash_password, verify_password
+from app.models.usuario import Usuario
+from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
+
+router = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+
+@router.post(
+    "/register",
+    response_model=UsuarioPublic,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+    """Cadastra um usuário armazenando somente o hash da senha."""
+    email = payload.email.strip().lower()
+
+    existente = db.scalar(select(Usuario).where(Usuario.email == email))
+    if existente:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+
+    usuario = Usuario(
+        nome=payload.nome.strip(),
+        email=payload.email.strip().lower(),
+        senha_hash=hash_password(payload.senha),
+        is_admin=False,  # nunca aceitar privilégio do cadastro público
+    )
+
+
+    db.add(usuario)
+    try:
+        db.commit()
+        db.refresh(usuario)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+    return usuario
+
+
+@router.post("/login", response_model=Token)
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Autentica o usuário e devolve um JWT Bearer."""
+    email = payload.email.strip().lower()
+    usuario = db.scalar(select(Usuario).where(Usuario.email == email))
+
+    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="E-mail ou senha incorretos",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return Token(access_token=create_access_token(str(usuario.id)))
+
+
+@router.get("/me", response_model=UsuarioPublic)
+def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+    """Retorna os dados do usuário autenticado."""
+    return usuario_atual
+
+
+@router.get("/admin/verificacao")
+def somente_admin(admin: Usuario = Depends(get_current_admin)):
+    """Rota protegida para comprovar o RBAC de administrador."""
+    return {
+        "mensagem": f"Acesso administrativo concedido para {admin.nome}",
+        "usuario_id": str(admin.id),
+    }
+
+=== ROTAS DE RESERVAS ===
+
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_user
+from app.core.database import get_db
+from app.core.rabbitmq import (
+    QUEUE_AUDITORIA,
+    QUEUE_SOLICITACOES_RESERVA,
+)
+from app.models.outbox_event import OutboxEvent
+from app.models.quarto import Quarto
+from app.models.reserva import Reserva
+from app.models.usuario import Usuario
+from app.schemas.reserva import (
+    ReservaCreateSchema,
+    ReservaResponseSchema,
+)
+
+router = APIRouter(prefix="/reservas", tags=["Reservas"])
+
+
+def _reserva_ou_404(
+    reserva_id: UUID,
+    db: Session,
+    usuario_atual: Usuario,
+) -> Reserva:
+    reserva = db.scalar(
+        select(Reserva).where(Reserva.id == reserva_id)
+    )
+
+    if reserva is None or (
+        not usuario_atual.is_admin
+        and reserva.usuario_id != usuario_atual.id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reserva não encontrada",
+        )
+
+    return reserva
+
+
+@router.post(
+    "",
+    response_model=ReservaResponseSchema,
+    status_code=status.HTTP_201_CREATED,
+)
+async def criar_reserva(
+    payload: ReservaCreateSchema,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
+    """
+    Cria uma reserva e registra seus eventos na Outbox
+    dentro da mesma transação PostgreSQL.
+    """
+
+    # 1. Verifica se o quarto existe.
+    quarto = db.scalar(
+        select(Quarto).where(
+            Quarto.id == payload.quarto_id
+        )
+    )
+
+    if quarto is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quarto não encontrado",
+        )
+
+    # 2. Valida a capacidade de adultos.
+    if payload.quantidade_adultos > quarto.max_adultos:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Este quarto acomoda no máximo "
+                f"{quarto.max_adultos} adulto(s)."
+            ),
+        )
+
+    # 3. Valida a capacidade de crianças.
+    if payload.quantidade_criancas > quarto.max_criancas:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Este quarto acomoda no máximo "
+                f"{quarto.max_criancas} criança(s)."
+            ),
+        )
+
+    # 4. Verifica conflitos de reservas.
+    # A restrição de exclusão do PostgreSQL continua sendo
+    # a proteção definitiva contra reservas sobrepostas.
+    conflito = db.scalar(
+        select(Reserva).where(
+            Reserva.quarto_id == payload.quarto_id,
+            Reserva.status != "Cancelada",
+            Reserva.data_checkin < payload.data_checkout,
+            Reserva.data_checkout > payload.data_checkin,
+        )
+    )
+
+    if conflito is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Quarto indisponível para o período selecionado."
+            ),
+        )
+
+    # 5. Calcula o valor da hospedagem.
+    diarias = (
+        payload.data_checkout - payload.data_checkin
+    ).days
+
+    valor_total = quarto.preco_diaria * diarias
+
+    # 6. Define o prazo de cancelamento.
+    data_limite_cancelamento = None
+
+    if payload.tarifa_tipo == "Reembolsavel":
+        data_limite_cancelamento = (
+            payload.data_checkin - timedelta(days=2)
+        )
+
+    # 7. Cria a reserva.
+    reserva = Reserva(
+        usuario_id=usuario_atual.id,
+        quarto_id=payload.quarto_id,
+        data_checkin=payload.data_checkin,
+        data_checkout=payload.data_checkout,
+        quantidade_adultos=payload.quantidade_adultos,
+        quantidade_criancas=payload.quantidade_criancas,
+        quantidade_bebes=payload.quantidade_bebes,
+        early_checkin=payload.early_checkin,
+        late_checkout=payload.late_checkout,
+        necessita_berco=payload.necessita_berco,
+        tarifa_tipo=payload.tarifa_tipo,
+        data_limite_cancelamento=data_limite_cancelamento,
+        valor_multa_cancelamento=Decimal("0.00"),
+        valor_total=valor_total,
+        status="Pendente",
+    )
+
+    try:
+        # 8. Adiciona a reserva à transação.
+        db.add(reserva)
+
+        # Executa o INSERT para obter o ID da reserva,
+        # mas ainda NÃO confirma a transação.
+        db.flush()
+
+        timestamp = datetime.now(timezone.utc).isoformat()
+
+        # 9. Define os eventos que serão persistidos.
+        eventos = [
+            {
+                "evento": "RESERVA_SOLICITADA",
+                "fila": QUEUE_AUDITORIA,
+                "detalhes": {
+                    "valor_total": str(reserva.valor_total),
+                },
+            },
+            {
+                "evento": "RESERVA_EM_FILA",
+                "fila": QUEUE_AUDITORIA,
+                "detalhes": {
+                    "status": reserva.status,
+                },
+            },
+            {
+                "evento": "RESERVA_PROCESSAMENTO_SOLICITADO",
+                "fila": QUEUE_SOLICITACOES_RESERVA,
+                "detalhes": {},
+            },
+        ]
+
+        # 10. Registra todos os eventos na Outbox.
+        for item in eventos:
+            evento_outbox = OutboxEvent(
+                event_type=item["evento"],
+                queue_name=item["fila"],
+                aggregate_type="Reserva",
+                aggregate_id=str(reserva.id),
+                payload={
+                    "evento": item["evento"],
+                    "reserva_id": str(reserva.id),
+                    "usuario_id": str(reserva.usuario_id),
+                    "timestamp": timestamp,
+                    "detalhes": item["detalhes"],
+                },
+            )
+
+            db.add(evento_outbox)
+
+        # 11. Confirma reserva e eventos atomicamente.
+        db.commit()
+
+        # Atualiza a instância com os dados persistidos.
+        db.refresh(reserva)
+
+        return reserva
+
+    except Exception:
+        # Se qualquer operação falhar, desfaz tanto a reserva
+        # quanto os eventos ainda não confirmados.
+        db.rollback()
+        raise
+
+
+@router.get(
+    "",
+    response_model=list[ReservaResponseSchema],
+)
+def listar_reservas(
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
+    """
+    Lista as reservas do usuário autenticado.
+    Administradores podem visualizar todas as reservas.
+    """
+
+    query = select(Reserva).order_by(
+        Reserva.data_checkin.desc()
+    )
+
+    if not usuario_atual.is_admin:
+        query = query.where(
+            Reserva.usuario_id == usuario_atual.id
+        )
+
+    return db.scalars(query).all()
+
+
+@router.get(
+    "/{reserva_id}",
+    response_model=ReservaResponseSchema,
+)
+def obter_reserva(
+    reserva_id: UUID,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
+    """
+    Retorna uma reserva específica, respeitando as permissões.
+    """
+
+    return _reserva_ou_404(
+        reserva_id,
+        db,
+        usuario_atual,
+    )
+
+
+@router.patch(
+    "/{reserva_id}/cancelar",
+    response_model=ReservaResponseSchema,
+)
+def cancelar_reserva(
+    reserva_id: UUID,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
+    """
+    Cancela uma reserva do usuário autenticado.
+    """
+
+    reserva = _reserva_ou_404(
+        reserva_id,
+        db,
+        usuario_atual,
+    )
+
+    # Evita processar novamente uma reserva já cancelada.
+    if reserva.status == "Cancelada":
+        return reserva
+
+    # Recupera as condições financeiras da reserva.
+    tarifa_tipo = getattr(
+        reserva,
+        "tarifa_tipo",
+        "Reembolsavel",
+    )
+
+    valor_total = (
+        getattr(
+            reserva,
+            "valor_total",
+            Decimal("0.00"),
+        )
+        or Decimal("0.00")
+    )
+
+    data_limite = getattr(
+        reserva,
+        "data_limite_cancelamento",
+        None,
+    )
+
+    # Calcula a multa de cancelamento.
+    if tarifa_tipo == "Nao Reembolsavel":
+        multa = valor_total
+
+    elif (
+        data_limite is not None
+        and date.today() > data_limite
+    ):
+        multa = valor_total
+
+    else:
+        multa = Decimal("0.00")
+
+    try:
+        reserva.valor_multa_cancelamento = multa
+        reserva.status = "Cancelada"
+
+        db.commit()
+        db.refresh(reserva)
+
+        return reserva
+
+    except Exception:
+        db.rollback()
+
+=== BACKUP SQL: CONTAGEM DE DADOS ===
+CREATE TABLE: 12
+INSERT INTO: 0
+COPY: 12
+CREATE USER: 0
+GRANT: 0
+
+=== STATUS GIT ===
+?? evidencias/auditoria-v2/

@@ -1,0 +1,74 @@
+=== CONFIGURAÇÃO PLAYWRIGHT ===
+frontend/e2e/reserva.spec.js
+frontend/e2e/administracao.spec.js
+frontend/e2e/filtros.spec.js
+frontend/e2e/cadastro.spec.js
+frontend/e2e/cancelamento.spec.js
+frontend/e2e/detalhes.spec.js
+frontend/e2e/pesquisa.spec.js
+frontend/e2e/login.spec.js
+frontend/e2e/checkout.spec.js
+frontend/e2e/consulta.spec.js
+frontend/playwright.config.js
+=== VERSÃO E SCRIPTS ===
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint . --max-warnings 0",
+    "preview": "vite preview",
+    "test:unit": "node --test tests/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "playwright": "^1.65.2"
+}
+=== CONFIGURAÇÃO DOS TESTES ===
+--- frontend/playwright.config.js ---
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: false,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  workers: 1,
+  reporter: [
+    ['html', {
+      outputFolder: '../evidencias/fase6/relatorio-html',
+      open: 'never'
+    }],
+    ['junit', {
+      outputFile: '../evidencias/fase6/junit/results.xml'
+    }]
+  ],
+  outputDir: '../evidencias/fase6/test-results',
+  use: {
+    baseURL: 'http://localhost:5173',
+    browserName: 'chromium',
+    screenshot: 'on',
+    video: 'on',
+    trace: 'on'
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome']
+      }
+    }
+  ]
+});
+=== ARQUIVOS DE TESTE E2E ===
+frontend/tests/searchValidation.test.js
+frontend/tests/authValidation.performance.test.js
+frontend/tests/authValidation.test.js
+frontend/e2e/reserva.spec.js
+frontend/e2e/administracao.spec.js
+frontend/e2e/filtros.spec.js
+frontend/e2e/cadastro.spec.js
+frontend/e2e/cancelamento.spec.js
+frontend/e2e/detalhes.spec.js
+frontend/e2e/pesquisa.spec.js
+frontend/e2e/login.spec.js
+frontend/e2e/checkout.spec.js
+frontend/e2e/consulta.spec.js

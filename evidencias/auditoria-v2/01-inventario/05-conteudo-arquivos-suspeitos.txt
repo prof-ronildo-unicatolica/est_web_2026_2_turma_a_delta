@@ -1,0 +1,76 @@
+=== BACKUP SQL: ESTRUTURA SEM EXPOR DADOS ===
+Linhas: 551
+CREATE TABLE: 12
+ALTER TABLE: 40
+INSERT INTO: 0
+CREATE DATABASE: 0
+CREATE USER: 0
+GRANT: 0
+DROP: 0
+Primeiras instruções (sem valores):
+5: \restrict sV967FUsxVSyeF7rmcJdhFfNNZFy6PQCbsI41kk8gfEYeQ6KXYT6bHLalbB6XG1
+10: SET statement_timeout = <VALOR>;
+11: SET lock_timeout = <VALOR>;
+12: SET idle_in_transaction_session_timeout = <VALOR>;
+13: SET transaction_timeout = <VALOR>;
+14: SET client_encoding = <VALOR>;
+15: SET standard_conforming_strings = on;
+16: SELECT pg_catalog.set_config(<VALOR>, <VALOR>, false);
+17: SET check_function_bodies = false;
+18: SET xmloption = content;
+19: SET client_min_messages = warning;
+20: SET row_security = off;
+22: SET default_tablespace = <VALOR>;
+24: SET default_table_access_method = heap;
+30: CREATE TABLE public.alembic_version (
+31: version_num character varying(<VALOR>) NOT NULL
+32: );
+35: ALTER TABLE public.alembic_version OWNER TO postgres;
+41: CREATE TABLE public.avaliacoes (
+42: id uuid DEFAULT uuidv7() NOT NULL,
+43: usuario_id uuid NOT NULL,
+44: hotel_id uuid NOT NULL,
+45: reserva_id uuid NOT NULL,
+46: nota integer NOT NULL,
+47: comentario text,
+48: data_publicacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+49: CONSTRAINT ck_avaliacoes_nota CHECK (((nota >= <VALOR>) AND (nota <= <VALOR>)))
+50: );
+53: ALTER TABLE public.avaliacoes OWNER TO postgres;
+59: CREATE TABLE public.cidades (
+60: id uuid DEFAULT uuidv7() NOT NULL,
+61: nome character varying(<VALOR>) NOT NULL,
+62: estado character varying(<VALOR>) NOT NULL,
+63: limite_territorial jsonb NOT NULL
+64: );
+67: ALTER TABLE public.cidades OWNER TO postgres;
+73: CREATE TABLE public.comodidades (
+74: id uuid DEFAULT uuidv7() NOT NULL,
+75: nome character varying(<VALOR>) NOT NULL
+76: );
+79: ALTER TABLE public.comodidades OWNER TO postgres;
+85: CREATE TABLE public.hoteis (
+
+=== ARQUIVO DE NOME ESTRANHO: CONTEUDO COM SEGREDOS OCULTADOS ===
+Bytes: 989
+1:  docker-compose.yml                             |  49 [32m+++[m[31m-[m
+2:  frontend/nginx.conf                            |  28 [32m+[m[31m-[m
+3:  services/core-service/alembic/env.py           |  40 [32m+[m[31m--[m
+4:  .../6f6ed07a0a27_cria_tabela_outbox_events.py  |  50 [32m++++[m
+5:  services/core-service/app/api/v1/reservas.py   | 258 [32m++++++++++++++[m[31m----[m
+6:  services/core-service/app/models/__init__.py   |   2 [32m+[m
+7:  .../core-service/app/models/outbox_event.py    |  71 [32m+++++[m
+8:  .../app/services/outbox_service.py             | 110 [32m++++++++[m
+9:  .../app/workers/outbox_publisher.py            |  41 [32m+++[m
+10:  services/core-service/poetry.lock              |  36 [32m++[m[31m-[m
+11:  services/core-service/pyproject.toml           |   1 [32m+[m
+12:  services/core-service/tests/conftest.py        |  54 [32m+++[m[31m-[m
+13:  .../core-service/tests/test_outbox_service.py  | 160 [32m+++++++++++[m
+14:  13 files changed, 799 insertions(+), 101 deletions(-)
+
+=== HISTORICO DOS ARQUIVOS ===
+beef184 .
+666e918 Removidas migrations antigas e conflitantes. - Criada uma única migration inicial correspondente aos models atuais. - Mantidas as tabelas existentes no PostgreSQL. - Ajustado o docker-compose. - Validado o funcionamento do PostgreSQL e do Alembic.
+
+=== VERIFICACAO DE STATUS ===
+?? evidencias/auditoria-v2/

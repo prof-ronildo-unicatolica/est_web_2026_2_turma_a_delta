@@ -1,0 +1,453 @@
+=== RESTANTE DO DOCKER COMPOSE ===
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.sync_catalogo_worker
+
+    networks:
+      - bigdata
+
+
+  # ─── Publicador da Outbox ────────────────────────────────────────
+
+  outbox-publisher:
+    build:
+      context: ./services/core-service
+      dockerfile: Dockerfile
+
+    container_name: hotel-outbox-publisher
+    restart: unless-stopped
+
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: hotel_db_dev
+      POSTGRES_PORT: 5432
+
+      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+      MONGODB_DB: hotel_mongo_dev
+
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      core-service:
+        condition: service_started
+
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.outbox_publisher
+
+    networks:
+      - bigdata
+
+  # ─── Frontend ─────────────────────────────────────────────────────
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: hotel-frontend
+    restart: unless-stopped
+
+    ports:
+      - "5173:8080"
+
+    depends_on:
+      - core-service
+
+    networks:
+      - bigdata
+
+# ─── Volumes ───────────────────────────────────────────────────────
+
+volumes:
+  postgres_data:
+  mongo_data:
+
+# ─── Rede ──────────────────────────────────────────────────────────
+
+networks:
+  bigdata:
+    driver: bridge
+
+=== INICIALIZAÇÃO DOS WORKERS ===
+
+--- services/core-service/app/workers/reservation_worker.py ---
+import asyncio
+import json
+import logging
+from datetime import datetime, timezone
+from uuid import UUID
+
+import aio_pika
+from sqlalchemy import select
+
+from app.core.config import settings
+from app.core.database import SessionLocal
+from app.core.rabbitmq import QUEUE_AUDITORIA, QUEUE_SOLICITACOES_RESERVA, publish_event
+from app.models.reserva import Reserva
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def audit_payload(reserva: Reserva, evento: str, detalhes: dict | None = None) -> dict:
+    return {
+        "evento": evento,
+        "reserva_id": str(reserva.id),
+        "usuario_id": str(reserva.usuario_id),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "detalhes": detalhes or {},
+    }
+
+
+async def process_message(message: aio_pika.IncomingMessage) -> None:
+    async with message.process(requeue=True):
+        data = json.loads(message.body.decode("utf-8"))
+        reserva_id = UUID(data["reserva_id"])
+        db = SessionLocal()
+        try:
+            reserva = db.scalar(select(Reserva).where(Reserva.id == reserva_id).with_for_update())
+            if reserva is None or reserva.status != "Pendente":
+                return
+
+            # Verifica conflitos novamente no worker para reduzir reservas simultâneas.
+            conflito = db.scalar(
+                select(Reserva.id).where(
+                    Reserva.quarto_id == reserva.quarto_id,
+                    Reserva.id != reserva.id,
+                    Reserva.status == "Confirmada",
+                    Reserva.data_checkin < reserva.data_checkout,
+                    Reserva.data_checkout > reserva.data_checkin,
+                ).limit(1)
+            )
+            if conflito is not None:
+                reserva.status = "Cancelada"
+                db.commit()
+                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "indisponibilidade"}))
+                return
+
+            # Etapa de pagamento simulada: valores válidos seguem para aprovação.
+            # Integrar gateway real aqui quando houver credenciais/contrato definidos.
+            if reserva.valor_total is None:
+                reserva.status = "Cancelada"
+                db.commit()
+                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "pagamento_reprovado"}))
+                return
+
+            reserva.status = "Confirmada"
+            db.commit()
+            await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "PAGAMENTO_APROVADO", {"valor": str(reserva.valor_total)}))
+            logger.info("Reserva %s confirmada", reserva.id)
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+
+async def main() -> None:
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+    async with connection:
+        channel = await connection.channel()
+        await channel.set_qos(prefetch_count=1)
+        queue = await channel.declare_queue(QUEUE_SOLICITACOES_RESERVA, durable=True)
+        await queue.consume(process_message)
+        logger.info("Worker de reservas aguardando mensagens")
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+--- services/core-service/app/workers/audit_worker.py ---
+import asyncio
+import json
+import logging
+
+import aio_pika
+
+from app.core.config import settings
+from app.core.mongo import mongo_client, mongo_db
+from app.repositories.mongo.auditoria_repository import AuditoriaRepository
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+async def process_message(message: aio_pika.IncomingMessage) -> None:
+    async with message.process(requeue=True):
+        evento = json.loads(message.body.decode("utf-8"))
+        await AuditoriaRepository(mongo_db).registrar_evento(evento)
+        logger.info("Evento de auditoria registrado: %s", evento.get("evento"))
+
+
+async def main() -> None:
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+    async with connection:
+        channel = await connection.channel()
+        await channel.set_qos(prefetch_count=10)
+        queue = await channel.declare_queue("audit.logs", durable=True)
+        await queue.consume(process_message)
+        logger.info("Aguardando eventos de auditoria")
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    finally:
+        mongo_client.close()
+--- services/core-service/app/workers/sync_catalogo_worker.py ---
+import asyncio
+import json
+import logging
+from uuid import UUID
+
+import aio_pika
+
+from app.core.config import settings
+from app.core.database import SessionLocal
+from app.core.mongo import mongo_client, mongo_db
+from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+from app.repositories.mongo.catalogo_repository import CatalogoRepository
+from app.services.catalogo_sync_service import CatalogoSyncService
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+async def process_message(message: aio_pika.IncomingMessage) -> None:
+    try:
+        data = json.loads(message.body.decode("utf-8"))
+        acao = data["acao"]
+        hotel_id = str(UUID(data["hotel_id"]))
+
+        if acao not in {"upsert", "delete"}:
+            raise ValueError(f"Ação inválida: {acao}")
+
+    except (ValueError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        logger.error("Mensagem inválida na fila de catálogo: %s", exc)
+        await message.reject(requeue=False)
+        return
+
+    async with message.process(requeue=True):
+        repository = CatalogoRepository(mongo_db)
+
+        if acao == "delete":
+            await repository.delete_hotel(hotel_id)
+            logger.info("Hotel %s removido do catálogo MongoDB", hotel_id)
+            return
+
+        db = SessionLocal()
+        try:
+            service = CatalogoSyncService(db, repository)
+            await service.sincronizar_hotel(UUID(hotel_id))
+            logger.info("Hotel %s sincronizado no catálogo MongoDB", hotel_id)
+        finally:
+            db.close()
+
+
+async def main() -> None:
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+
+    async with connection:
+        channel = await connection.channel()
+        await channel.set_qos(prefetch_count=1)
+
+        queue = await channel.declare_queue(
+            QUEUE_SYNC_CATALOGO,
+            durable=True,
+        )
+
+        await queue.consume(process_message)
+        logger.info("Worker de sincronização de catálogo aguardando mensagens")
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    finally:
+        mongo_client.close()
+
+--- services/core-service/app/workers/outbox_publisher.py ---
+import asyncio
+import logging
+
+from app.core.database import SessionLocal
+from app.core.rabbitmq import close_rabbitmq
+from app.services.outbox_service import publish_pending_events
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+INTERVAL_SECONDS = 5
+
+
+async def run() -> None:
+    logger.info("Publicador da Outbox iniciado.")
+
+    try:
+        while True:
+            db = SessionLocal()
+
+            try:
+                published = await publish_pending_events(db, batch_size=50)
+
+                if published:
+                    logger.info(
+                        "%s evento(s) publicado(s) com confirmação.",
+                        published,
+                    )
+            except Exception:
+                logger.exception("Erro durante o processamento da Outbox.")
+                db.rollback()
+            finally:
+                db.close()
+
+            await asyncio.sleep(INTERVAL_SECONDS)
+    finally:
+        await close_rabbitmq()
+
+
+if __name__ == "__main__":
+    asyncio.run(run())
+=== INICIALIZAÇÃO DA APLICAÇÃO ===
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.auth import router as auth_router
+from app.api.v1.catalogo import router as catalogo_router
+from app.api.v1.health import router as health_router
+from app.api.v1.reservas import router as reservas_router
+from app.core.config import settings
+from app.core.database import get_mongo_db
+from app.core.mongo import create_indexes, mongo_client
+from app.core.seed_catalogo import seed_catalogo
+from app.core.seed_mongo import seed_mongo_users
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mongo_db = get_mongo_db()
+    await create_indexes()
+    await seed_mongo_users(mongo_db)
+    seed_catalogo()
+    yield
+    mongo_client.close()
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origem.strip()
+        for origem in settings.CORS_ORIGINS.split(",")
+        if origem.strip()
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(
+    health_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    auth_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    catalogo_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    reservas_router,
+    prefix=settings.API_V1_STR,
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "message": "Bem-vindo ao Core Service do Sistema de Reservas!"
+    }
+=== HEALTHCHECKS E DEPENDÊNCIAS NO COMPOSE ===
+
+[postgres]
+healthcheck:
+
+[mongodb]
+healthcheck:
+
+[rabbitmq]
+healthcheck:
+
+[core-service]
+depends_on:
+command: >
+
+[reservation-worker]
+depends_on:
+command:
+
+[audit-worker]
+depends_on:
+command:
+
+[catalogo-sync-worker]
+depends_on:
+command:
+
+[outbox-publisher]
+depends_on:
+command:
+
+[frontend]
+depends_on:
+
+[postgres_data]
+
+[mongo_data]
+
+[bigdata]
+
+=== VALIDAÇÃO DO COMPOSE ===
+Compose: OK
+
+=== GIT ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

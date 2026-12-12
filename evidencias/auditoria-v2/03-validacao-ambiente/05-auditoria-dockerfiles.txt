@@ -1,0 +1,91 @@
+=== DOCKERFILE DO BACKEND ===
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN groupadd --system appuser && useradd --system --gid appuser --home-dir /app --shell /usr/sbin/nologin appuser
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV POETRY_VIRTUALENVS_CREATE=false
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        curl \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instala o Poetry
+RUN pip install --no-cache-dir poetry
+
+# Não cria ambiente virtual dentro do container
+RUN poetry config virtualenvs.create false
+
+# Copia somente os arquivos de dependências
+COPY pyproject.toml poetry.lock ./
+
+# Instala as dependências travadas no poetry.lock
+RUN poetry install --no-interaction --no-ansi --no-root
+
+# Copia somente os arquivos necessários da aplicação
+COPY --chown=appuser:appuser app/ ./app/
+COPY --chown=appuser:appuser alembic/ ./alembic/
+COPY --chown=appuser:appuser tests/ ./tests/
+COPY --chown=appuser:appuser alembic.ini ./
+
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+=== DOCKERFILE DO FRONTEND ===
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --silent
+
+COPY index.html ./
+COPY vite.config.js ./
+COPY src/ ./src/
+
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=builder --chown=101:101 /app/dist /usr/share/nginx/html
+
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]
+
+=== CONFIGURAÇÃO PYTHON / POETRY ===
+Python: ^3.11
+Poetry: ['poetry-core']
+
+=== SCRIPTS DO FRONTEND ===
+{
+  "dev": "vite",
+  "build": "vite build",
+  "lint": "eslint . --max-warnings 0",
+  "preview": "vite preview",
+  "test:unit": "node --test tests/*.test.js",
+  "test:e2e": "playwright test"
+}
+
+=== ARQUIVOS DOCKERIGNORE ===
+./services/core-service/.dockerignore
+./frontend/.dockerignore
+./.dockerignore
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

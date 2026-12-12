@@ -1,0 +1,89 @@
+=== USO DA COLEÇÃO USERS DO MONGODB ===
+services/core-service/app/core/seed_mongo.py-9-
+services/core-service/app/core/seed_mongo.py-10-async def seed_mongo_users(db: AsyncIOMotorDatabase):
+services/core-service/app/core/seed_mongo.py-11-    try:
+services/core-service/app/core/seed_mongo.py:12:        users_collection = db["users"]
+services/core-service/app/core/seed_mongo.py:13:        existing_user = await users_collection.find_one({"email": "admin@hotel.com"})
+services/core-service/app/core/seed_mongo.py-14-        if not existing_user:
+services/core-service/app/core/seed_mongo.py-15-            hashed_password = pwd_context.hash("admin123")
+services/core-service/app/core/seed_mongo.py-16-            admin_user = {
+services/core-service/app/core/seed_mongo.py-17-                "username": "admin",
+services/core-service/app/core/seed_mongo.py:18:                "email": "admin@hotel.com",
+services/core-service/app/core/seed_mongo.py:19:                "password_hash": hashed_password,
+services/core-service/app/core/seed_mongo.py:20:                "role": "admin_master",
+services/core-service/app/core/seed_mongo.py-21-                "active": True,
+services/core-service/app/core/seed_mongo.py-22-            }
+services/core-service/app/core/seed_mongo.py-23-            await users_collection.insert_one(admin_user)
+--
+services/core-service/app/core/security.py-18-    return pwd_context.hash(password)
+services/core-service/app/core/security.py-19-
+services/core-service/app/core/security.py-20-
+services/core-service/app/core/security.py:21:def verify_password(password: str, password_hash: str) -> bool:
+services/core-service/app/core/security.py-22-    """Verifica uma senha em texto contra seu hash bcrypt."""
+services/core-service/app/core/security.py:23:    if not password or not password_hash:
+services/core-service/app/core/security.py-24-        return False
+services/core-service/app/core/security.py-25-    try:
+services/core-service/app/core/security.py:26:        return pwd_context.verify(password, password_hash)
+services/core-service/app/core/security.py-27-    except (ValueError, TypeError):
+services/core-service/app/core/security.py-28-        return False
+services/core-service/app/core/security.py-29-
+
+=== ROTAS E SERVIÇOS DE AUTENTICAÇÃO MONGODB ===
+services/core-service/app/core/seed_mongo.py:19:                "password_hash": hashed_password,
+services/core-service/app/core/seed_mongo.py:20:                "role": "admin_master",
+services/core-service/app/core/security.py:21:def verify_password(password: str, password_hash: str) -> bool:
+services/core-service/app/core/security.py:23:    if not password or not password_hash:
+services/core-service/app/core/security.py:26:        return pwd_context.verify(password, password_hash)
+services/core-service/app/schemas/usuario.py:21:class LoginRequest(BaseModel):
+services/core-service/app/api/v1/auth.py:8:from app.core.security import create_access_token, hash_password, verify_password
+services/core-service/app/api/v1/auth.py:10:from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
+services/core-service/app/api/v1/auth.py:54:@router.post("/login", response_model=Token)
+services/core-service/app/api/v1/auth.py:55:def login(payload: LoginRequest, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:60:    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+services/core-service/app/api/v1/auth.py:64:            headers={"WWW-Authenticate": "Bearer"},
+services/core-service/app/api/deps.py:14:    description="Informe o JWT retornado por POST /api/v1/auth/login.",
+services/core-service/app/api/deps.py:23:        headers={"WWW-Authenticate": "Bearer"},
+
+=== CORS CONFIGURADO NO ARQUIVO ENV (SEM OUTROS SEGREDOS) ===
+CORS_ORIGINS=http://localhost:5173,https://stunning-space-fishstick-p7jwv55vxv5926rx9-5173.app.github.dev
+
+=== CORS NO EXEMPLO E NO COMPOSE ===
+docker-compose.yml-91-
+docker-compose.yml-92-    environment:
+docker-compose.yml:93:      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+docker-compose.yml-94-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml-95-
+
+=== TESTES DE AUTORIZAÇÃO ADMINISTRATIVA ===
+services/core-service/tests/test_reservas.py-27-    return SimpleNamespace(
+services/core-service/tests/test_reservas.py-28-        id=uuid.uuid4(),
+services/core-service/tests/test_reservas.py:29:        is_admin=False,
+services/core-service/tests/test_reservas.py-30-    )
+services/core-service/tests/test_reservas.py-31-
+--
+services/core-service/tests/test_reservas.py-388-    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py-389-        id=uuid.uuid4(),
+services/core-service/tests/test_reservas.py:390:        is_admin=True,
+services/core-service/tests/test_reservas.py-391-    )
+services/core-service/tests/test_reservas.py-392-
+--
+services/core-service/tests/test_reservas.py-429-    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py-430-        id=uuid.uuid4(),
+services/core-service/tests/test_reservas.py:431:        is_admin=True,
+services/core-service/tests/test_reservas.py-432-    )
+services/core-service/tests/test_reservas.py-433-
+--
+services/core-service/tests/test_reservas.py-527-    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py-528-        id=uuid.uuid4(),
+services/core-service/tests/test_reservas.py:529:        is_admin=True,
+services/core-service/tests/test_reservas.py-530-    )
+services/core-service/tests/test_reservas.py-531-
+--
+services/core-service/tests/test_api.py-59-            email="teste2@example.com",
+services/core-service/tests/test_api.py-60-            senha="SenhaForte123",
+services/core-service/tests/test_api.py:61:            is_admin=True,
+services/core-service/tests/test_api.py-62-        )
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

@@ -1,0 +1,27 @@
+=== SAÚDE DO RABBITMQ ===
+Ping succeeded
+=== CONEXÕES RABBITMQ ===
+Listing connections ...
+name	state
+172.18.0.5:48510 -> 172.18.0.3:5672	running
+172.18.0.6:59092 -> 172.18.0.3:5672	running
+172.18.0.10:39364 -> 172.18.0.3:5672	running
+=== FILAS RABBITMQ ===
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	consumers	messages_ready	messages_unacknowledged
+audit.logs	1	0	0
+catalogo-sync	1	0	0
+solicitacoes-reserva	1	0	0
+=== RESPOSTA HTTP DO FRONTEND ===
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 11 Dec 2026 23:17:16 GMT
+Content-Type: text/html
+Content-Length: 806
+Last-Modified: Fri, 11 Dec 2026 23:10:00 GMT
+Connection: keep-alive
+ETag: "6b1c82c8-326"
+Accept-Ranges: bytes
+
+=== LOGS RECENTES DOS WORKERS ===

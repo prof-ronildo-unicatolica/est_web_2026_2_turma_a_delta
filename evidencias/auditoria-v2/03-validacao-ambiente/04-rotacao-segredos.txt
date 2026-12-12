@@ -1,0 +1,4 @@
+Rotação concluída.
+Credenciais renovadas: PostgreSQL, MongoDB, RabbitMQ e JWT.
+URLs de conexão atualizadas.
+Valores secretos não foram exibidos.

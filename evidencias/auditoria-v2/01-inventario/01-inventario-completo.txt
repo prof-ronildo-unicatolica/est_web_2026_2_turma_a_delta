@@ -1,0 +1,505 @@
+=== ARVORE COMPLETA ===
+.dockerignore
+.env
+.env.example
+.gitignore
+README-COMPLETO.md
+README.md
+backup_antes_limpeza.sql
+docker-compose.yml
+her to docker compose"
+package-lock.json
+sonar-project.properties
+backup_migrations/001_initial_schema_and_seed.py
+backup_migrations/df0746c5a6fc_cria_tabelas_do_sistema_de_reservas.py
+frontend/.dockerignore
+frontend/.eslintrc.cjs.bak
+frontend/Dockerfile
+frontend/README.md
+frontend/eslint.config.js
+frontend/index.html
+frontend/nginx.conf
+frontend/package-lock.json
+frontend/package.json
+frontend/playwright.config.js
+frontend/vite.config.js
+frontend/e2e/administracao.spec.js
+frontend/e2e/cadastro.spec.js
+frontend/e2e/cancelamento.spec.js
+frontend/e2e/checkout.spec.js
+frontend/e2e/consulta.spec.js
+frontend/e2e/detalhes.spec.js
+frontend/e2e/filtros.spec.js
+frontend/e2e/login.spec.js
+frontend/e2e/pesquisa.spec.js
+frontend/e2e/reserva.spec.js
+frontend/src/App.jsx
+frontend/src/custom.css
+frontend/src/main.jsx
+frontend/src/api/errorHandler.js
+frontend/src/api/http.js
+frontend/src/api/services.js
+frontend/src/api/tokenStore.js
+frontend/src/auth/AuthProvider.jsx
+frontend/src/auth/RequireAuth.jsx
+frontend/src/auth/authContext.js
+frontend/src/components/Counter.jsx
+frontend/src/components/ErrorAlert.jsx
+frontend/src/components/Footer.jsx
+frontend/src/components/HoteisRaw.jsx
+frontend/src/components/HotelCover.jsx
+frontend/src/components/MapComponent.jsx
+frontend/src/components/Modal.jsx
+frontend/src/components/Navbar.jsx
+frontend/src/components/PageSpinner.jsx
+frontend/src/components/Skeletons.jsx
+frontend/src/components/Stars.jsx
+frontend/src/components/StatusBadge.jsx
+frontend/src/components/auth/CampoSenha.jsx
+frontend/src/components/auth/CampoTexto.jsx
+frontend/src/components/auth/RegrasSenha.jsx
+frontend/src/hooks/useFetch.js
+frontend/src/hooks/useLoginForm.js
+frontend/src/pages/AdminArea.jsx
+frontend/src/pages/CheckoutPage.jsx
+frontend/src/pages/Forbidden.jsx
+frontend/src/pages/HomePage.jsx
+frontend/src/pages/HotelDetailPage.jsx
+frontend/src/pages/LoginPage.jsx
+frontend/src/pages/MinhasReservasPage.jsx
+frontend/src/pages/NotFound.jsx
+frontend/src/pages/ReservaStatusPage.jsx
+frontend/src/pages/admin/AdminHome.jsx
+frontend/src/pages/admin/AdminLayout.jsx
+frontend/src/pages/admin/CidadesAdmin.jsx
+frontend/src/pages/admin/CrudPage.jsx
+frontend/src/pages/admin/HoteisAdmin.jsx
+frontend/src/router/Router.jsx
+frontend/src/router/hooks.js
+frontend/src/utils/authValidation.js
+frontend/src/utils/catalog.js
+frontend/src/utils/format.js
+frontend/src/utils/pricing.js
+frontend/src/utils/searchValidation.js
+frontend/tests/authValidation.performance.test.js
+frontend/tests/authValidation.test.js
+frontend/tests/searchValidation.test.js
+scripts/fase8/01-build-frontend.sh
+scripts/fase8/02-eslint.sh
+scripts/fase8/03-backend.sh
+scripts/fase8/08-teste-concorrencia-postgres.py
+scripts/fase8/09-teste-e2e-workers.py
+services/core-service/.dockerignore
+services/core-service/Dockerfile
+services/core-service/README.md
+services/core-service/alembic.ini
+services/core-service/poetry.lock
+services/core-service/poetry.toml
+services/core-service/pyproject.toml
+services/core-service/pytest.ini
+services/core-service/requirements.txt
+services/core-service/ruff.toml
+services/core-service/teste_issue17.py
+services/core-service/alembic/env.py
+services/core-service/alembic/script.py.mako
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py
+services/core-service/app/main.py
+services/core-service/app/api/deps.py
+services/core-service/app/api/v1/auth.py
+services/core-service/app/api/v1/catalogo.py
+services/core-service/app/api/v1/health.py
+services/core-service/app/api/v1/reservas.py
+services/core-service/app/core/config.py
+services/core-service/app/core/database.py
+services/core-service/app/core/mongo.py
+services/core-service/app/core/rabbitmq.py
+services/core-service/app/core/security.py
+services/core-service/app/core/seed_catalogo.py
+services/core-service/app/core/seed_mongo.py
+services/core-service/app/models/__init__.py
+services/core-service/app/models/avaliacao.py
+services/core-service/app/models/base.py
+services/core-service/app/models/cidade.py
+services/core-service/app/models/comodidade.py
+services/core-service/app/models/hotel.py
+services/core-service/app/models/hotel_comodidade.py
+services/core-service/app/models/outbox_event.py
+services/core-service/app/models/quarto.py
+services/core-service/app/models/reserva.py
+services/core-service/app/models/reserva_servico.py
+services/core-service/app/models/servico_adicional.py
+services/core-service/app/models/tarifa_temporada.py
+services/core-service/app/models/usuario.py
+services/core-service/app/repositories/cidade_repository.py
+services/core-service/app/repositories/hotel_repository.py
+services/core-service/app/repositories/mongo/auditoria_repository.py
+services/core-service/app/repositories/mongo/catalogo_repository.py
+services/core-service/app/schemas/catalogo.py
+services/core-service/app/schemas/reserva.py
+services/core-service/app/schemas/usuario.py
+services/core-service/app/schemas/mongo/catalogo_hotel.py
+services/core-service/app/schemas/mongo/evento_auditoria.py
+services/core-service/app/schemas/mongo/py_object_id.py
+services/core-service/app/services/catalogo_sync_service.py
+services/core-service/app/services/hotel_service.py
+services/core-service/app/services/outbox_service.py
+services/core-service/app/workers/audit_worker.py
+services/core-service/app/workers/outbox_publisher.py
+services/core-service/app/workers/reservation_worker.py
+services/core-service/app/workers/sync_catalogo_worker.py
+services/core-service/tests/__init__.py
+services/core-service/tests/conftest.py
+services/core-service/tests/test_api.py
+services/core-service/tests/test_auth_basico.py
+services/core-service/tests/test_catalogo_schemas.py
+services/core-service/tests/test_catalogo_sync_service.py
+services/core-service/tests/test_hotel_service.py
+services/core-service/tests/test_outbox_service.py
+services/core-service/tests/test_reservas.py
+
+=== CONTAGEM POR EXTENSAO ===
+.bak: 1
+.conf: 1
+.css: 1
+.example: 1
+.html: 1
+.ini: 2
+.js: 29
+.json: 3
+.jsx: 34
+.lock: 1
+.mako: 1
+.md: 4
+.properties: 1
+.py: 63
+.sh: 3
+.sql: 1
+.toml: 3
+.txt: 1
+.yml: 1
+[sem extensão]: 8
+TOTAL: 160
+
+=== LINHAS POR MODULO ===
+
+[services/core-service/app]
+services/core-service/app/api/deps.py: 60 linhas
+services/core-service/app/api/v1/auth.py: 82 linhas
+services/core-service/app/api/v1/catalogo.py: 369 linhas
+services/core-service/app/api/v1/health.py: 43 linhas
+services/core-service/app/api/v1/reservas.py: 331 linhas
+services/core-service/app/core/config.py: 47 linhas
+services/core-service/app/core/database.py: 26 linhas
+services/core-service/app/core/mongo.py: 70 linhas
+services/core-service/app/core/rabbitmq.py: 138 linhas
+services/core-service/app/core/security.py: 59 linhas
+services/core-service/app/core/seed_catalogo.py: 150 linhas
+services/core-service/app/core/seed_mongo.py: 28 linhas
+services/core-service/app/main.py: 72 linhas
+services/core-service/app/models/__init__.py: 27 linhas
+services/core-service/app/models/avaliacao.py: 90 linhas
+services/core-service/app/models/base.py: 5 linhas
+services/core-service/app/models/cidade.py: 46 linhas
+services/core-service/app/models/comodidade.py: 35 linhas
+services/core-service/app/models/hotel.py: 84 linhas
+services/core-service/app/models/hotel_comodidade.py: 40 linhas
+services/core-service/app/models/outbox_event.py: 71 linhas
+services/core-service/app/models/quarto.py: 96 linhas
+services/core-service/app/models/reserva.py: 187 linhas
+services/core-service/app/models/reserva_servico.py: 60 linhas
+services/core-service/app/models/servico_adicional.py: 47 linhas
+services/core-service/app/models/tarifa_temporada.py: 67 linhas
+services/core-service/app/models/usuario.py: 57 linhas
+services/core-service/app/repositories/cidade_repository.py: 41 linhas
+services/core-service/app/repositories/hotel_repository.py: 131 linhas
+services/core-service/app/repositories/mongo/auditoria_repository.py: 16 linhas
+services/core-service/app/repositories/mongo/catalogo_repository.py: 43 linhas
+services/core-service/app/schemas/catalogo.py: 71 linhas
+services/core-service/app/schemas/mongo/catalogo_hotel.py: 103 linhas
+services/core-service/app/schemas/mongo/evento_auditoria.py: 200 linhas
+services/core-service/app/schemas/mongo/py_object_id.py: 42 linhas
+services/core-service/app/schemas/reserva.py: 58 linhas
+services/core-service/app/schemas/usuario.py: 37 linhas
+services/core-service/app/services/catalogo_sync_service.py: 183 linhas
+services/core-service/app/services/hotel_service.py: 221 linhas
+services/core-service/app/services/outbox_service.py: 110 linhas
+services/core-service/app/workers/audit_worker.py: 37 linhas
+services/core-service/app/workers/outbox_publisher.py: 41 linhas
+services/core-service/app/workers/reservation_worker.py: 86 linhas
+services/core-service/app/workers/sync_catalogo_worker.py: 71 linhas
+
+[services/core-service/tests]
+services/core-service/tests/__init__.py: 1 linhas
+services/core-service/tests/conftest.py: 81 linhas
+services/core-service/tests/test_api.py: 62 linhas
+services/core-service/tests/test_auth_basico.py: 46 linhas
+services/core-service/tests/test_catalogo_schemas.py: 48 linhas
+services/core-service/tests/test_catalogo_sync_service.py: 270 linhas
+services/core-service/tests/test_hotel_service.py: 370 linhas
+services/core-service/tests/test_outbox_service.py: 160 linhas
+services/core-service/tests/test_reservas.py: 592 linhas
+
+[services/core-service/alembic]
+services/core-service/alembic/env.py: 68 linhas
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py: 50 linhas
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py: 25 linhas
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py: 166 linhas
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py: 48 linhas
+
+[frontend/src]
+frontend/src/App.jsx: 45 linhas
+frontend/src/api/errorHandler.js: 47 linhas
+frontend/src/api/http.js: 111 linhas
+frontend/src/api/services.js: 100 linhas
+frontend/src/api/tokenStore.js: 32 linhas
+frontend/src/auth/AuthProvider.jsx: 66 linhas
+frontend/src/auth/RequireAuth.jsx: 16 linhas
+frontend/src/auth/authContext.js: 4 linhas
+frontend/src/components/Counter.jsx: 51 linhas
+frontend/src/components/ErrorAlert.jsx: 14 linhas
+frontend/src/components/Footer.jsx: 38 linhas
+frontend/src/components/HoteisRaw.jsx: 106 linhas
+frontend/src/components/HotelCover.jsx: 26 linhas
+frontend/src/components/MapComponent.jsx: 78 linhas
+frontend/src/components/Modal.jsx: 39 linhas
+frontend/src/components/Navbar.jsx: 123 linhas
+frontend/src/components/PageSpinner.jsx: 8 linhas
+frontend/src/components/Skeletons.jsx: 19 linhas
+frontend/src/components/Stars.jsx: 9 linhas
+frontend/src/components/StatusBadge.jsx: 9 linhas
+frontend/src/components/auth/CampoSenha.jsx: 49 linhas
+frontend/src/components/auth/CampoTexto.jsx: 32 linhas
+frontend/src/components/auth/RegrasSenha.jsx: 11 linhas
+frontend/src/hooks/useFetch.js: 66 linhas
+frontend/src/hooks/useLoginForm.js: 80 linhas
+frontend/src/main.jsx: 11 linhas
+frontend/src/pages/AdminArea.jsx: 20 linhas
+frontend/src/pages/CheckoutPage.jsx: 671 linhas
+frontend/src/pages/Forbidden.jsx: 14 linhas
+frontend/src/pages/HomePage.jsx: 761 linhas
+frontend/src/pages/HotelDetailPage.jsx: 175 linhas
+frontend/src/pages/LoginPage.jsx: 313 linhas
+frontend/src/pages/MinhasReservasPage.jsx: 238 linhas
+frontend/src/pages/NotFound.jsx: 14 linhas
+frontend/src/pages/ReservaStatusPage.jsx: 182 linhas
+frontend/src/pages/admin/AdminHome.jsx: 37 linhas
+frontend/src/pages/admin/AdminLayout.jsx: 26 linhas
+frontend/src/pages/admin/CidadesAdmin.jsx: 92 linhas
+frontend/src/pages/admin/CrudPage.jsx: 273 linhas
+frontend/src/pages/admin/HoteisAdmin.jsx: 94 linhas
+frontend/src/router/Router.jsx: 73 linhas
+frontend/src/router/hooks.js: 44 linhas
+frontend/src/utils/authValidation.js: 69 linhas
+frontend/src/utils/catalog.js: 87 linhas
+frontend/src/utils/format.js: 25 linhas
+frontend/src/utils/pricing.js: 60 linhas
+frontend/src/utils/searchValidation.js: 19 linhas
+
+[frontend/e2e]
+frontend/e2e/administracao.spec.js: 65 linhas
+frontend/e2e/cadastro.spec.js: 54 linhas
+frontend/e2e/cancelamento.spec.js: 137 linhas
+frontend/e2e/checkout.spec.js: 89 linhas
+frontend/e2e/consulta.spec.js: 129 linhas
+frontend/e2e/detalhes.spec.js: 35 linhas
+frontend/e2e/filtros.spec.js: 29 linhas
+frontend/e2e/login.spec.js: 55 linhas
+frontend/e2e/pesquisa.spec.js: 38 linhas
+frontend/e2e/reserva.spec.js: 104 linhas
+
+[scripts]
+scripts/fase8/08-teste-concorrencia-postgres.py: 143 linhas
+scripts/fase8/09-teste-e2e-workers.py: 250 linhas
+
+=== BACKEND: MODELOS, SCHEMAS, REPOSITORIOS E SERVICOS ===
+
+[services/core-service/app/models]
+services/core-service/app/models/__init__.py
+services/core-service/app/models/avaliacao.py
+services/core-service/app/models/base.py
+services/core-service/app/models/cidade.py
+services/core-service/app/models/comodidade.py
+services/core-service/app/models/hotel.py
+services/core-service/app/models/hotel_comodidade.py
+services/core-service/app/models/outbox_event.py
+services/core-service/app/models/quarto.py
+services/core-service/app/models/reserva.py
+services/core-service/app/models/reserva_servico.py
+services/core-service/app/models/servico_adicional.py
+services/core-service/app/models/tarifa_temporada.py
+services/core-service/app/models/usuario.py
+
+[services/core-service/app/schemas]
+services/core-service/app/schemas/catalogo.py
+services/core-service/app/schemas/mongo/catalogo_hotel.py
+services/core-service/app/schemas/mongo/evento_auditoria.py
+services/core-service/app/schemas/mongo/py_object_id.py
+services/core-service/app/schemas/reserva.py
+services/core-service/app/schemas/usuario.py
+
+[services/core-service/app/repositories]
+services/core-service/app/repositories/cidade_repository.py
+services/core-service/app/repositories/hotel_repository.py
+services/core-service/app/repositories/mongo/auditoria_repository.py
+services/core-service/app/repositories/mongo/catalogo_repository.py
+
+[services/core-service/app/services]
+services/core-service/app/services/catalogo_sync_service.py
+services/core-service/app/services/hotel_service.py
+services/core-service/app/services/outbox_service.py
+
+[services/core-service/app/workers]
+services/core-service/app/workers/audit_worker.py
+services/core-service/app/workers/outbox_publisher.py
+services/core-service/app/workers/reservation_worker.py
+services/core-service/app/workers/sync_catalogo_worker.py
+
+[services/core-service/app/api/v1]
+services/core-service/app/api/v1/auth.py
+services/core-service/app/api/v1/catalogo.py
+services/core-service/app/api/v1/health.py
+services/core-service/app/api/v1/reservas.py
+
+[services/core-service/app/core]
+services/core-service/app/core/config.py
+services/core-service/app/core/database.py
+services/core-service/app/core/mongo.py
+services/core-service/app/core/rabbitmq.py
+services/core-service/app/core/security.py
+services/core-service/app/core/seed_catalogo.py
+services/core-service/app/core/seed_mongo.py
+
+=== ALEMBIC ===
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py
+
+=== FRONTEND: PAGINAS, COMPONENTES, HOOKS E ROTAS ===
+
+[frontend/src/pages]
+frontend/src/pages/AdminArea.jsx
+frontend/src/pages/CheckoutPage.jsx
+frontend/src/pages/Forbidden.jsx
+frontend/src/pages/HomePage.jsx
+frontend/src/pages/HotelDetailPage.jsx
+frontend/src/pages/LoginPage.jsx
+frontend/src/pages/MinhasReservasPage.jsx
+frontend/src/pages/NotFound.jsx
+frontend/src/pages/ReservaStatusPage.jsx
+frontend/src/pages/admin/AdminHome.jsx
+frontend/src/pages/admin/AdminLayout.jsx
+frontend/src/pages/admin/CidadesAdmin.jsx
+frontend/src/pages/admin/CrudPage.jsx
+frontend/src/pages/admin/HoteisAdmin.jsx
+
+[frontend/src/components]
+frontend/src/components/Counter.jsx
+frontend/src/components/ErrorAlert.jsx
+frontend/src/components/Footer.jsx
+frontend/src/components/HoteisRaw.jsx
+frontend/src/components/HotelCover.jsx
+frontend/src/components/MapComponent.jsx
+frontend/src/components/Modal.jsx
+frontend/src/components/Navbar.jsx
+frontend/src/components/PageSpinner.jsx
+frontend/src/components/Skeletons.jsx
+frontend/src/components/Stars.jsx
+frontend/src/components/StatusBadge.jsx
+frontend/src/components/auth/CampoSenha.jsx
+frontend/src/components/auth/CampoTexto.jsx
+frontend/src/components/auth/RegrasSenha.jsx
+
+[frontend/src/hooks]
+frontend/src/hooks/useFetch.js
+frontend/src/hooks/useLoginForm.js
+
+[frontend/src/routes]
+
+[frontend/src/router]
+frontend/src/router/Router.jsx
+frontend/src/router/hooks.js
+
+[frontend/src/auth]
+frontend/src/auth/AuthProvider.jsx
+frontend/src/auth/RequireAuth.jsx
+frontend/src/auth/authContext.js
+
+[frontend/src/api]
+frontend/src/api/errorHandler.js
+frontend/src/api/http.js
+frontend/src/api/services.js
+frontend/src/api/tokenStore.js
+
+[frontend/src/utils]
+frontend/src/utils/authValidation.js
+frontend/src/utils/catalog.js
+frontend/src/utils/format.js
+frontend/src/utils/pricing.js
+frontend/src/utils/searchValidation.js
+
+=== TESTES ===
+services/core-service/tests/conftest.py
+services/core-service/tests/test_api.py
+services/core-service/tests/test_auth_basico.py
+services/core-service/tests/test_catalogo_schemas.py
+services/core-service/tests/test_catalogo_sync_service.py
+services/core-service/tests/test_hotel_service.py
+services/core-service/tests/test_outbox_service.py
+services/core-service/tests/test_reservas.py
+frontend/e2e/administracao.spec.js
+frontend/e2e/cadastro.spec.js
+frontend/e2e/cancelamento.spec.js
+frontend/e2e/checkout.spec.js
+frontend/e2e/consulta.spec.js
+frontend/e2e/detalhes.spec.js
+frontend/e2e/filtros.spec.js
+frontend/e2e/login.spec.js
+frontend/e2e/pesquisa.spec.js
+frontend/e2e/reserva.spec.js
+frontend/tests/authValidation.performance.test.js
+frontend/tests/authValidation.test.js
+frontend/tests/searchValidation.test.js
+frontend/e2e/administracao.spec.js
+frontend/e2e/cadastro.spec.js
+frontend/e2e/cancelamento.spec.js
+frontend/e2e/checkout.spec.js
+frontend/e2e/consulta.spec.js
+frontend/e2e/detalhes.spec.js
+frontend/e2e/filtros.spec.js
+frontend/e2e/login.spec.js
+frontend/e2e/pesquisa.spec.js
+frontend/e2e/reserva.spec.js
+
+=== WORKERS E SCRIPTS ===
+scripts/fase8/01-build-frontend.sh
+scripts/fase8/02-eslint.sh
+scripts/fase8/03-backend.sh
+scripts/fase8/08-teste-concorrencia-postgres.py
+scripts/fase8/09-teste-e2e-workers.py
+services/core-service/alembic/script.py.mako
+services/core-service/app/workers/audit_worker.py
+services/core-service/app/workers/outbox_publisher.py
+services/core-service/app/workers/reservation_worker.py
+services/core-service/app/workers/sync_catalogo_worker.py
+
+=== ARQUIVOS SUSPEITOS NA RAIZ ===
+ATENÇÃO: .env
+ATENÇÃO: .env.example
+ATENÇÃO: backup_antes_limpeza.sql
+ATENÇÃO: her to docker compose"
+
+=== DOCUMENTACAO E INFRAESTRUTURA ===
+README.md: EXISTE
+README-COMPLETO.md: EXISTE
+services/core-service/README.md: EXISTE
+frontend/README.md: EXISTE
+docker-compose.yml: EXISTE
+sonar-project.properties: EXISTE
+ruff.toml: AUSENTE
+eslint.config.js: AUSENTE
+
+=== INVENTARIO FINALIZADO ===

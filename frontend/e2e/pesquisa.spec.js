@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
 
-test('Pesquisa: usuário encontra hotéis por cidade e categoria', async ({ page }) => {
+test('Pesquisa: usuário encontra hotéis por cidade e categoria', async ({ page, request }) => {
+  const cidadesResponse = await request.get('http://localhost:8000/api/v1/cidades');
+  expect(cidadesResponse.status()).toBe(200);
+  const cidades = await cidadesResponse.json();
+
+  const cidade = cidades.find(
+    item => item.nome === 'Fortaleza' && item.estado === 'CE'
+  );
+  expect(cidade).toBeTruthy();
+
   await page.goto('/');
 
   await expect(page.locator('#cidade')).toBeVisible();
@@ -20,7 +29,7 @@ test('Pesquisa: usuário encontra hotéis por cidade e categoria', async ({ page
     const url = new URL(response.url());
 
     return (
-      url.searchParams.get('cidade_id') === '01a25c0a-196e-7ea0-8d21-68b6cec72e14' &&
+      url.searchParams.get('cidade_id') === cidade.id &&
       url.searchParams.get('estrelas_min') === '4'
     );
   });

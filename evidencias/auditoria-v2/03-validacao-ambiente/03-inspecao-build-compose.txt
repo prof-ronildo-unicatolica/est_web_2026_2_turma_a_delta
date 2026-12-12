@@ -1,0 +1,525 @@
+=== CONFIGURAÇÃO DOS SERVIÇOS E BUILDS ===
+name: est_web_2026_2_turma_a_delta
+services:
+  audit-worker:
+    restart: unless-stopped
+    container_name: hotel-audit-worker
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.audit_worker
+    environment:
+[REDACTED: linha com credencial]
+      MONGODB_DB: hotel_mongo_dev
+[REDACTED: linha com credencial]
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_PORT: "5432"
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+[REDACTED: linha com credencial]
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb:
+        condition: service_healthy
+        required: true
+      postgres:
+        condition: service_healthy
+        required: true
+      rabbitmq:
+        condition: service_healthy
+        required: true
+  catalogo-sync-worker:
+    restart: unless-stopped
+    container_name: hotel-catalogo-sync-worker
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.sync_catalogo_worker
+    environment:
+[REDACTED: linha com credencial]
+      MONGODB_DB: hotel_mongo_dev
+[REDACTED: linha com credencial]
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_PORT: "5432"
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+[REDACTED: linha com credencial]
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb:
+        condition: service_healthy
+        required: true
+      postgres:
+        condition: service_healthy
+        required: true
+      rabbitmq:
+        condition: service_healthy
+        required: true
+  core-service:
+    restart: unless-stopped
+    container_name: hotel-core-service
+    command:
+      - sh
+      - -c
+      - |
+
+          poetry run alembic upgrade head &&
+          poetry run python -m app.core.seed_mongo &&
+          poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      CORS_ORIGINS: http://localhost:5173,https://stunning-space-fishstick-p7jwv55vxv5926rx9-5173.app.github.dev
+[REDACTED: linha com credencial]
+      MONGODB_DB: hotel_mongo_dev
+[REDACTED: linha com credencial]
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_PORT: "5432"
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+[REDACTED: linha com credencial]
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb:
+        condition: service_healthy
+        required: true
+      postgres:
+        condition: service_healthy
+        required: true
+      rabbitmq:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 8000
+        published: "8000"
+        protocol: tcp
+  frontend:
+    restart: unless-stopped
+    container_name: hotel-frontend
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/frontend
+      dockerfile: Dockerfile
+    depends_on:
+      core-service:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        target: 8080
+        published: "5173"
+        protocol: tcp
+  mongodb:
+    restart: unless-stopped
+    container_name: hotel-mongo
+    environment:
+[REDACTED: linha com credencial]
+      MONGO_INITDB_ROOT_USERNAME: admin
+    image: mongo:7.0
+    networks:
+      bigdata: null
+    volumes:
+      - type: volume
+        source: mongo_data
+        target: /data/db
+        volume: {}
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --eval
+        - db.adminCommand('ping')
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        target: 27017
+        published: "27017"
+        protocol: tcp
+  outbox-publisher:
+    restart: unless-stopped
+    container_name: hotel-outbox-publisher
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.outbox_publisher
+    environment:
+[REDACTED: linha com credencial]
+      MONGODB_DB: hotel_mongo_dev
+[REDACTED: linha com credencial]
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_PORT: "5432"
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+[REDACTED: linha com credencial]
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+      dockerfile: Dockerfile
+    depends_on:
+      core-service:
+        condition: service_started
+        required: true
+      postgres:
+        condition: service_healthy
+        required: true
+      rabbitmq:
+        condition: service_healthy
+        required: true
+  postgres:
+    restart: unless-stopped
+    container_name: hotel-postgres
+    environment:
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_USER: postgres
+    image: postgres:18-alpine
+    networks:
+      bigdata: null
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres -d hotel_db_dev
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        target: 5432
+        published: "5432"
+        protocol: tcp
+  rabbitmq:
+    restart: unless-stopped
+    container_name: hotel-rabbitmq
+    environment:
+[REDACTED: linha com credencial]
+      RABBITMQ_DEFAULT_USER: hotel_app
+    image: rabbitmq:3-management-alpine
+    networks:
+      bigdata: null
+    healthcheck:
+      test:
+        - CMD
+        - rabbitmq-diagnostics
+        - -q
+        - ping
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        target: 5672
+        published: "5672"
+        protocol: tcp
+      - mode: ingress
+        target: 15672
+        published: "15672"
+        protocol: tcp
+  reservation-worker:
+    restart: unless-stopped
+    container_name: hotel-reservation-worker
+    command:
+      - poetry
+      - run
+      - python
+      - -m
+      - app.workers.reservation_worker
+    environment:
+[REDACTED: linha com credencial]
+      MONGODB_DB: hotel_mongo_dev
+[REDACTED: linha com credencial]
+      POSTGRES_DB: hotel_db_dev
+[REDACTED: linha com credencial]
+      POSTGRES_PORT: "5432"
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+[REDACTED: linha com credencial]
+    networks:
+      bigdata: null
+    build:
+      context: /workspaces/est_web_2026_2_turma_a_delta/services/core-service
+      dockerfile: Dockerfile
+    depends_on:
+      core-service:
+        condition: service_started
+        required: true
+      mongodb:
+        condition: service_healthy
+        required: true
+      postgres:
+        condition: service_healthy
+        required: true
+      rabbitmq:
+        condition: service_healthy
+        required: true
+networks:
+  bigdata:
+    name: est_web_2026_2_turma_a_delta_bigdata
+    driver: bridge
+volumes:
+  mongo_data:
+    name: est_web_2026_2_turma_a_delta_mongo_data
+  postgres_data:
+    name: est_web_2026_2_turma_a_delta_postgres_data
+
+=== DOCKERFILES DO REPOSITÓRIO ===
+./services/core-service/Dockerfile
+./frontend/Dockerfile
+
+=== ARQUIVOS DE DEPENDÊNCIAS ===
+services/core-service/poetry.lock
+services/core-service/pyproject.toml
+services/core-service/requirements.txt
+frontend/package-lock.json
+frontend/package.json
+
+=== HEALTHCHECKS, DEPENDS_ON E RESTART ===
+5-  postgres:
+6-    image: postgres:18-alpine
+7-    container_name: hotel-postgres
+8:    restart: unless-stopped
+9-
+10-    environment:
+11-      POSTGRES_USER: postgres
+--
+15-    ports:
+16-      - "5432:5432"
+17-
+18:    volumes:
+19-      - postgres_data:/var/lib/postgresql
+20-
+21:    healthcheck:
+22-      test: ["CMD-SHELL", "pg_isready -U postgres -d hotel_db_dev"]
+23-      interval: 10s
+24-      timeout: 5s
+--
+30-  mongodb:
+31-    image: mongo:7.0
+32-    container_name: hotel-mongo
+33:    restart: unless-stopped
+34-
+35-    environment:
+36-      MONGO_INITDB_ROOT_USERNAME: admin
+--
+39-    ports:
+40-      - "27017:27017"
+41-
+42:    volumes:
+43-      - mongo_data:/data/db
+44-
+45:    healthcheck:
+46-      test:
+47-        [
+48-          "CMD",
+--
+60-  rabbitmq:
+61-    image: rabbitmq:3-management-alpine
+62-    container_name: hotel-rabbitmq
+63:    restart: unless-stopped
+64-
+65-    environment:
+66-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-hotel_app}
+--
+70-      - "5672:5672"
+71-      - "15672:15672"
+72-
+73:    healthcheck:
+74-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+75-      interval: 10s
+76-      timeout: 5s
+--
+82-  # ─── Backend ─────────────────────────────────────────────────────
+83-
+84-  core-service:
+85:    build:
+86-      context: ./services/core-service
+87:      dockerfile: Dockerfile
+88-
+89-    container_name: hotel-core-service
+90:    restart: unless-stopped
+91-
+92-    environment:
+93-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+--
+107-    ports:
+108-      - "8000:8000"
+109-
+110:    depends_on:
+111-      postgres:
+112:        condition: service_healthy
+113-      mongodb:
+114:        condition: service_healthy
+115-      rabbitmq:
+116:        condition: service_healthy
+117-
+118-    command: >
+119-      sh -c "
+--
+128-  # ─── Worker de Reservas ──────────────────────────────────────────
+129-
+130-  reservation-worker:
+131:    build:
+132-      context: ./services/core-service
+133:      dockerfile: Dockerfile
+134-
+135-    container_name: hotel-reservation-worker
+136:    restart: unless-stopped
+137-
+138-    environment:
+[REDACTED: linha com credencial]
+--
+149-
+[REDACTED: linha com credencial]
+151-
+152:    depends_on:
+153-      postgres:
+154:        condition: service_healthy
+155-      mongodb:
+156:        condition: service_healthy
+157-      rabbitmq:
+158:        condition: service_healthy
+159-      core-service:
+160:        condition: service_started
+161-
+162-    command:
+163-      - poetry
+--
+172-  # ─── Worker de Auditoria ─────────────────────────────────────────
+173-
+174-  audit-worker:
+175:    build:
+176-      context: ./services/core-service
+177:      dockerfile: Dockerfile
+178-
+179-    container_name: hotel-audit-worker
+180:    restart: unless-stopped
+181-
+182-    environment:
+[REDACTED: linha com credencial]
+--
+193-
+[REDACTED: linha com credencial]
+195-
+196:    depends_on:
+197-      postgres:
+198:        condition: service_healthy
+199-      mongodb:
+200:        condition: service_healthy
+201-      rabbitmq:
+202:        condition: service_healthy
+203-
+204-    command:
+205-      - poetry
+--
+215-  # ─── Worker de Sincronização do Catálogo ─────────────────────────
+216-
+217-  catalogo-sync-worker:
+218:    build:
+219-      context: ./services/core-service
+220:      dockerfile: Dockerfile
+221-
+222-    container_name: hotel-catalogo-sync-worker
+223:    restart: unless-stopped
+224-
+225-    environment:
+[REDACTED: linha com credencial]
+--
+236-
+[REDACTED: linha com credencial]
+238-
+239:    depends_on:
+240-      postgres:
+241:        condition: service_healthy
+242-      mongodb:
+243:        condition: service_healthy
+244-      rabbitmq:
+245:        condition: service_healthy
+246-
+247-    command:
+248-      - poetry
+--
+258-  # ─── Publicador da Outbox ────────────────────────────────────────
+259-
+260-  outbox-publisher:
+261:    build:
+262-      context: ./services/core-service
+263:      dockerfile: Dockerfile
+264-
+265-    container_name: hotel-outbox-publisher
+266:    restart: unless-stopped
+267-
+268-    environment:
+[REDACTED: linha com credencial]
+--
+279-
+[REDACTED: linha com credencial]
+281-
+282:    depends_on:
+283-      postgres:
+284:        condition: service_healthy
+285-      rabbitmq:
+286:        condition: service_healthy
+287-      core-service:
+288:        condition: service_started
+289-
+290-    command:
+291-      - poetry
+--
+300-  # ─── Frontend ─────────────────────────────────────────────────────
+301-
+302-  frontend:
+303:    build:
+304-      context: ./frontend
+305:      dockerfile: Dockerfile
+306-
+307-    container_name: hotel-frontend
+308:    restart: unless-stopped
+309-
+310-    ports:
+311-      - "5173:8080"
+312-
+313:    depends_on:
+314-      - core-service
+315-
+316-    networks:
+--
+318-
+319-# ─── Volumes ───────────────────────────────────────────────────────
+320-
+321:volumes:
+322-  postgres_data:
+323-  mongo_data:
+324-
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

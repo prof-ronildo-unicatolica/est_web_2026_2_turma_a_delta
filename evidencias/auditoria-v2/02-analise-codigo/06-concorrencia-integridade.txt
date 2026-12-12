@@ -1,0 +1,637 @@
+
+================== ROTA DE CRIACAO DE RESERVAS ==================
+49: @router.post(
+50:     "",
+51:     response_model=ReservaResponseSchema,
+52:     status_code=status.HTTP_201_CREATED,
+53: )
+54: async def criar_reserva(
+55:     payload: ReservaCreateSchema,
+56:     db: Session = Depends(get_db),
+57:     usuario_atual: Usuario = Depends(get_current_user),
+58: ):
+59:     """
+60:     Cria uma reserva e registra seus eventos na Outbox
+61:     dentro da mesma transação PostgreSQL.
+62:     """
+63: 
+64:     # 1. Verifica se o quarto existe.
+65:     quarto = db.scalar(
+66:         select(Quarto).where(
+67:             Quarto.id == payload.quarto_id
+68:         )
+69:     )
+70: 
+71:     if quarto is None:
+72:         raise HTTPException(
+73:             status_code=status.HTTP_404_NOT_FOUND,
+74:             detail="Quarto não encontrado",
+75:         )
+76: 
+77:     # 2. Valida a capacidade de adultos.
+78:     if payload.quantidade_adultos > quarto.max_adultos:
+79:         raise HTTPException(
+80:             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+81:             detail=(
+82:                 f"Este quarto acomoda no máximo "
+83:                 f"{quarto.max_adultos} adulto(s)."
+84:             ),
+85:         )
+86: 
+87:     # 3. Valida a capacidade de crianças.
+88:     if payload.quantidade_criancas > quarto.max_criancas:
+89:         raise HTTPException(
+90:             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+91:             detail=(
+92:                 f"Este quarto acomoda no máximo "
+93:                 f"{quarto.max_criancas} criança(s)."
+94:             ),
+95:         )
+96: 
+97:     # 4. Verifica conflitos de reservas.
+98:     # A restrição de exclusão do PostgreSQL continua sendo
+99:     # a proteção definitiva contra reservas sobrepostas.
+100:     conflito = db.scalar(
+101:         select(Reserva).where(
+102:             Reserva.quarto_id == payload.quarto_id,
+103:             Reserva.status != "Cancelada",
+104:             Reserva.data_checkin < payload.data_checkout,
+105:             Reserva.data_checkout > payload.data_checkin,
+106:         )
+107:     )
+108: 
+109:     if conflito is not None:
+110:         raise HTTPException(
+111:             status_code=status.HTTP_409_CONFLICT,
+112:             detail=(
+113:                 "Quarto indisponível para o período selecionado."
+114:             ),
+115:         )
+116: 
+117:     # 5. Calcula o valor da hospedagem.
+118:     diarias = (
+119:         payload.data_checkout - payload.data_checkin
+120:     ).days
+121: 
+122:     valor_total = quarto.preco_diaria * diarias
+123: 
+124:     # 6. Define o prazo de cancelamento.
+125:     data_limite_cancelamento = None
+126: 
+127:     if payload.tarifa_tipo == "Reembolsavel":
+128:         data_limite_cancelamento = (
+129:             payload.data_checkin - timedelta(days=2)
+130:         )
+131: 
+132:     # 7. Cria a reserva.
+133:     reserva = Reserva(
+134:         usuario_id=usuario_atual.id,
+135:         quarto_id=payload.quarto_id,
+136:         data_checkin=payload.data_checkin,
+137:         data_checkout=payload.data_checkout,
+138:         quantidade_adultos=payload.quantidade_adultos,
+139:         quantidade_criancas=payload.quantidade_criancas,
+140:         quantidade_bebes=payload.quantidade_bebes,
+141:         early_checkin=payload.early_checkin,
+142:         late_checkout=payload.late_checkout,
+143:         necessita_berco=payload.necessita_berco,
+144:         tarifa_tipo=payload.tarifa_tipo,
+145:         data_limite_cancelamento=data_limite_cancelamento,
+146:         valor_multa_cancelamento=Decimal("0.00"),
+147:         valor_total=valor_total,
+148:         status="Pendente",
+149:     )
+150: 
+151:     try:
+152:         # 8. Adiciona a reserva à transação.
+153:         db.add(reserva)
+154: 
+155:         # Executa o INSERT para obter o ID da reserva,
+156:         # mas ainda NÃO confirma a transação.
+157:         db.flush()
+158: 
+159:         timestamp = datetime.now(timezone.utc).isoformat()
+160: 
+161:         # 9. Define os eventos que serão persistidos.
+162:         eventos = [
+163:             {
+164:                 "evento": "RESERVA_SOLICITADA",
+165:                 "fila": QUEUE_AUDITORIA,
+166:                 "detalhes": {
+167:                     "valor_total": str(reserva.valor_total),
+168:                 },
+169:             },
+170:             {
+171:                 "evento": "RESERVA_EM_FILA",
+172:                 "fila": QUEUE_AUDITORIA,
+173:                 "detalhes": {
+174:                     "status": reserva.status,
+175:                 },
+176:             },
+177:             {
+178:                 "evento": "RESERVA_PROCESSAMENTO_SOLICITADO",
+179:                 "fila": QUEUE_SOLICITACOES_RESERVA,
+180:                 "detalhes": {},
+181:             },
+182:         ]
+183: 
+184:         # 10. Registra todos os eventos na Outbox.
+185:         for item in eventos:
+186:             evento_outbox = OutboxEvent(
+187:                 event_type=item["evento"],
+188:                 queue_name=item["fila"],
+189:                 aggregate_type="Reserva",
+190:                 aggregate_id=str(reserva.id),
+191:                 payload={
+192:                     "evento": item["evento"],
+193:                     "reserva_id": str(reserva.id),
+194:                     "usuario_id": str(reserva.usuario_id),
+195:                     "timestamp": timestamp,
+196:                     "detalhes": item["detalhes"],
+197:                 },
+198:             )
+199: 
+200:             db.add(evento_outbox)
+201: 
+202:         # 11. Confirma reserva e eventos atomicamente.
+203:         db.commit()
+204: 
+205:         # Atualiza a instância com os dados persistidos.
+206:         db.refresh(reserva)
+207: 
+208:         return reserva
+209: 
+210:     except Exception:
+211:         # Se qualquer operação falhar, desfaz tanto a reserva
+212:         # quanto os eventos ainda não confirmados.
+213:         db.rollback()
+214:         raise
+215: 
+216: 
+
+================== MODELO DE RESERVA ==================
+1: from __future__ import annotations
+2: 
+3: from datetime import date
+4: from decimal import Decimal
+5: from typing import TYPE_CHECKING, Optional
+6: from uuid import UUID
+7: 
+8: from sqlalchemy import (
+9:     Boolean,
+10:     CheckConstraint,
+11:     Date,
+12:     ForeignKey,
+13:     Integer,
+14:     Numeric,
+15:     String,
+16:     text,
+17: )
+18: from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+19: from sqlalchemy.orm import Mapped, mapped_column, relationship
+20: 
+21: from app.models.base import Base
+22: 
+23: if TYPE_CHECKING:
+24:     from app.models.avaliacao import Avaliacao
+25:     from app.models.quarto import Quarto
+26:     from app.models.reserva_servico import ReservaServico
+27:     from app.models.usuario import Usuario
+28: 
+29: 
+30: class Reserva(Base):
+31:     __tablename__ = "reservas"
+32: 
+33:     id: Mapped[UUID] = mapped_column(
+34:         PG_UUID(as_uuid=True),
+35:         primary_key=True,
+36:         server_default=text("uuidv7()"),
+37:     )
+38: 
+39:     usuario_id: Mapped[UUID] = mapped_column(
+40:         PG_UUID(as_uuid=True),
+41:         ForeignKey("usuarios.id", ondelete="CASCADE"),
+42:         nullable=False,
+43:     )
+44: 
+45:     quarto_id: Mapped[UUID] = mapped_column(
+46:         PG_UUID(as_uuid=True),
+47:         ForeignKey("quartos.id", ondelete="CASCADE"),
+48:         nullable=False,
+49:     )
+50: 
+51:     data_checkin: Mapped[date] = mapped_column(
+52:         Date,
+53:         nullable=False,
+54:     )
+55: 
+56:     data_checkout: Mapped[date] = mapped_column(
+57:         Date,
+58:         nullable=False,
+59:     )
+60: 
+61:     quantidade_adultos: Mapped[int] = mapped_column(
+62:         Integer,
+63:         nullable=False,
+64:     )
+65: 
+66:     quantidade_criancas: Mapped[int] = mapped_column(
+67:         Integer,
+68:         nullable=False,
+69:         default=0,
+70:         server_default=text("0"),
+71:     )
+72: 
+73:     quantidade_bebes: Mapped[int] = mapped_column(
+74:         Integer,
+75:         nullable=False,
+76:         default=0,
+77:         server_default=text("0"),
+78:     )
+79: 
+80:     early_checkin: Mapped[bool] = mapped_column(
+81:         Boolean,
+82:         nullable=False,
+83:         default=False,
+84:         server_default=text("false"),
+85:     )
+86: 
+87:     late_checkout: Mapped[bool] = mapped_column(
+88:         Boolean,
+89:         nullable=False,
+90:         default=False,
+91:         server_default=text("false"),
+92:     )
+93: 
+94:     necessita_berco: Mapped[bool] = mapped_column(
+95:         Boolean,
+96:         nullable=False,
+97:         default=False,
+98:         server_default=text("false"),
+99:     )
+100: 
+101:     tarifa_tipo: Mapped[str] = mapped_column(
+102:         String(20),
+103:         nullable=False,
+104:         default="Reembolsavel",
+105:         server_default=text("'Reembolsavel'"),
+106:     )
+107: 
+108:     data_limite_cancelamento: Mapped[Optional[date]] = mapped_column(
+109:         Date,
+110:         nullable=True,
+111:     )
+112: 
+113:     valor_multa_cancelamento: Mapped[Decimal] = mapped_column(
+114:         Numeric(10, 2),
+115:         nullable=False,
+116:         default=Decimal("0"),
+117:         server_default=text("0"),
+118:     )
+119: 
+120:     valor_total: Mapped[Decimal] = mapped_column(
+121:         Numeric(10, 2),
+122:         nullable=False,
+123:     )
+124: 
+125:     status: Mapped[str] = mapped_column(
+126:         String(20),
+127:         nullable=False,
+128:         default="Pendente",
+129:         server_default=text("'Pendente'"),
+130:     )
+131: 
+132:     __table_args__ = (
+133:         CheckConstraint(
+134:             "data_checkout > data_checkin",
+135:             name="ck_reservas_datas",
+136:         ),
+137:         CheckConstraint(
+138:             "quantidade_adultos >= 1",
+139:             name="ck_reservas_adultos",
+140:         ),
+141:         CheckConstraint(
+142:             "quantidade_criancas >= 0",
+143:             name="ck_reservas_criancas",
+144:         ),
+145:         CheckConstraint(
+146:             "quantidade_bebes >= 0",
+147:             name="ck_reservas_bebes",
+148:         ),
+149:         CheckConstraint(
+150:             "tarifa_tipo IN ('Reembolsavel', 'Nao Reembolsavel')",
+151:             name="ck_reservas_tarifa_tipo",
+152:         ),
+153:         CheckConstraint(
+154:             "valor_multa_cancelamento >= 0",
+155:             name="ck_reservas_valor_multa",
+156:         ),
+157:         CheckConstraint(
+158:             "valor_total >= 0",
+159:             name="ck_reservas_valor_total",
+160:         ),
+161:         CheckConstraint(
+162:             "status IN ('Pendente', 'Confirmada', 'Cancelada')",
+163:             name="ck_reservas_status",
+164:         ),
+165:     )
+166: 
+167:     usuario: Mapped["Usuario"] = relationship(
+168:         "Usuario",
+169:         back_populates="reservas",
+170:     )
+171: 
+172:     quarto: Mapped["Quarto"] = relationship(
+173:         "Quarto",
+174:         back_populates="reservas",
+175:     )
+176: 
+177:     avaliacao: Mapped[Optional["Avaliacao"]] = relationship(
+178:         "Avaliacao",
+179:         back_populates="reserva",
+180:         uselist=False,
+181:     )
+182: 
+183:     servicos: Mapped[list["ReservaServico"]] = relationship(
+184:         "ReservaServico",
+185:         back_populates="reserva",
+186:         cascade="all, delete-orphan",
+187:     )
+
+================== MIGRACAO DE SOBREPOSICAO ==================
+1: """impede sobreposicao de reservas
+2: 
+3: Revision ID: f53573a65dc7
+4: Revises: a1b2c3d4e5f6
+5: Create Date: 2026-12-04 01:00:48.615257
+6: 
+7: """
+8: from typing import Sequence, Union
+9: 
+10: from alembic import op
+11: import sqlalchemy as sa
+12: 
+13: 
+14: # revision identifiers, used by Alembic.
+15: revision: str = 'f53573a65dc7'
+16: down_revision: Union[str, None] = 'a1b2c3d4e5f6'
+17: branch_labels: Union[str, Sequence[str], None] = None
+18: depends_on: Union[str, Sequence[str], None] = None
+19: 
+20: 
+21: 
+22: from alembic import op
+23: 
+24: 
+25: def upgrade() -> None:
+26:     # Necessária para permitir igualdade de UUID na GiST.
+27:     op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+28: 
+29:     # Impede períodos sobrepostos para o mesmo quarto.
+30:     # Reservas canceladas não participam da restrição.
+31:     op.execute("""
+32:         ALTER TABLE reservas
+33:         ADD CONSTRAINT ex_reservas_quarto_periodo
+34:         EXCLUDE USING gist (
+35:             quarto_id WITH =,
+36:             daterange(data_checkin, data_checkout, '[)') WITH &&
+37:         )
+38:         WHERE (status IN ('Pendente', 'Confirmada'))
+39:     """)
+40: 
+41: 
+42: def downgrade() -> None:
+43:     op.execute("""
+44:         ALTER TABLE reservas
+45:         DROP CONSTRAINT IF EXISTS ex_reservas_quarto_periodo
+46:     """)
+47: 
+48:     
+
+================== SCRIPT DE CONCORRENCIA POSTGRES ==================
+1: import threading
+2: import uuid
+3: from concurrent.futures import ThreadPoolExecutor
+4: from datetime import date, timedelta
+5: from decimal import Decimal
+6: 
+7: from sqlalchemy import delete
+8: from sqlalchemy.exc import IntegrityError
+9: 
+10: from app.core.database import SessionLocal
+11: from app.models.cidade import Cidade
+12: from app.models.hotel import Hotel
+13: from app.models.quarto import Quarto
+14: from app.models.reserva import Reserva
+15: from app.models.usuario import Usuario
+16: 
+17: identificador = uuid.uuid4().hex[:12]
+18: barreira = threading.Barrier(2)
+19: 
+20: db = SessionLocal()
+21: cidade = Cidade(
+22:     nome=f"FASE8-{identificador}",
+23:     estado="CE",
+24:     limite_territorial={},
+25: )
+26: usuario1 = Usuario(
+27:     nome="Teste Concorrencia 1",
+28:     email=f"fase8-1-{identificador}@example.test",
+29:     senha_hash="hash-teste",
+30: )
+31: usuario2 = Usuario(
+32:     nome="Teste Concorrencia 2",
+33:     email=f"fase8-2-{identificador}@example.test",
+34:     senha_hash="hash-teste",
+35: )
+36: 
+37: try:
+38:     db.add_all([cidade, usuario1, usuario2])
+39:     db.flush()
+40: 
+41:     hotel = Hotel(
+42:         nome=f"Hotel FASE8 {identificador}",
+43:         cidade_id=cidade.id,
+44:         categoria_estrelas=3,
+45:     )
+46:     db.add(hotel)
+47:     db.flush()
+48: 
+49:     quarto = Quarto(
+50:         hotel_id=hotel.id,
+51:         numero="F8",
+52:         tipo="Teste",
+53:         preco_diaria=Decimal("100.00"),
+54:         max_adultos=2,
+55:         max_criancas=1,
+56:     )
+57:     db.add(quarto)
+58:     db.commit()
+59: 
+60:     cidade_id = cidade.id
+61:     quarto_id = quarto.id
+62:     usuario_ids = [usuario1.id, usuario2.id]
+63:     checkin = date.today() + timedelta(days=120)
+64:     checkout = checkin + timedelta(days=3)
+65: 
+66: except Exception:
+67:     db.rollback()
+68:     db.close()
+69:     raise
+70: else:
+71:     db.close()
+72: 
+73: 
+74: def tentar_reserva(usuario_id):
+75:     sessao = SessionLocal()
+76:     reserva = Reserva(
+77:         usuario_id=usuario_id,
+78:         quarto_id=quarto_id,
+79:         data_checkin=checkin,
+80:         data_checkout=checkout,
+81:         quantidade_adultos=1,
+82:         quantidade_criancas=0,
+83:         quantidade_bebes=0,
+84:         valor_total=Decimal("300.00"),
+85:         status="Pendente",
+86:     )
+87: 
+88:     try:
+89:         barreira.wait(timeout=15)
+90:         sessao.add(reserva)
+91:         sessao.commit()
+92:         return "ACEITA"
+93:     except IntegrityError as erro:
+94:         sessao.rollback()
+95:         if "ex_reservas_quarto_periodo" in str(erro.orig):
+96:             return "REJEITADA_PELA_RESTRICAO"
+97:         raise
+98:     finally:
+99:         sessao.close()
+100: 
+101: 
+102: resultados = []
+103: 
+104: try:
+105:     with ThreadPoolExecutor(max_workers=2) as executor:
+106:         futuros = [
+107:             executor.submit(tentar_reserva, usuario_id)
+108:             for usuario_id in usuario_ids
+109:         ]
+110:         resultados = [futuro.result(timeout=30) for futuro in futuros]
+111: 
+112:     print("RESULTADOS:", resultados)
+113:     print("RESERVAS ACEITAS:", resultados.count("ACEITA"))
+114:     print(
+115:         "REJEITADAS PELA RESTRICAO:",
+116:         resultados.count("REJEITADA_PELA_RESTRICAO"),
+117:     )
+118: 
+119:     if resultados.count("ACEITA") != 1:
+120:         raise AssertionError("Esperada exatamente uma reserva aceita")
+121: 
+122:     if resultados.count("REJEITADA_PELA_RESTRICAO") != 1:
+123:         raise AssertionError("Esperada uma rejeicao pela restricao PostgreSQL")
+124: 
+125:     print("RESULTADO: TESTE DE CONCORRENCIA APROVADO")
+126: 
+127: finally:
+128:     limpeza = SessionLocal()
+129:     try:
+130:         limpeza.execute(
+131:             delete(Reserva).where(Reserva.quarto_id == quarto_id)
+132:         )
+133:         limpeza.execute(delete(Quarto).where(Quarto.id == quarto_id))
+134:         limpeza.execute(delete(Hotel).where(Hotel.cidade_id == cidade_id))
+135:         limpeza.execute(delete(Cidade).where(Cidade.id == cidade_id))
+136:         limpeza.execute(delete(Usuario).where(Usuario.id.in_(usuario_ids)))
+137:         limpeza.commit()
+138:         print("LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS")
+139:     except Exception:
+140:         limpeza.rollback()
+141:         raise
+142:     finally:
+143:         limpeza.close()
+
+================== FIXTURES DE TESTE ==================
+1: 
+2: import os
+3: 
+4: os.environ.setdefault("POSTGRES_PASSWORD", "test-only-password")
+5: os.environ.setdefault("JWT_SECRET_KEY", "test-only-jwt-secret-key-not-for-production")
+6: os.environ.setdefault("MONGODB_URL", "mongodb://localhost:27017")
+7: os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost/")
+8: 
+9: import pytest
+10: from fastapi.testclient import TestClient
+11: from sqlalchemy import create_engine
+12: from sqlalchemy.orm import sessionmaker
+13: 
+14: from app.core.database import get_db
+15: from app.main import app
+16: from app.models.base import Base
+17: from app.models.outbox_event import OutboxEvent
+18: 
+19: SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
+20: 
+21: engine = create_engine(
+22:     SQLALCHEMY_DATABASE_URL,
+23:     connect_args={"check_same_thread": False},
+24: )
+25: 
+26: TestingSessionLocal = sessionmaker(
+27:     autocommit=False,
+28:     autoflush=False,
+29:     bind=engine,
+30: )
+31: 
+32: 
+33: @pytest.fixture(scope="function")
+34: def db_session():
+35:     Base.metadata.create_all(bind=engine)
+36:     db = TestingSessionLocal()
+37:     try:
+38:         yield db
+39:     finally:
+40:         db.close()
+41:         Base.metadata.drop_all(bind=engine)
+42: 
+43: 
+44: @pytest.fixture(scope="function")
+45: def outbox_db_session(tmp_path):
+46:     database_file = tmp_path / "outbox_test.db"
+47: 
+48:     test_engine = create_engine(
+49:         f"sqlite:///{database_file}",
+50:         connect_args={"check_same_thread": False},
+51:     )
+52: 
+53:     OutboxEvent.__table__.create(bind=test_engine)
+54: 
+55:     TestSessionLocal = sessionmaker(
+56:         autocommit=False,
+57:         autoflush=False,
+58:         expire_on_commit=False,
+59:         bind=test_engine,
+60:     )
+61: 
+62:     db = TestSessionLocal()
+63: 
+64:     try:
+65:         yield db
+66:     finally:
+67:         db.close()
+68:         test_engine.dispose()
+69: 
+70: 
+71: @pytest.fixture(scope="function")
+72: def client(db_session):
+73:     def override_get_db():
+74:         yield db_session
+75: 
+76:     app.dependency_overrides[get_db] = override_get_db
+77: 
+78:     with TestClient(app, raise_server_exceptions=False) as test_client:
+79:         yield test_client
+80: 
+81:     app.dependency_overrides.clear()

@@ -1,0 +1,14 @@
+=== AUDITORIA V2 - ETAPA 0 ===
+Data: 2026-12-11T22:55:16+00:00
+
+=== DIRETORIO ===
+/workspaces/est_web_2026_2_turma_a_delta
+
+=== BRANCH ATUAL ===
+develop
+
+=== STATUS GIT ===
+## develop...origin/develop
+?? evidencias/auditoria-v2/
+ERRO: existem alteracoes pendentes.
+Interrompendo para preservar o estado atual.

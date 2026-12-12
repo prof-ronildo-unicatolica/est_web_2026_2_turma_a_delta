@@ -1,0 +1,57 @@
+=== ARQUIVOS DA RAIZ ===
+Nome: '.dockerignore' | Bytes: 315 | Versionado: True | SHA256: 04ec7a11a955522de8430cab053351893bb18f888207e53eace3125e9c26637f
+Nome: '.env' | Bytes: 690 | Versionado: False | SHA256: d73d83c0ef2ea382ec2864894050c05cbe7a73773f53699fa44164b6c0f0d75d
+Nome: '.env.example' | Bytes: 168 | Versionado: True | SHA256: 0b0da865e920e73c95797078e400dd391406b88f2d9d54849bbcfa56af070fad
+Nome: '.gitignore' | Bytes: 815 | Versionado: True | SHA256: 6aff5d615b0843b2e7e5c7b86b8393db11df1e85885041a0f9c7248e20c065ed
+Nome: 'README-COMPLETO.md' | Bytes: 28347 | Versionado: True | SHA256: 3b3f35380b2ed073858b43f86f5a2d5aac3cefcaf45162a71de62b28a6c02d16
+Nome: 'README.md' | Bytes: 2567 | Versionado: True | SHA256: 98dcb971c1f632a4d365638980536a3ceb625680e717cec9d81758e117e2bcf2
+Nome: 'backup_antes_limpeza.sql' | Bytes: 15388 | Versionado: True | SHA256: 7fa4b492f951bbf3fac397dff01cfed6060adc5c8d0cb10b907bc86501327f55
+Nome: 'docker-compose.yml' | Bytes: 8616 | Versionado: True | SHA256: fae9a3da2286f46a4fcffe350b4b058d97a3e063fcc4e26c2a1a4411db85f94f
+Nome: 'her to docker compose"' | Bytes: 989 | Versionado: True | SHA256: 6da66f4813d378bbf89be6fd65c862a80f91b9f9de41c8763da4e39b13f5faae
+Nome: 'package-lock.json' | Bytes: 107 | Versionado: True | SHA256: d27a64294cc9a4b65ac7b5eef09de317b55a074bbcefd25afd3d2d230ccf4947
+Nome: 'sonar-project.properties' | Bytes: 339 | Versionado: True | SHA256: bebc3f8acaca0c76aaefaee47ee4b2f701a0ce2d7efaf18af13e0b51b51eb535
+
+=== IDENTIFICACAO DOS ARQUIVOS SUSPEITOS ===
+'backup_antes_limpeza.sql': existe, 15388 bytes
+Linhas: 551
+CREATE TABLE: 12
+INSERT INTO: 0
+CREATE DATABASE: 0
+'her to docker compose"': existe, 989 bytes
+
+=== CADEIA ALEMBIC ===
+6f6ed07a0a27_cria_tabela_outbox_events.py: revision=None down_revision=None
+a1b2c3d4e5f6_unique_nome_cidade.py: revision=None down_revision=None
+f51c62be188a_criacao_inicial_do_banco.py: revision=None down_revision=None
+f53573a65dc7_impede_sobreposicao_de_reservas.py: revision=None down_revision=None
+
+=== QUANTIDADE DE ROTAS FASTAPI ===
+services/core-service/app/api/v1/auth.py:15: @router.post(
+services/core-service/app/api/v1/auth.py:54: @router.post("/login", response_model=Token)
+services/core-service/app/api/v1/auth.py:70: @router.get("/me", response_model=UsuarioPublic)
+services/core-service/app/api/v1/auth.py:76: @router.get("/admin/verificacao")
+services/core-service/app/api/v1/catalogo.py:39: @router.get("/cidades", response_model=list[CidadeResponseSchema])
+services/core-service/app/api/v1/catalogo.py:44: @router.post(
+services/core-service/app/api/v1/catalogo.py:74: @router.put(
+services/core-service/app/api/v1/catalogo.py:127: @router.delete(
+services/core-service/app/api/v1/catalogo.py:164: @router.get(
+services/core-service/app/api/v1/catalogo.py:172: @router.post(
+services/core-service/app/api/v1/catalogo.py:198: @router.get("/hoteis", response_model=list[HotelResponseSchema])
+services/core-service/app/api/v1/catalogo.py:219: @router.get("/hoteis/{hotel_id}", response_model=HotelResponseSchema)
+services/core-service/app/api/v1/catalogo.py:228: @router.post(
+services/core-service/app/api/v1/catalogo.py:259: @router.put(
+services/core-service/app/api/v1/catalogo.py:290: @router.delete(
+services/core-service/app/api/v1/catalogo.py:307: @router.get(
+services/core-service/app/api/v1/catalogo.py:317: @router.post(
+services/core-service/app/api/v1/health.py:11: @router.get("/health")
+services/core-service/app/api/v1/reservas.py:49: @router.post(
+services/core-service/app/api/v1/reservas.py:217: @router.get(
+services/core-service/app/api/v1/reservas.py:242: @router.get(
+services/core-service/app/api/v1/reservas.py:262: @router.patch(
+
+=== QUANTIDADE DE TESTES ===
+Backend: 7
+Frontend unitários: 3
+Frontend E2E: 10
+
+=== REFERENCIAS A ARQUIVOS SUSPEITOS ===
