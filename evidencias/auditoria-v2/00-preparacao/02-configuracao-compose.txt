@@ -1,0 +1,223 @@
+=== POSTGRESQL ===
+    build:
+      context: ./services/core-service
+      dockerfile: Dockerfile
+
+    container_name: hotel-core-service
+    restart: unless-stopped
+
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+
+      POSTGRES_SERVER: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: hotel_db_dev
+      POSTGRES_PORT: 5432
+
+      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+      MONGODB_DB: hotel_mongo_dev
+
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+
+=== MONGODB E RABBITMQ ===
+22-      test: ["CMD-SHELL", "pg_isready -U postgres -d hotel_db_dev"]
+23-      interval: 10s
+24-      timeout: 5s
+25-      retries: 5
+26-
+27-    networks:
+28-      - bigdata
+29-
+30:  mongodb:
+31-    image: mongo:7.0
+32-    container_name: hotel-mongo
+33-    restart: unless-stopped
+34-
+35-    environment:
+36-      MONGO_INITDB_ROOT_USERNAME: admin
+37:      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Defina MONGO_ROOT_PASSWORD no .env}
+38-
+39-    ports:
+40-      - "27017:27017"
+41-
+42-    volumes:
+43-      - mongo_data:/data/db
+44-
+45-    healthcheck:
+46-      test:
+47-        [
+48-          "CMD",
+49-          "mongosh",
+--
+58-      - bigdata
+59-
+60-  rabbitmq:
+61-    image: rabbitmq:3-management-alpine
+62-    container_name: hotel-rabbitmq
+63-    restart: unless-stopped
+64-
+65-    environment:
+66:      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-hotel_app}
+67:      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}
+68-
+69-    ports:
+70-      - "5672:5672"
+71-      - "15672:15672"
+72-
+73-    healthcheck:
+74-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+75-      interval: 10s
+76-      timeout: 5s
+77-      retries: 5
+78-
+79-    networks:
+--
+94-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+95-
+96-      POSTGRES_SERVER: postgres
+97-      POSTGRES_USER: postgres
+98-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+99-      POSTGRES_DB: hotel_db_dev
+100-      POSTGRES_PORT: 5432
+101-
+102:      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+103-      MONGODB_DB: hotel_mongo_dev
+104-
+105:      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+106-
+107-    ports:
+108-      - "8000:8000"
+109-
+110-    depends_on:
+111-      postgres:
+112-        condition: service_healthy
+113:      mongodb:
+114-        condition: service_healthy
+115-      rabbitmq:
+116-        condition: service_healthy
+117-
+118-    command: >
+119-      sh -c "
+120-        poetry run alembic upgrade head &&
+121-        poetry run python -m app.core.seed_mongo &&
+122-        poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000
+123-      "
+124-
+125-    networks:
+--
+139-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+140-
+141-      POSTGRES_SERVER: postgres
+142-      POSTGRES_USER: postgres
+143-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+144-      POSTGRES_DB: hotel_db_dev
+145-      POSTGRES_PORT: 5432
+146-
+147:      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+148-      MONGODB_DB: hotel_mongo_dev
+149-
+150:      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+151-
+152-    depends_on:
+153-      postgres:
+
+=== JWT E CORS ===
+88-
+89-    container_name: hotel-core-service
+90-    restart: unless-stopped
+91-
+92-    environment:
+93:      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+94:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+95-
+96-      POSTGRES_SERVER: postgres
+97-      POSTGRES_USER: postgres
+98-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+99-      POSTGRES_DB: hotel_db_dev
+100-      POSTGRES_PORT: 5432
+101-
+102-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+--
+134-
+135-    container_name: hotel-reservation-worker
+136-    restart: unless-stopped
+137-
+138-    environment:
+139:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+140-
+141-      POSTGRES_SERVER: postgres
+142-      POSTGRES_USER: postgres
+143-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+144-      POSTGRES_DB: hotel_db_dev
+145-      POSTGRES_PORT: 5432
+146-
+147-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+--
+178-
+179-    container_name: hotel-audit-worker
+180-    restart: unless-stopped
+181-
+182-    environment:
+183:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+184-
+185-      POSTGRES_SERVER: postgres
+186-      POSTGRES_USER: postgres
+187-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+188-      POSTGRES_DB: hotel_db_dev
+189-      POSTGRES_PORT: 5432
+190-
+191-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+--
+221-
+222-    container_name: hotel-catalogo-sync-worker
+223-    restart: unless-stopped
+224-
+225-    environment:
+226:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+227-
+228-      POSTGRES_SERVER: postgres
+229-      POSTGRES_USER: postgres
+230-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+231-      POSTGRES_DB: hotel_db_dev
+232-      POSTGRES_PORT: 5432
+233-
+234-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+--
+264-
+265-    container_name: hotel-outbox-publisher
+266-    restart: unless-stopped
+267-
+268-    environment:
+269:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+270-
+271-      POSTGRES_SERVER: postgres
+272-      POSTGRES_USER: postgres
+273-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+274-      POSTGRES_DB: hotel_db_dev
+275-      POSTGRES_PORT: 5432
+276-
+277-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+
+=== ENV ATUAL ===
+.env NAO EXISTE
+
+=== BACKUPS DE ENV ===
+
+=== IGNORE ===
+.gitignore:39:.env	.env
+
+=== BRANCH E STATUS ===
+## chore/auditoria-completa-v2
+?? evidencias/auditoria-v2/

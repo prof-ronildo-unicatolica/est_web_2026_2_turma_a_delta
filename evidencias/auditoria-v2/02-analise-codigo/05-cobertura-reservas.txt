@@ -1,0 +1,174 @@
+=== FUNCOES DAS ROTAS DE RESERVAS ===
+28:def _reserva_ou_404(
+49:@router.post(
+54:async def criar_reserva(
+217:@router.get(
+221:def listar_reservas(
+242:@router.get(
+246:def obter_reserva(
+262:@router.patch(
+266:def cancelar_reserva(
+
+=== TODOS OS TESTES BACKEND ===
+services/core-service/tests/test_reservas.py:70:def test_schema_rejeita_checkout_igual_checkin(quarto):
+services/core-service/tests/test_reservas.py:80:def test_schema_rejeita_checkout_anterior_checkin(quarto):
+services/core-service/tests/test_reservas.py:91:def test_schema_rejeita_quantidade_adultos_invalida(
+services/core-service/tests/test_reservas.py:105:def test_schema_rejeita_quantidade_criancas_negativa(
+services/core-service/tests/test_reservas.py:120:def test_schema_rejeita_quantidade_bebes_negativa(
+services/core-service/tests/test_reservas.py:139:async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
+services/core-service/tests/test_reservas.py:199:async def test_criar_reserva_tarifa_nao_reembolsavel(
+services/core-service/tests/test_reservas.py:250:async def test_criar_reserva_quarto_inexistente(
+services/core-service/tests/test_reservas.py:273:async def test_criar_reserva_excede_limite_de_adultos(
+services/core-service/tests/test_reservas.py:302:async def test_criar_reserva_excede_limite_de_criancas(
+services/core-service/tests/test_reservas.py:331:async def test_criar_reserva_quarto_indisponivel(
+services/core-service/tests/test_reservas.py:366:def test_usuario_nao_consulta_reserva_de_outra_pessoa(
+services/core-service/tests/test_reservas.py:387:def test_administrador_pode_consultar_reserva_alheia(db):
+services/core-service/tests/test_reservas.py:409:def test_listar_reservas_filtra_por_usuario(
+services/core-service/tests/test_reservas.py:428:def test_administrador_pode_listar_reservas(db):
+services/core-service/tests/test_reservas.py:454:def test_cancelar_reserva_atualiza_status(
+services/core-service/tests/test_reservas.py:478:def test_cancelar_reserva_ja_cancelada_nao_repete_commit(
+services/core-service/tests/test_reservas.py:502:def test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa(
+services/core-service/tests/test_reservas.py:526:def test_administrador_pode_cancelar_reserva_alheia(db):
+services/core-service/tests/test_reservas.py:550:def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+services/core-service/tests/test_reservas.py:565:def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+services/core-service/tests/test_reservas.py:580:def test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral(db, usuario):
+services/core-service/tests/test_api.py:11:def test_rota_principal():
+services/core-service/tests/test_api.py:18:def test_documentacao_openapi():
+services/core-service/tests/test_api.py:42:def test_cancelamento_usa_patch():
+services/core-service/tests/test_api.py:55:def test_cadastro_publico_rejeita_campo_administrativo():
+services/core-service/tests/test_hotel_service.py:46:def test_cidade_service_cria_com_nome_e_estado_normalizados(
+services/core-service/tests/test_hotel_service.py:74:def test_cidade_service_rejeita_nome_duplicado(db, monkeypatch):
+services/core-service/tests/test_hotel_service.py:92:def test_cidade_service_lista_cidades(db, monkeypatch):
+services/core-service/tests/test_hotel_service.py:106:def test_hotel_service_cria_hotel_com_comodidades_sem_duplicar(
+services/core-service/tests/test_hotel_service.py:139:def test_hotel_service_cria_hotel_sem_comodidades(db, repositorios):
+services/core-service/tests/test_hotel_service.py:160:def test_hotel_service_rejeita_cidade_inexistente_ao_criar(
+services/core-service/tests/test_hotel_service.py:172:def test_hotel_service_rejeita_comodidade_inexistente(
+services/core-service/tests/test_hotel_service.py:192:def test_validar_comodidades_retorna_quando_lista_vazia(db, repositorios):
+services/core-service/tests/test_hotel_service.py:199:def test_hotel_service_lista_com_filtros(db, repositorios):
+services/core-service/tests/test_hotel_service.py:222:def test_hotel_service_rejeita_filtro_de_estrelas_invalido(
+services/core-service/tests/test_hotel_service.py:233:def test_hotel_service_rejeita_cidade_inexistente_ao_listar(
+services/core-service/tests/test_hotel_service.py:245:def test_hotel_service_obtem_hotel_existente(db, repositorios):
+services/core-service/tests/test_hotel_service.py:255:def test_hotel_service_rejeita_hotel_inexistente(db, repositorios):
+services/core-service/tests/test_hotel_service.py:263:def test_hotel_service_atualiza_hotel(db, repositorios):
+services/core-service/tests/test_hotel_service.py:296:def test_hotel_service_atualizacao_rejeita_cidade_inexistente(
+services/core-service/tests/test_hotel_service.py:315:def test_hotel_service_remove_hotel_sem_quartos(db, repositorios):
+services/core-service/tests/test_hotel_service.py:325:def test_hotel_service_nao_remove_hotel_com_quartos(db, repositorios):
+services/core-service/tests/test_hotel_service.py:335:def test_hotel_para_resposta_converte_relacionamentos():
+services/core-service/tests/test_catalogo_schemas.py:6:def test_hotel_response_exposes_complete_city_and_comodidades():
+services/core-service/tests/test_catalogo_schemas.py:34:def test_hotel_create_accepts_comodidade_ids():
+services/core-service/tests/test_outbox_service.py:32:async def test_publica_evento_pendente(
+services/core-service/tests/test_outbox_service.py:64:async def test_falha_rabbitmq_mantem_evento_pendente(
+services/core-service/tests/test_outbox_service.py:90:async def test_reprocessa_evento_apos_recuperacao_do_rabbitmq(
+services/core-service/tests/test_outbox_service.py:128:async def test_event_id_permanece_igual_nas_tentativas(
+services/core-service/tests/test_catalogo_sync_service.py:78:def test_construir_documento_hotel_com_dados_completos(
+services/core-service/tests/test_catalogo_sync_service.py:114:def test_construir_documento_aceita_hotel_sem_localizacao(
+services/core-service/tests/test_catalogo_sync_service.py:124:def test_construir_documento_ignora_associacao_sem_comodidade(
+services/core-service/tests/test_catalogo_sync_service.py:136:def test_construir_documento_sem_quartos_e_avaliacoes(
+services/core-service/tests/test_catalogo_sync_service.py:149:def test_construir_documento_calcula_media_e_ordena_avaliacoes(
+services/core-service/tests/test_catalogo_sync_service.py:185:def test_carregar_hotel_consulta_com_relacionamentos(
+services/core-service/tests/test_catalogo_sync_service.py:202:def test_carregar_hotel_retorna_none_quando_nao_encontrado(service):
+services/core-service/tests/test_catalogo_sync_service.py:211:def test_sincronizar_hotel_publica_documento_no_catalogo(
+services/core-service/tests/test_catalogo_sync_service.py:236:def test_sincronizar_hotel_rejeita_hotel_inexistente(
+services/core-service/tests/test_catalogo_sync_service.py:253:def test_sincronizar_hotel_aceita_hotel_sem_localizacao(
+services/core-service/tests/test_auth_basico.py:14:def test_hash_e_verify_password():
+services/core-service/tests/test_auth_basico.py:23:def test_create_e_decode_token():
+services/core-service/tests/test_auth_basico.py:32:def test_token_expirado_e_rejeitado():
+
+=== CENARIOS DE CONCORRENCIA, PERSISTENCIA E TRANSACAO ===
+services/core-service/tests/conftest.py:27:    autocommit=False,
+services/core-service/tests/conftest.py:56:        autocommit=False,
+services/core-service/tests/conftest.py:58:        expire_on_commit=False,
+services/core-service/tests/test_reservas.py:47:        data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:48:        data_checkout=date(2027, 5, 13),
+services/core-service/tests/test_reservas.py:60:    session.commit = Mock()
+services/core-service/tests/test_reservas.py:61:    session.refresh = Mock()
+services/core-service/tests/test_reservas.py:62:    session.rollback = Mock()
+services/core-service/tests/test_reservas.py:70:def test_schema_rejeita_checkout_igual_checkin(quarto):
+services/core-service/tests/test_reservas.py:74:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:75:            data_checkout=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:80:def test_schema_rejeita_checkout_anterior_checkin(quarto):
+services/core-service/tests/test_reservas.py:84:            data_checkin=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:85:            data_checkout=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:98:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:99:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:112:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:113:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:127:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:128:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:195:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:196:    db.refresh.assert_called_once_with(resultado)
+services/core-service/tests/test_reservas.py:206:        data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:207:        data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:246:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:268:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:269:    db.refresh.assert_not_called()
+services/core-service/tests/test_reservas.py:298:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:327:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:356:    # Uma reserva conflitante não pode ser persistida.
+services/core-service/tests/test_reservas.py:358:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:359:    db.refresh.assert_not_called()
+services/core-service/tests/test_reservas.py:474:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:475:    db.refresh.assert_called_once_with(reserva)
+services/core-service/tests/test_reservas.py:478:def test_cancelar_reserva_ja_cancelada_nao_repete_commit(
+services/core-service/tests/test_reservas.py:498:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:499:    db.refresh.assert_not_called()
+services/core-service/tests/test_reservas.py:523:    db.commit.assert_not_called()
+services/core-service/tests/test_reservas.py:547:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:562:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:577:    db.commit.assert_called_once()
+services/core-service/tests/test_reservas.py:592:    db.commit.assert_called_once()
+services/core-service/tests/test_outbox_service.py:12:    Cria e persiste um evento pendente na Outbox.
+services/core-service/tests/test_outbox_service.py:26:    outbox_db_session.commit()
+scripts/fase8/08-teste-concorrencia-postgres.py:3:from concurrent.futures import ThreadPoolExecutor
+scripts/fase8/08-teste-concorrencia-postgres.py:27:    nome="Teste Concorrencia 1",
+scripts/fase8/08-teste-concorrencia-postgres.py:32:    nome="Teste Concorrencia 2",
+scripts/fase8/08-teste-concorrencia-postgres.py:58:    db.commit()
+scripts/fase8/08-teste-concorrencia-postgres.py:63:    checkin = date.today() + timedelta(days=120)
+scripts/fase8/08-teste-concorrencia-postgres.py:64:    checkout = checkin + timedelta(days=3)
+scripts/fase8/08-teste-concorrencia-postgres.py:67:    db.rollback()
+scripts/fase8/08-teste-concorrencia-postgres.py:79:        data_checkin=checkin,
+scripts/fase8/08-teste-concorrencia-postgres.py:80:        data_checkout=checkout,
+scripts/fase8/08-teste-concorrencia-postgres.py:91:        sessao.commit()
+scripts/fase8/08-teste-concorrencia-postgres.py:94:        sessao.rollback()
+scripts/fase8/08-teste-concorrencia-postgres.py:125:    print("RESULTADO: TESTE DE CONCORRENCIA APROVADO")
+scripts/fase8/08-teste-concorrencia-postgres.py:137:        limpeza.commit()
+scripts/fase8/08-teste-concorrencia-postgres.py:140:        limpeza.rollback()
+scripts/fase8/09-teste-e2e-workers.py:71:            data_checkin=date.today() + timedelta(days=120),
+scripts/fase8/09-teste-e2e-workers.py:72:            data_checkout=date.today() + timedelta(days=122),
+scripts/fase8/09-teste-e2e-workers.py:76:            early_checkin=False,
+scripts/fase8/09-teste-e2e-workers.py:77:            late_checkout=False,
+scripts/fase8/09-teste-e2e-workers.py:131:        db.commit()
+scripts/fase8/09-teste-e2e-workers.py:234:                db.commit()
+scripts/fase8/09-teste-e2e-workers.py:237:                db.rollback()
+scripts/fase8/09-teste-e2e-workers.py:240:            db.rollback()
+
+=== TESTES DE INTEGRACAO E CONFIGURACAO ===
+services/core-service/tests/__init__.py
+services/core-service/tests/conftest.py
+services/core-service/tests/test_api.py
+services/core-service/tests/test_auth_basico.py
+services/core-service/tests/test_catalogo_schemas.py
+services/core-service/tests/test_catalogo_sync_service.py
+services/core-service/tests/test_hotel_service.py
+services/core-service/tests/test_outbox_service.py
+services/core-service/tests/test_reservas.py
+
+services/core-service/pytest.ini:1:[pytest]
+services/core-service/pytest.ini:2:testpaths = tests
+services/core-service/pytest.ini:4:addopts = -ra --strict-markers
+services/core-service/pyproject.toml:28:pytest = "^9.2.0"
+services/core-service/pyproject.toml:30:pytest-cov = "^7.1.0"
+services/core-service/pyproject.toml:31:pytest-asyncio = "^1.5.0"
+
+=== RESUMO DE CONTAGEM ===
+services/core-service/tests/test_api.py: 4 testes
+services/core-service/tests/test_auth_basico.py: 3 testes
+services/core-service/tests/test_catalogo_schemas.py: 2 testes
+services/core-service/tests/test_catalogo_sync_service.py: 10 testes
+services/core-service/tests/test_hotel_service.py: 18 testes
+services/core-service/tests/test_outbox_service.py: 4 testes
+services/core-service/tests/test_reservas.py: 22 testes
+Total de testes backend encontrados: 63
+
+=== STATUS ===
+?? evidencias/auditoria-v2/

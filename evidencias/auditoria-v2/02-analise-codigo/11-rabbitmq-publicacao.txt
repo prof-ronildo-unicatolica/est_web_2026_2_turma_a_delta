@@ -1,0 +1,505 @@
+=== CONFIGURACAO E PUBLICACAO RABBITMQ ===
+
+import asyncio
+import json
+import logging
+from typing import Any
+
+import aio_pika
+from aio_pika.abc import AbstractRobustConnection
+
+from app.core.config import settings
+
+
+logger = logging.getLogger(__name__)
+
+QUEUE_SOLICITACOES_RESERVA = "solicitacoes-reserva"
+QUEUE_AUDITORIA = "audit.logs"
+QUEUE_SYNC_CATALOGO = "catalogo-sync"
+
+_connection: AbstractRobustConnection | None = None
+_connection_lock = asyncio.Lock()
+
+
+async def _get_connection() -> AbstractRobustConnection:
+    """
+    Retorna uma conexão robusta compartilhada com o RabbitMQ.
+
+    A conexão é reutilizada durante a execução do processo.
+    O connect_robust permite reconexão automática em caso de
+    interrupções temporárias.
+    """
+    global _connection
+
+    async with _connection_lock:
+        if _connection is None or _connection.is_closed:
+            logger.info("Conectando ao RabbitMQ...")
+
+            _connection = await aio_pika.connect_robust(
+                settings.RABBITMQ_URL,
+                client_properties={
+                    "connection_name": "meucheckin-core-service"
+                },
+            )
+
+            logger.info("Conexão RabbitMQ estabelecida.")
+
+        return _connection
+
+
+async def publish_event(
+    queue_name: str,
+    event_data: dict[str, Any],
+) -> None:
+    """
+    Publica um evento de forma persistente em uma fila durável.
+
+    - Reutiliza a conexão robusta.
+    - Declara a fila como durável.
+    - Habilita publisher confirms.
+    - Utiliza mensagem persistente.
+    - Aguarda a confirmação da publicação.
+    - Propaga falhas para que o chamador possa tratá-las.
+    """
+    if not queue_name or not queue_name.strip():
+        raise ValueError("O nome da fila não pode ser vazio.")
+
+    if not isinstance(event_data, dict):
+        raise TypeError("O conteúdo do evento deve ser um dicionário.")
+
+    connection = await _get_connection()
+    channel = None
+
+    try:
+        channel = await connection.channel(
+            publisher_confirms=True,
+            on_return_raises=True,
+        )
+
+        queue = await channel.declare_queue(
+            queue_name,
+            durable=True,
+        )
+
+        body = json.dumps(
+            event_data,
+            ensure_ascii=False,
+            default=str,
+        ).encode("utf-8")
+
+        message = aio_pika.Message(
+            body=body,
+            delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
+            content_type="application/json",
+            content_encoding="utf-8",
+        )
+
+        confirmation = await channel.default_exchange.publish(
+            message,
+            routing_key=queue.name,
+            mandatory=True,
+        )
+
+        if confirmation is False:
+            raise RuntimeError(
+                f"RabbitMQ não confirmou a publicação na fila {queue_name}."
+            )
+
+        logger.info(
+            "Evento publicado e confirmado. Fila: %s",
+            queue_name,
+        )
+
+    except Exception:
+        logger.exception(
+            "Falha ao publicar evento na fila %s.",
+            queue_name,
+        )
+        raise
+
+    finally:
+        if channel is not None and not channel.is_closed:
+            await channel.close()
+
+
+async def close_rabbitmq() -> None:
+    """
+    Encerra a conexão compartilhada com o RabbitMQ.
+
+    Deve ser chamada durante o encerramento controlado
+    da aplicação ou do worker.
+    """
+    global _connection
+
+    async with _connection_lock:
+        if _connection is not None and not _connection.is_closed:
+            await _connection.close()
+            logger.info("Conexão RabbitMQ encerrada.")
+
+        _connection = None
+
+=== SERVICO DE HOTEL ===
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+from app.models.cidade import Cidade
+from app.models.comodidade import Comodidade
+from app.models.hotel import Hotel
+from app.models.outbox_event import OutboxEvent
+from app.repositories.cidade_repository import CidadeRepository
+from app.repositories.hotel_repository import HotelRepository
+
+
+class RegraDeNegocioError(Exception):
+    """Erro de domínio independente do protocolo HTTP."""
+
+
+class CidadeJaExisteError(RegraDeNegocioError):
+    pass
+
+
+class CidadeNaoEncontradaError(RegraDeNegocioError):
+    pass
+
+
+class HotelNaoEncontradoError(RegraDeNegocioError):
+    pass
+
+
+class HotelComQuartosError(RegraDeNegocioError):
+    pass
+
+
+class ComodidadeNaoEncontradaError(RegraDeNegocioError):
+    pass
+
+
+class CidadeService:
+    def __init__(self, db: Session):
+        self.repository = CidadeRepository(db)
+
+    def criar(self, nome: str, estado: str, limite_territorial: dict) -> Cidade:
+        nome = nome.strip()
+        estado = estado.strip().upper()
+        if self.repository.get_by_nome(nome):
+            raise CidadeJaExisteError(f"Ja existe uma cidade chamada '{nome}'.")
+        return self.repository.create(
+            nome=nome,
+            estado=estado,
+            limite_territorial=limite_territorial,
+        )
+
+    def listar(self) -> list[Cidade]:
+        return self.repository.list()
+
+
+class HotelService:
+    def __init__(self, db: Session):
+        self.db = db
+        self.repository = HotelRepository(db)
+        self.cidades = CidadeRepository(db)
+
+    def _validar_comodidades(self, comodidade_ids: list[UUID]) -> None:
+        if not comodidade_ids:
+            return
+        existentes = set(
+            self.db.scalars(
+                select(Comodidade.id).where(Comodidade.id.in_(comodidade_ids))
+            ).all()
+        )
+        faltantes = set(comodidade_ids) - existentes
+        if faltantes:
+            raise ComodidadeNaoEncontradaError(
+                "Uma ou mais comodidades informadas não existem."
+            )
+
+    def _registrar_evento_catalogo(self, hotel_id: UUID, acao: str) -> None:
+        evento = OutboxEvent(
+            event_type=(
+                "HOTEL_CATALOGO_REMOVER"
+                if acao == "delete"
+                else "HOTEL_CATALOGO_ATUALIZAR"
+            ),
+            queue_name=QUEUE_SYNC_CATALOGO,
+            aggregate_type="Hotel",
+            aggregate_id=str(hotel_id),
+            payload={
+                "acao": acao,
+                "hotel_id": str(hotel_id),
+            },
+        )
+        self.db.add(evento)
+
+    def criar(
+        self,
+        nome: str,
+        cidade_id: UUID,
+        categoria_estrelas: int = 3,
+        localizacao: dict | None = None,
+        comodidade_ids: list[UUID] | None = None,
+    ) -> Hotel:
+        nome = nome.strip()
+        if not self.cidades.get_by_id(cidade_id):
+            raise CidadeNaoEncontradaError(
+                f"Não existe cidade com id '{cidade_id}'."
+            )
+
+        ids = list(dict.fromkeys(comodidade_ids or []))
+        self._validar_comodidades(ids)
+
+        try:
+            hotel = self.repository.create(
+                nome,
+                cidade_id,
+                categoria_estrelas,
+                localizacao,
+                ids,
+            )
+            self._registrar_evento_catalogo(hotel.id, "upsert")
+            self.db.commit()
+            return hotel
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def listar_hoteis(
+        self,
+        *,
+        cidade_id: UUID | None = None,
+        estrelas_min: int | None = None,
+        busca: str | None = None,
+    ) -> list[Hotel]:
+        if estrelas_min is not None and not 1 <= estrelas_min <= 5:
+            raise ValueError("estrelas_min deve estar entre 1 e 5")
+        if cidade_id is not None and not self.cidades.get_by_id(cidade_id):
+            raise CidadeNaoEncontradaError(
+                f"Não existe cidade com id '{cidade_id}'."
+            )
+        return self.repository.listar(
+            cidade_id=cidade_id,
+            estrelas_min=estrelas_min,
+            busca=busca,
+        )
+
+    def obter_hotel(self, hotel_id: UUID) -> Hotel:
+        hotel = self.repository.obter(hotel_id)
+        if hotel is None:
+            raise HotelNaoEncontradoError("Hotel não encontrado.")
+        return hotel
+
+    def atualizar(
+        self,
+        hotel_id: UUID,
+        *,
+        nome: str,
+        cidade_id: UUID,
+        categoria_estrelas: int,
+        localizacao: dict | None,
+        comodidade_ids: list[UUID] | None = None,
+    ) -> Hotel:
+        hotel = self.obter_hotel(hotel_id)
+        if not self.cidades.get_by_id(cidade_id):
+            raise CidadeNaoEncontradaError(
+                f"Não existe cidade com id '{cidade_id}'."
+            )
+
+        ids = list(dict.fromkeys(comodidade_ids or []))
+        self._validar_comodidades(ids)
+
+        try:
+            atualizado = self.repository.update(
+                hotel,
+                nome=nome.strip(),
+                cidade_id=cidade_id,
+                categoria_estrelas=categoria_estrelas,
+                localizacao=localizacao,
+                comodidade_ids=ids,
+            )
+            self._registrar_evento_catalogo(atualizado.id, "upsert")
+            self.db.commit()
+            return atualizado
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def remover(self, hotel_id: UUID) -> None:
+        hotel = self.obter_hotel(hotel_id)
+
+        try:
+            if not self.repository.delete(hotel):
+                raise HotelComQuartosError(
+                    "Não é possível remover um hotel que possui quartos cadastrados."
+                )
+
+            self._registrar_evento_catalogo(hotel.id, "delete")
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
+
+def hotel_para_resposta(hotel: Hotel) -> dict:
+    """Converte o modelo ORM em JSON sem esconder campos do relacionamento."""
+    return {
+        "id": hotel.id,
+        "nome": hotel.nome,
+        "cidade_id": hotel.cidade_id,
+        "cidade": {
+            "id": hotel.cidade.id,
+            "nome": hotel.cidade.nome,
+            "estado": hotel.cidade.estado,
+            "limite_territorial": hotel.cidade.limite_territorial,
+        },
+        "categoria_estrelas": hotel.categoria_estrelas,
+        "localizacao": hotel.localizacao,
+        "comodidades": [
+            {"id": item.comodidade.id, "nome": item.comodidade.nome}
+            for item in hotel.comodidades
+        ],
+    }
+
+=== ROTAS DE CATALOGO: EVENTOS ===
+
+    return cidade
+
+
+@router.put(
+    "/admin/cidades/{cidade_id}",
+    response_model=CidadeResponseSchema,
+)
+def atualizar_cidade(
+    cidade_id: UUID,
+    payload: CidadeCreateSchema,
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(get_current_admin),
+):
+    cidade = db.get(Cidade, cidade_id)
+
+    if cidade is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cidade não encontrada",
+        )
+
+    cidade.nome = payload.nome.strip()
+    cidade.estado = payload.estado.strip().upper()
+    cidade.limite_territorial = payload.limite_territorial
+
+    hotel_ids = db.scalars(
+        select(Hotel.id).where(Hotel.cidade_id == cidade_id)
+    ).all()
+
+    for hotel_id in hotel_ids:
+        db.add(
+            OutboxEvent(
+                event_type="HOTEL_CATALOGO_ATUALIZAR",
+                queue_name=QUEUE_SYNC_CATALOGO,
+                aggregate_type="Hotel",
+                aggregate_id=str(hotel_id),
+                payload={
+                    "acao": "upsert",
+                    "hotel_id": str(hotel_id),
+                },
+            )
+        )
+
+    try:
+        db.commit()
+        db.refresh(cidade)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cidade já cadastrada",
+        )
+
+    return cidade
+
+
+@router.delete(
+    "/admin/cidades/{cidade_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+
+
+@router.post(
+    "/admin/quartos",
+    response_model=QuartoResponseSchema,
+    status_code=status.HTTP_201_CREATED,
+)
+def criar_quarto(
+    payload: QuartoCreateSchema,
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(get_current_admin),
+):
+    hotel = db.scalar(
+        select(Hotel).where(Hotel.id == payload.hotel_id)
+    )
+
+    if hotel is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Hotel não encontrado",
+        )
+
+    quarto = Quarto(
+        hotel_id=payload.hotel_id,
+        numero=payload.numero.strip(),
+        tipo=payload.tipo.strip(),
+        preco_diaria=payload.preco_diaria,
+        max_adultos=payload.max_adultos,
+        max_criancas=payload.max_criancas,
+    )
+    db.add(quarto)
+    db.add(
+        OutboxEvent(
+            event_type="HOTEL_CATALOGO_ATUALIZAR",
+            queue_name=QUEUE_SYNC_CATALOGO,
+            aggregate_type="Hotel",
+            aggregate_id=str(hotel.id),
+            payload={
+                "acao": "upsert",
+                "hotel_id": str(hotel.id),
+            },
+        )
+    )
+
+    try:
+        db.commit()
+        db.refresh(quarto)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Número de quarto já cadastrado para este hotel",
+        )
+
+    return quarto
+=== TESTES E REFERENCIAS A WORKERS ===
+services/core-service/tests/conftest.py
+services/core-service/tests/test_reservas.py
+services/core-service/tests/test_api.py
+services/core-service/tests/test_hotel_service.py
+services/core-service/tests/test_catalogo_schemas.py
+services/core-service/tests/__init__.py
+services/core-service/tests/test_outbox_service.py
+services/core-service/tests/test_catalogo_sync_service.py
+services/core-service/tests/test_auth_basico.py
+services/core-service/tests/test_reservas.py:170:    # A confirmação é responsabilidade do worker.
+services/core-service/tests/test_outbox_service.py:45:        "publish_event",
+services/core-service/tests/test_outbox_service.py:75:        "publish_event",
+services/core-service/tests/test_outbox_service.py:105:        "publish_event",
+services/core-service/tests/test_outbox_service.py:145:        "publish_event",
+services/core-service/app/core/rabbitmq.py:49:async def publish_event(
+services/core-service/app/core/rabbitmq.py:58:    - Habilita publisher confirms.
+services/core-service/app/core/rabbitmq.py:60:    - Aguarda a confirmação da publicação.
+services/core-service/app/core/rabbitmq.py:74:            publisher_confirms=True,
+services/core-service/app/core/rabbitmq.py:80:            durable=True,
+services/core-service/app/core/rabbitmq.py:91:            delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
+services/core-service/app/core/rabbitmq.py:96:        confirmation = await channel.default_exchange.publish(
+services/core-service/app/core/rabbitmq.py:102:        if confirmation is False:
+services/core-service/app/core/rabbitmq.py:104:                f"RabbitMQ não confirmou a publicação na fila {queue_name}."
+services/core-service/app/core/rabbitmq.py:108:            "Evento publicado e confirmado. Fila: %s",

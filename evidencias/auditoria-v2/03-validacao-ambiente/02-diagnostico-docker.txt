@@ -1,0 +1,29 @@
+=== SERVIÇOS DEFINIDOS NO COMPOSE ===
+mongodb
+postgres
+rabbitmq
+catalogo-sync-worker
+core-service
+outbox-publisher
+audit-worker
+frontend
+reservation-worker
+
+=== PROJETOS DOCKER COMPOSE ===
+NAME                STATUS              CONFIG FILES
+
+=== CONTAINERS EXISTENTES ===
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+=== IMAGENS DO PROJETO ===
+CONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+
+=== ESTADO DO DOCKER ===
+Servidor: 29.9.2-2 | Containers: 0 | Em execução: 0 | Imagens: 0
+
+=== ESPAÇO EM DISCO ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop4       32G   12G   19G  39% /workspaces
+
+=== VOLUMES DO PROJETO ===
+DRIVER    VOLUME NAME

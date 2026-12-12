@@ -1,0 +1,148 @@
+=== IDENTIFICACAO EXATA DOS ARQUIVOS DA RAIZ ===
+FILE '.dockerignore'
+FILE '.env'
+FILE '.env.example'
+DIR  '.git'
+FILE '.gitignore'
+FILE 'README-COMPLETO.md'
+FILE 'README.md'
+FILE 'backup_antes_limpeza.sql'
+DIR  'backup_migrations'
+FILE 'docker-compose.yml'
+DIR  'evidencias'
+DIR  'frontend'
+FILE 'her to docker compose"'
+FILE 'package-lock.json'
+DIR  'scripts'
+DIR  'services'
+FILE 'sonar-project.properties'
+
+=== TAMANHO DOS ARQUIVOS SUSPEITOS ===
+backup_antes_limpeza.sql | 15388 bytes
+backup_antes_limpeza.sql: ASCII text
+SQL: primeiras instruções sem dados literais
+30:CREATE TABLE public.alembic_version (
+35:ALTER TABLE public.alembic_version OWNER TO postgres;
+41:CREATE TABLE public.avaliacoes (
+53:ALTER TABLE public.avaliacoes OWNER TO postgres;
+59:CREATE TABLE public.cidades (
+67:ALTER TABLE public.cidades OWNER TO postgres;
+73:CREATE TABLE public.comodidades (
+79:ALTER TABLE public.comodidades OWNER TO postgres;
+85:CREATE TABLE public.hoteis (
+95:ALTER TABLE public.hoteis OWNER TO postgres;
+101:CREATE TABLE public.hotel_comodidades (
+107:ALTER TABLE public.hotel_comodidades OWNER TO postgres;
+113:CREATE TABLE public.quartos (
+127:ALTER TABLE public.quartos OWNER TO postgres;
+133:CREATE TABLE public.reserva_servicos (
+
+=== ROTAS FASTAPI E AUTENTICACAO ===
+services/core-service/app/api/v1/reservas.py:49:@router.post(
+services/core-service/app/api/v1/reservas.py:57:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:217:@router.get(
+services/core-service/app/api/v1/reservas.py:223:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:242:@router.get(
+services/core-service/app/api/v1/reservas.py:249:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:262:@router.patch(
+services/core-service/app/api/v1/reservas.py:269:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/catalogo.py:39:@router.get("/cidades", response_model=list[CidadeResponseSchema])
+services/core-service/app/api/v1/catalogo.py:44:@router.post(
+services/core-service/app/api/v1/catalogo.py:52:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:74:@router.put(
+services/core-service/app/api/v1/catalogo.py:82:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:127:@router.delete(
+services/core-service/app/api/v1/catalogo.py:134:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:164:@router.get(
+services/core-service/app/api/v1/catalogo.py:172:@router.post(
+services/core-service/app/api/v1/catalogo.py:180:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:198:@router.get("/hoteis", response_model=list[HotelResponseSchema])
+services/core-service/app/api/v1/catalogo.py:219:@router.get("/hoteis/{hotel_id}", response_model=HotelResponseSchema)
+services/core-service/app/api/v1/catalogo.py:228:@router.post(
+services/core-service/app/api/v1/catalogo.py:236:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:259:@router.put(
+services/core-service/app/api/v1/catalogo.py:267:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:290:@router.delete(
+services/core-service/app/api/v1/catalogo.py:297:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:307:@router.get(
+services/core-service/app/api/v1/catalogo.py:317:@router.post(
+services/core-service/app/api/v1/catalogo.py:325:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/auth.py:15:@router.post(
+services/core-service/app/api/v1/auth.py:54:@router.post("/login", response_model=Token)
+services/core-service/app/api/v1/auth.py:70:@router.get("/me", response_model=UsuarioPublic)
+services/core-service/app/api/v1/auth.py:71:def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+services/core-service/app/api/v1/auth.py:76:@router.get("/admin/verificacao")
+services/core-service/app/api/v1/auth.py:77:def somente_admin(admin: Usuario = Depends(get_current_admin)):
+services/core-service/app/api/v1/health.py:11:@router.get("/health")
+services/core-service/app/api/deps.py:52:    usuario: Usuario = Depends(get_current_user),
+services/core-service/app/main.py:68:@app.get("/")
+
+=== ROTAS FRONTEND ===
+frontend/src/auth/RequireAuth.jsx:2:import { Redirect } from '../router/Router'
+frontend/src/auth/RequireAuth.jsx:8:export default function RequireAuth({ admin = false, children }) {
+frontend/src/pages/HomePage.jsx:2:import { Link } from '../router/Router'
+frontend/src/pages/admin/AdminHome.jsx:4:import { Link } from '../../router/Router'
+frontend/src/pages/admin/AdminLayout.jsx:1:import { NavLink } from '../../router/Router'
+frontend/src/pages/LoginPage.jsx:3:import { Link, Redirect } from '../router/Router'
+frontend/src/pages/CheckoutPage.jsx:5:import { Link } from '../router/Router'
+frontend/src/pages/NotFound.jsx:1:import { Link } from '../router/Router'
+frontend/src/pages/MinhasReservasPage.jsx:4:import { Link } from '../router/Router'
+frontend/src/pages/AdminArea.jsx:1:import { Routes } from '../router/Router'
+frontend/src/pages/AdminArea.jsx:17:      <Routes routes={ROTAS_ADMIN} fallback={<NotFound />} />
+frontend/src/pages/Forbidden.jsx:1:import { Link } from '../router/Router'
+frontend/src/pages/HotelDetailPage.jsx:4:import { Link } from '../router/Router'
+frontend/src/pages/ReservaStatusPage.jsx:3:import { Link } from '../router/Router'
+frontend/src/components/Navbar.jsx:2:import { Link, NavLink } from '../router/Router'
+frontend/src/router/Router.jsx:3:import { ParamsContext, RouterContext, matchPath, useLocation, useNavigate } from './hooks'
+frontend/src/router/Router.jsx:11:export function Router({ children }) {
+frontend/src/router/Router.jsx:31:  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>
+frontend/src/router/Router.jsx:35:export function Routes({ routes, fallback = null }) {
+frontend/src/router/hooks.js:3:export const RouterContext = createContext(null)
+frontend/src/router/hooks.js:6:export const useLocation = () => useContext(RouterContext).location
+frontend/src/router/hooks.js:7:export const useNavigate = () => useContext(RouterContext).navigate
+frontend/src/router/hooks.js:12:  const { location, navigate } = useContext(RouterContext)
+frontend/src/App.jsx:1:import { Router, Routes } from './router/Router'
+frontend/src/App.jsx:3:import RequireAuth from './auth/RequireAuth'
+frontend/src/App.jsx:25:  { path: '/checkout', element: <RequireAuth><CheckoutPage /></RequireAuth> },
+frontend/src/App.jsx:26:  { path: '/reservas/:id', element: <RequireAuth><ReservaStatusPage /></RequireAuth> },
+frontend/src/App.jsx:27:  { path: '/minhas-reservas', element: <RequireAuth><MinhasReservasPage /></RequireAuth> },
+frontend/src/App.jsx:28:  { path: '/admin/*', element: <RequireAuth admin><AdminArea /></RequireAuth> },
+frontend/src/App.jsx:33:    <Router>
+frontend/src/App.jsx:38:            <Routes routes={ROTAS} fallback={<NotFound />} />
+frontend/src/App.jsx:43:    </Router>
+
+=== TESTES E2E ===
+administracao.spec.js
+cadastro.spec.js
+cancelamento.spec.js
+checkout.spec.js
+consulta.spec.js
+detalhes.spec.js
+filtros.spec.js
+login.spec.js
+pesquisa.spec.js
+reserva.spec.js
+Total E2E: 10
+
+=== MIGRACOES E REVISOES ===
+services/core-service/alembic/env.py
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py
+
+=== CONFIGURACOES E SCRIPTS REFERENCIADOS ===
+./.dockerignore
+./frontend/.dockerignore
+./frontend/Dockerfile
+./frontend/eslint.config.js
+./frontend/nginx.conf
+./frontend/package.json
+./frontend/playwright.config.js
+./services/core-service/.dockerignore
+./services/core-service/Dockerfile
+./services/core-service/pyproject.toml
+
+=== STATUS GIT ===
+## chore/auditoria-completa-v2
+?? evidencias/auditoria-v2/

@@ -1,0 +1,431 @@
+=== MIDDLEWARE E CONFIGURAÇÃO DA API ===
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.auth import router as auth_router
+from app.api.v1.catalogo import router as catalogo_router
+from app.api.v1.health import router as health_router
+from app.api.v1.reservas import router as reservas_router
+from app.core.config import settings
+from app.core.database import get_mongo_db
+from app.core.mongo import create_indexes, mongo_client
+from app.core.seed_catalogo import seed_catalogo
+from app.core.seed_mongo import seed_mongo_users
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mongo_db = get_mongo_db()
+    await create_indexes()
+    await seed_mongo_users(mongo_db)
+    seed_catalogo()
+    yield
+    mongo_client.close()
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origem.strip()
+        for origem in settings.CORS_ORIGINS.split(",")
+        if origem.strip()
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(
+    health_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    auth_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    catalogo_router,
+    prefix=settings.API_V1_STR,
+)
+
+app.include_router(
+    reservas_router,
+    prefix=settings.API_V1_STR,
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "message": "Bem-vindo ao Core Service do Sistema de Reservas!"
+    }
+=== CONFIGURAÇÕES DE SEGURANÇA ===
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        case_sensitive=True,
+        env_file=".env",
+        extra="ignore",
+    )
+
+    PROJECT_NAME: str = "Sistema de Reservas - Core Service"
+    API_V1_STR: str = "/api/v1"
+
+    CORS_ORIGINS: str = "http://localhost:5173"
+    # PostgreSQL
+    POSTGRES_SERVER: str = "postgres"
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str = "hotel_db_dev"
+    POSTGRES_PORT: int = 5432
+
+    # JWT
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 60
+
+    # MongoDB
+    MONGODB_URL: str
+    MONGODB_DB: str = "hotel_mongo_dev"
+
+    # RabbitMQ
+    RABBITMQ_URL: str
+
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        return URL.create(
+            drivername="postgresql+psycopg2",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_SERVER,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        ).render_as_string(hide_password=False)
+
+
+settings = Settings()
+=== AUTENTICAÇÃO E JWT ===
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin, get_current_user
+from app.core.database import get_db
+from app.core.security import create_access_token, hash_password, verify_password
+from app.models.usuario import Usuario
+from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
+
+router = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+
+@router.post(
+    "/register",
+    response_model=UsuarioPublic,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+    """Cadastra um usuário armazenando somente o hash da senha."""
+    email = payload.email.strip().lower()
+
+    existente = db.scalar(select(Usuario).where(Usuario.email == email))
+    if existente:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+
+    usuario = Usuario(
+        nome=payload.nome.strip(),
+        email=payload.email.strip().lower(),
+        senha_hash=hash_password(payload.senha),
+        is_admin=False,  # nunca aceitar privilégio do cadastro público
+    )
+
+
+    db.add(usuario)
+    try:
+        db.commit()
+        db.refresh(usuario)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado",
+        )
+
+    return usuario
+
+
+@router.post("/login", response_model=Token)
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Autentica o usuário e devolve um JWT Bearer."""
+    email = payload.email.strip().lower()
+    usuario = db.scalar(select(Usuario).where(Usuario.email == email))
+
+    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="E-mail ou senha incorretos",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return Token(access_token=create_access_token(str(usuario.id)))
+
+
+@router.get("/me", response_model=UsuarioPublic)
+def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+    """Retorna os dados do usuário autenticado."""
+    return usuario_atual
+
+
+@router.get("/admin/verificacao")
+def somente_admin(admin: Usuario = Depends(get_current_admin)):
+    """Rota protegida para comprovar o RBAC de administrador."""
+    return {
+        "mensagem": f"Acesso administrativo concedido para {admin.nome}",
+        "usuario_id": str(admin.id),
+    }
+
+=== DEPENDÊNCIAS E AUTORIZAÇÃO ===
+from uuid import UUID
+
+import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models.usuario import Usuario
+
+bearer_scheme = HTTPBearer(
+    description="Informe o JWT retornado por POST /api/v1/auth/login.",
+    auto_error=True,
+)
+
+
+def _unauthorized(detail: str = "Token inválido ou expirado") -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Usuario:
+    """Valida o Bearer Token e busca o usuário no PostgreSQL."""
+    token = credentials.credentials
+
+    try:
+        payload = decode_token(token)
+        subject = payload.get("sub")
+        if not subject:
+            raise _unauthorized()
+        user_id = UUID(subject)
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        raise _unauthorized()
+
+    usuario = db.scalar(select(Usuario).where(Usuario.id == user_id))
+
+    if usuario is None:
+        raise _unauthorized("Usuário do token não encontrado")
+
+    return usuario
+
+
+def get_current_admin(
+    usuario: Usuario = Depends(get_current_user),
+) -> Usuario:
+    """Exige que o usuário autenticado tenha is_admin=True."""
+    if not usuario.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso restrito a administradores",
+        )
+    return usuario
+
+=== FUNÇÕES CRIPTOGRÁFICAS ===
+services/core-service/app/models/usuario.py:37:    senha_hash: Mapped[str] = mapped_column(
+services/core-service/app/models/usuario.py:42:    is_admin: Mapped[bool] = mapped_column(
+services/core-service/app/main.py:36:    allow_origins=[
+services/core-service/app/main.py:41:    allow_credentials=True,
+services/core-service/app/core/seed_mongo.py:4:from passlib.context import CryptContext
+services/core-service/app/core/seed_mongo.py:6:pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+services/core-service/app/core/seed_mongo.py:15:            hashed_password = pwd_context.hash("admin123")
+services/core-service/app/core/seed_mongo.py:19:                "password_hash": hashed_password,
+services/core-service/app/core/security.py:4:from passlib.context import CryptContext
+services/core-service/app/core/security.py:8:pwd_context = CryptContext(
+services/core-service/app/core/security.py:14:def hash_password(password: str) -> str:
+services/core-service/app/core/security.py:15:    """Gera um hash bcrypt para armazenamento seguro da senha."""
+services/core-service/app/core/security.py:18:    return pwd_context.hash(password)
+services/core-service/app/core/security.py:21:def verify_password(password: str, password_hash: str) -> bool:
+services/core-service/app/core/security.py:22:    """Verifica uma senha em texto contra seu hash bcrypt."""
+services/core-service/app/core/security.py:23:    if not password or not password_hash:
+services/core-service/app/core/security.py:26:        return pwd_context.verify(password, password_hash)
+services/core-service/app/core/security.py:31:def create_access_token(user_id: str) -> str:
+services/core-service/app/core/security.py:42:    return jwt.encode(
+services/core-service/app/core/security.py:51:    return jwt.decode(
+services/core-service/app/schemas/usuario.py:37:    is_admin: bool
+services/core-service/app/api/v1/reservas.py:38:        not usuario_atual.is_admin
+services/core-service/app/api/v1/reservas.py:234:    if not usuario_atual.is_admin:
+services/core-service/app/api/v1/auth.py:8:from app.core.security import create_access_token, hash_password, verify_password
+services/core-service/app/api/v1/auth.py:21:    """Cadastra um usuário armazenando somente o hash da senha."""
+services/core-service/app/api/v1/auth.py:35:        senha_hash=hash_password(payload.senha),
+services/core-service/app/api/v1/auth.py:36:        is_admin=False,  # nunca aceitar privilégio do cadastro público
+services/core-service/app/api/v1/auth.py:60:    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+services/core-service/app/api/v1/auth.py:67:    return Token(access_token=create_access_token(str(usuario.id)))
+services/core-service/app/api/deps.py:40:    except (jwt.InvalidTokenError, ValueError, TypeError):
+services/core-service/app/api/deps.py:54:    """Exige que o usuário autenticado tenha is_admin=True."""
+services/core-service/app/api/deps.py:55:    if not usuario.is_admin:
+
+=== ROTAS ADMINISTRATIVAS E PROTEÇÃO ===
+services/core-service/app/api/v1/catalogo.py-6-from sqlalchemy.orm import Session
+services/core-service/app/api/v1/catalogo.py-7-
+services/core-service/app/api/v1/catalogo.py:8:from app.api.deps import get_current_admin
+services/core-service/app/api/v1/catalogo.py-9-from app.core.database import get_db
+services/core-service/app/api/v1/catalogo.py-10-from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+--
+services/core-service/app/api/v1/catalogo.py-38-
+services/core-service/app/api/v1/catalogo.py-39-@router.get("/cidades", response_model=list[CidadeResponseSchema])
+services/core-service/app/api/v1/catalogo.py:40:def listar_cidades(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py-41-    return db.scalars(select(Cidade).order_by(Cidade.nome)).all()
+services/core-service/app/api/v1/catalogo.py-42-
+--
+services/core-service/app/api/v1/catalogo.py-49-def criar_cidade(
+services/core-service/app/api/v1/catalogo.py-50-    payload: CidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py:51:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:52:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-53-):
+services/core-service/app/api/v1/catalogo.py-54-    cidade = Cidade(
+--
+services/core-service/app/api/v1/catalogo.py-79-    cidade_id: UUID,
+services/core-service/app/api/v1/catalogo.py-80-    payload: CidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py:81:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:82:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-83-):
+services/core-service/app/api/v1/catalogo.py-84-    cidade = db.get(Cidade, cidade_id)
+--
+services/core-service/app/api/v1/catalogo.py-131-def remover_cidade(
+services/core-service/app/api/v1/catalogo.py-132-    cidade_id: UUID,
+services/core-service/app/api/v1/catalogo.py:133:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:134:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-135-):
+services/core-service/app/api/v1/catalogo.py-136-    cidade = db.scalar(
+--
+services/core-service/app/api/v1/catalogo.py-166-    response_model=list[ComodidadeResponseSchema],
+services/core-service/app/api/v1/catalogo.py-167-)
+services/core-service/app/api/v1/catalogo.py:168:def listar_comodidades(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py-169-    return db.scalars(select(Comodidade).order_by(Comodidade.nome)).all()
+services/core-service/app/api/v1/catalogo.py-170-
+--
+services/core-service/app/api/v1/catalogo.py-177-def criar_comodidade(
+services/core-service/app/api/v1/catalogo.py-178-    payload: ComodidadeCreateSchema,
+services/core-service/app/api/v1/catalogo.py:179:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:180:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-181-):
+services/core-service/app/api/v1/catalogo.py-182-    comodidade = Comodidade(nome=payload.nome.strip())
+--
+services/core-service/app/api/v1/catalogo.py-201-    estrelas_min: int | None = None,
+services/core-service/app/api/v1/catalogo.py-202-    busca: str | None = None,
+services/core-service/app/api/v1/catalogo.py:203:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py-204-):
+services/core-service/app/api/v1/catalogo.py-205-    try:
+--
+services/core-service/app/api/v1/catalogo.py-218-
+services/core-service/app/api/v1/catalogo.py-219-@router.get("/hoteis/{hotel_id}", response_model=HotelResponseSchema)
+services/core-service/app/api/v1/catalogo.py:220:def obter_hotel(hotel_id: UUID, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py-221-    try:
+services/core-service/app/api/v1/catalogo.py-222-        hotel = HotelService(db).obter_hotel(hotel_id)
+--
+services/core-service/app/api/v1/catalogo.py-233-def criar_hotel(
+services/core-service/app/api/v1/catalogo.py-234-    payload: HotelCreateSchema,
+services/core-service/app/api/v1/catalogo.py:235:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:236:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-237-):
+services/core-service/app/api/v1/catalogo.py-238-    try:
+--
+services/core-service/app/api/v1/catalogo.py-264-    hotel_id: UUID,
+services/core-service/app/api/v1/catalogo.py-265-    payload: HotelCreateSchema,
+services/core-service/app/api/v1/catalogo.py:266:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:267:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-268-):
+services/core-service/app/api/v1/catalogo.py-269-    try:
+--
+services/core-service/app/api/v1/catalogo.py-294-def remover_hotel(
+services/core-service/app/api/v1/catalogo.py-295-    hotel_id: UUID,
+services/core-service/app/api/v1/catalogo.py:296:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:297:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-298-):
+services/core-service/app/api/v1/catalogo.py-299-    try:
+--
+services/core-service/app/api/v1/catalogo.py-309-    response_model=list[QuartoResponseSchema],
+services/core-service/app/api/v1/catalogo.py-310-)
+services/core-service/app/api/v1/catalogo.py:311:def listar_quartos(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py-312-    return db.scalars(
+services/core-service/app/api/v1/catalogo.py-313-        select(Quarto).order_by(Quarto.hotel_id, Quarto.numero)
+--
+services/core-service/app/api/v1/catalogo.py-322-def criar_quarto(
+services/core-service/app/api/v1/catalogo.py-323-    payload: QuartoCreateSchema,
+services/core-service/app/api/v1/catalogo.py:324:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:325:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py-326-):
+services/core-service/app/api/v1/catalogo.py-327-    hotel = db.scalar(
+--
+services/core-service/app/api/v1/reservas.py-8-from sqlalchemy.orm import Session
+services/core-service/app/api/v1/reservas.py-9-
+services/core-service/app/api/v1/reservas.py:10:from app.api.deps import get_current_user
+services/core-service/app/api/v1/reservas.py-11-from app.core.database import get_db
+services/core-service/app/api/v1/reservas.py-12-from app.core.rabbitmq import (
+--
+services/core-service/app/api/v1/reservas.py-54-async def criar_reserva(
+services/core-service/app/api/v1/reservas.py-55-    payload: ReservaCreateSchema,
+services/core-service/app/api/v1/reservas.py:56:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:57:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-58-):
+services/core-service/app/api/v1/reservas.py-59-    """
+--
+services/core-service/app/api/v1/reservas.py-220-)
+services/core-service/app/api/v1/reservas.py-221-def listar_reservas(
+services/core-service/app/api/v1/reservas.py:222:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:223:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-224-):
+services/core-service/app/api/v1/reservas.py-225-    """
+--
+services/core-service/app/api/v1/reservas.py-246-def obter_reserva(
+services/core-service/app/api/v1/reservas.py-247-    reserva_id: UUID,
+services/core-service/app/api/v1/reservas.py:248:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:249:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-250-):
+services/core-service/app/api/v1/reservas.py-251-    """
+--
+services/core-service/app/api/v1/reservas.py-266-def cancelar_reserva(
+services/core-service/app/api/v1/reservas.py-267-    reserva_id: UUID,
+services/core-service/app/api/v1/reservas.py:268:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:269:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py-270-):
+services/core-service/app/api/v1/reservas.py-271-    """
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

@@ -1,0 +1,415 @@
+=== BRANCH ===
+chore/auditoria-completa-v2
+
+=== STATUS DO DOCKER ===
+Docker: 29.9.2-2
+
+=== CONTAINERS DO PROJETO ===
+NAME                         IMAGE                                               COMMAND                   SERVICE                CREATED              STATUS                        PORTS
+hotel-audit-worker           est_web_2026_2_turma_a_delta-audit-worker           "poetry run python -…"    audit-worker           About a minute ago   Up 33 seconds                 8000/tcp
+hotel-catalogo-sync-worker   est_web_2026_2_turma_a_delta-catalogo-sync-worker   "poetry run python -…"    catalogo-sync-worker   About a minute ago   Up 32 seconds                 8000/tcp
+hotel-core-service           est_web_2026_2_turma_a_delta-core-service           "sh -c '\n  poetry ru…"   core-service           About a minute ago   Up 49 seconds                 0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-frontend               est_web_2026_2_turma_a_delta-frontend               "/docker-entrypoint.…"    frontend               About a minute ago   Up 49 seconds                 0.0.0.0:5173->8080/tcp, [::]:5173->8080/tcp
+hotel-mongo                  mongo:7.0                                           "docker-entrypoint.s…"    mongodb                About a minute ago   Up About a minute (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+hotel-outbox-publisher       est_web_2026_2_turma_a_delta-outbox-publisher       "poetry run python -…"    outbox-publisher       About a minute ago   Up 48 seconds                 8000/tcp
+hotel-postgres               postgres:18-alpine                                  "docker-entrypoint.s…"    postgres               About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+hotel-rabbitmq               rabbitmq:3-management-alpine                        "docker-entrypoint.s…"    rabbitmq               About a minute ago   Up About a minute (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+hotel-reservation-worker     est_web_2026_2_turma_a_delta-reservation-worker     "poetry run python -…"    reservation-worker     About a minute ago   Up 30 seconds                 8000/tcp
+
+=== ESTADO DOS SERVIÇOS ===
+SERVICE                STATE     <no value>
+audit-worker           running   
+catalogo-sync-worker   running   
+core-service           running   
+frontend               running   
+mongodb                running   healthy
+outbox-publisher       running   
+postgres               running   healthy
+rabbitmq               running   healthy
+reservation-worker     running   
+
+=== ÚLTIMOS LOGS DOS SERVIÇOS ===
+hotel-audit-worker  |   File "<frozen runpy>", line 88, in _run_code
+hotel-audit-worker      |   File "/app/app/workers/audit_worker.py", line 35, in <module>
+hotel-audit-worker      |     asyncio.run(main())
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+hotel-audit-worker      |     return runner.run(main)
+hotel-audit-worker      |            ^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+hotel-audit-worker      |     return self._loop.run_until_complete(task)
+hotel-audit-worker      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+hotel-audit-worker      |     return future.result()
+hotel-audit-worker      |            ^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/app/app/workers/audit_worker.py", line 23, in main
+hotel-audit-worker      |     connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+hotel-audit-worker      |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-audit-worker      |     await connection.connect(timeout=timeout)
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-audit-worker      |     await self.__fail_fast_future
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-audit-worker      |     await Connection.connect(self, self.__connect_timeout)
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-audit-worker      |     self.transport = await UnderlayConnection.connect(
+hotel-audit-worker      |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-audit-worker      |     connection = await cls.make_connection(
+hotel-audit-worker      |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-audit-worker      |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-audit-worker      |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-audit-worker      |     return await fut
+hotel-audit-worker      |            ^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-audit-worker      |     await connection.connect(client_properties or {})
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-audit-worker      |     return await self.create_task(func(self, *args, **kwargs))
+hotel-audit-worker      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |              ^
+hotel-outbox-publisher  | 
+hotel-outbox-publisher  | 
+hotel-outbox-publisher  | The above exception was the direct cause of the following exception:
+hotel-outbox-publisher  | 
+hotel-outbox-publisher  | Traceback (most recent call last):
+hotel-outbox-publisher  |   File "/app/app/workers/outbox_publisher.py", line 22, in run
+hotel-outbox-publisher  |     published = await publish_pending_events(db, batch_size=50)
+hotel-outbox-publisher  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/app/app/services/outbox_service.py", line 41, in publish_pending_events
+hotel-outbox-publisher  |     db.scalars(
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2481, in scalars
+hotel-outbox-publisher  |     return self._execute_internal(
+hotel-outbox-publisher  |            ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2271, in _execute_internal
+hotel-outbox-publisher  |     result: Result[Any] = compile_state_cls.orm_execute_statement(
+hotel-outbox-publisher  |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+hotel-outbox-publisher  |     result = conn.execute(
+hotel-outbox-publisher  |              ^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+hotel-outbox-publisher  |     return meth(
+hotel-outbox-publisher  |            ^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+hotel-outbox-publisher  |     return connection._execute_clauseelement(
+hotel-outbox-publisher  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+hotel-outbox-publisher  |     ret = self._execute_context(
+hotel-outbox-publisher  |           ^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+hotel-outbox-publisher  |     return self._exec_single_context(
+hotel-outbox-publisher  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+hotel-outbox-publisher  |     self._handle_dbapi_exception(
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+hotel-outbox-publisher  |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+hotel-outbox-publisher  |     self.dialect.do_execute(
+hotel-outbox-publisher  |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+hotel-outbox-publisher  |     cursor.execute(statement, parameters)
+hotel-outbox-publisher  | sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "outbox_events" does not exist
+hotel-outbox-publisher  | LINE 2: FROM outbox_events 
+hotel-outbox-publisher  |              ^
+hotel-outbox-publisher  | 
+hotel-outbox-publisher  | [SQL: SELECT outbox_events.id 
+hotel-outbox-publisher  | FROM outbox_events 
+hotel-outbox-publisher  | WHERE outbox_events.published_at IS NULL ORDER BY outbox_events.created_at, outbox_events.id 
+hotel-outbox-publisher  |  LIMIT %(param_1)s]
+hotel-outbox-publisher  | [parameters: {'param_1': 50}]
+hotel-outbox-publisher  | (Background on this error at: https://sqlalche.me/e/20/f405)
+hotel-frontend      | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+hotel-frontend          | /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+hotel-frontend          | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+hotel-frontend          | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+hotel-frontend          | 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
+hotel-frontend          | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+hotel-frontend          | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+hotel-frontend          | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+hotel-frontend          | /docker-entrypoint.sh: Configuration complete; ready for start up
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: using the "epoll" event method
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: nginx/1.27.5
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: built by gcc 14.2.0 (Alpine 14.2.0) 
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: OS: Linux 6.8.0-1070-azure
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:524288
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: start worker processes
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: start worker process 28
+hotel-frontend          | 2026/12/11 23:15:10 [notice] 1#1: start worker process 29
+hotel-postgres          | 2026-12-11 23:14:57.994 UTC [39] WARNING:  no usable system locales were found
+hotel-postgres          | performing post-bootstrap initialization ... ok
+hotel-postgres          | syncing data to disk ... ok
+hotel-postgres          | 
+hotel-postgres          | initdb: warning: enabling "trust" authentication for local connections
+hotel-postgres          | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+hotel-postgres          | 
+hotel-postgres          | Success. You can now start the database server using:
+hotel-postgres          | 
+hotel-postgres          |     pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+hotel-postgres          | 
+hotel-postgres          | waiting for server to start....2026-12-11 23:15:00.832 UTC [45] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+hotel-postgres          | 2026-12-11 23:15:00.834 UTC [45] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+hotel-postgres          | 2026-12-11 23:15:00.852 UTC [51] LOG:  database system was shut down at 2026-12-11 23:14:59 UTC
+hotel-postgres          | 2026-12-11 23:15:00.880 UTC [45] LOG:  database system is ready to accept connections
+hotel-postgres          |  done
+hotel-postgres          | server started
+hotel-postgres          | CREATE DATABASE
+hotel-postgres          | 
+hotel-postgres          | 
+hotel-postgres          | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+hotel-postgres          | 
+hotel-postgres          | waiting for server to shut down....2026-12-11 23:15:01.463 UTC [45] LOG:  received fast shutdown request
+hotel-postgres          | 2026-12-11 23:15:01.469 UTC [45] LOG:  aborting any active transactions
+hotel-postgres          | 2026-12-11 23:15:01.489 UTC [45] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+hotel-postgres          | 2026-12-11 23:15:01.502 UTC [49] LOG:  shutting down
+hotel-postgres          | 2026-12-11 23:15:01.505 UTC [49] LOG:  checkpoint starting: shutdown immediate
+hotel-postgres          | 2026-12-11 23:15:01.751 UTC [49] LOG:  checkpoint complete: wrote 952 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.065 s, sync=0.170 s, total=0.250 s; sync files=303, longest=0.156 s, average=0.001 s; distance=4437 kB, estimate=4437 kB; lsn=0/1BCDBF8, redo lsn=0/1BCDBF8
+hotel-postgres          | 2026-12-11 23:15:01.823 UTC [45] LOG:  database system is shut down
+hotel-postgres          |  done
+hotel-postgres          | server stopped
+hotel-postgres          | 
+hotel-postgres          | PostgreSQL init process complete; ready for start up.
+hotel-postgres          | 
+hotel-postgres          | 2026-12-11 23:15:02.105 UTC [1] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+hotel-postgres          | 2026-12-11 23:15:02.105 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+hotel-postgres          | 2026-12-11 23:15:02.105 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+hotel-postgres          | 2026-12-11 23:15:02.130 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+hotel-postgres          | 2026-12-11 23:15:02.155 UTC [67] LOG:  database system was shut down at 2026-12-11 23:15:01 UTC
+hotel-postgres          | 2026-12-11 23:15:02.192 UTC [1] LOG:  database system is ready to accept connections
+hotel-postgres          | 2026-12-11 23:15:27.447 UTC [92] ERROR:  relation "outbox_events" does not exist at character 31
+hotel-postgres          | 2026-12-11 23:15:27.447 UTC [92] STATEMENT:  SELECT outbox_events.id 
+hotel-postgres          | 	FROM outbox_events 
+hotel-rabbitmq          | 2026-12-11 23:15:08.485958+00:00 [info] <0.630.0> Recovering 0 queues of type rabbit_quorum_queue took 0ms[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.486049+00:00 [info] <0.630.0> Recovering 0 queues of type rabbit_stream_queue took 0ms[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.493066+00:00 [info] <0.254.0> Created user 'hotel_app'[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.498283+00:00 [info] <0.254.0> Successfully set user tags for user 'hotel_app' to [administrator][0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.506776+00:00 [info] <0.254.0> Successfully set permissions for user 'hotel_app' in virtual host '/' to '.*', '.*', '.*'[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.506848+00:00 [info] <0.254.0> Running boot step rabbit_observer_cli defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.506974+00:00 [info] <0.254.0> Running boot step rabbit_looking_glass defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507008+00:00 [info] <0.254.0> Running boot step rabbit_core_metrics_gc defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507163+00:00 [info] <0.254.0> Running boot step background_gc defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507298+00:00 [info] <0.254.0> Running boot step routing_ready defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507324+00:00 [info] <0.254.0> Running boot step pre_flight defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507356+00:00 [info] <0.254.0> Running boot step notify_cluster defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507390+00:00 [info] <0.254.0> Running boot step networking defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507508+00:00 [info] <0.254.0> Running boot step rabbit_quorum_queue_periodic_membership_reconciliation defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507624+00:00 [info] <0.254.0> Running boot step definition_import_worker_pool defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507666+00:00 [info] <0.315.0> Starting worker pool 'definition_import_pool' with 2 processes in it[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507929+00:00 [info] <0.254.0> Running boot step cluster_name defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.507988+00:00 [info] <0.254.0> Initialising internal cluster ID to 'rabbitmq-cluster-id-ymaHM2-eJLWyLhL28nWkOA'[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.514917+00:00 [info] <0.254.0> Running boot step virtual_host_reconciliation defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.517648+00:00 [info] <0.254.0> Running boot step direct_client defined by app rabbit[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.517792+00:00 [info] <0.254.0> Running boot step rabbit_federation_exchange defined by app rabbitmq_federation[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.517986+00:00 [info] <0.254.0> Running boot step rabbit_management_load_definitions defined by app rabbitmq_management[0m
+hotel-rabbitmq          | 2026-12-11 23:15:08.518068+00:00 [info] <0.678.0> Resetting node maintenance status[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0> Deprecated features: `management_metrics_collection`: Feature `management_metrics_collection` is deprecated.[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0> By default, this feature can still be used for now.[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0> Its use will not be permitted by default in a future minor RabbitMQ version and the feature will be removed from a future major RabbitMQ version; actual versions to be determined.[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0> To continue using this feature when it is not permitted by default, set the following parameter in your configuration:[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0>     "deprecated_features.permit.management_metrics_collection = true"[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0> To test RabbitMQ as if the feature was removed, set this in your configuration:[0m
+hotel-rabbitmq          | [38;5;214m2026-12-11 23:15:09.309298+00:00 [warning] <0.707.0>     "deprecated_features.permit.management_metrics_collection = false"[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.603577+00:00 [info] <0.744.0> Management plugin: HTTP (non-TLS) listener started on port 15672[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.603736+00:00 [info] <0.776.0> Statistics database started.[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.603820+00:00 [info] <0.775.0> Starting worker pool 'management_worker_pool' with 3 processes in it[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.645101+00:00 [info] <0.794.0> Prometheus metrics: HTTP (non-TLS) listener started on port 15692[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.645295+00:00 [info] <0.678.0> Ready to start client connection listeners[0m
+hotel-rabbitmq          | 2026-12-11 23:15:31.658081+00:00 [info] <0.838.0> started TCP listener on [::]:5672[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0> Server startup complete; 5 plugins started.[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0>  * rabbitmq_prometheus[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0>  * rabbitmq_federation[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0>  * rabbitmq_management[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0>  * rabbitmq_management_agent[0m
+hotel-rabbitmq          | 2026-12-11 23:15:32.232664+00:00 [info] <0.678.0>  * rabbitmq_web_dispatch[0m
+hotel-rabbitmq          |  completed with 5 plugins.
+hotel-rabbitmq          | 2026-12-11 23:15:32.388374+00:00 [info] <0.9.0> Time to start RabbitMQ: 34590 ms[0m
+hotel-rabbitmq          | 2026-12-11 23:15:36.942923+00:00 [info] <0.843.0> accepting AMQP connection <0.843.0> (172.18.0.5:48510 -> 172.18.0.3:5672)[0m
+hotel-rabbitmq          | 2026-12-11 23:15:36.963364+00:00 [info] <0.843.0> connection <0.843.0> (172.18.0.5:48510 -> 172.18.0.3:5672): user 'hotel_app' authenticated and granted access to vhost '/'[0m
+hotel-rabbitmq          | 2026-12-11 23:15:38.100298+00:00 [info] <0.864.0> accepting AMQP connection <0.864.0> (172.18.0.6:59092 -> 172.18.0.3:5672)[0m
+hotel-rabbitmq          | 2026-12-11 23:15:38.104105+00:00 [info] <0.864.0> connection <0.864.0> (172.18.0.6:59092 -> 172.18.0.3:5672): user 'hotel_app' authenticated and granted access to vhost '/'[0m
+hotel-rabbitmq          | 2026-12-11 23:15:38.874796+00:00 [info] <0.883.0> accepting AMQP connection <0.883.0> (172.18.0.10:39364 -> 172.18.0.3:5672)[0m
+hotel-rabbitmq          | 2026-12-11 23:15:38.878745+00:00 [info] <0.883.0> connection <0.883.0> (172.18.0.10:39364 -> 172.18.0.3:5672): user 'hotel_app' authenticated and granted access to vhost '/'[0m
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-audit-worker      |     return await self.task
+hotel-audit-worker      |            ^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-audit-worker      |     raise e
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-audit-worker      |     reader, writer = await self._transport_factory.create(
+hotel-audit-worker      |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker      |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-audit-worker      |     raise AMQPConnectionError(*e.args) from e
+hotel-audit-worker      | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-audit-worker      | INFO:__main__:Aguardando eventos de auditoria
+hotel-catalogo-sync-worker  |   File "<frozen runpy>", line 88, in _run_code
+hotel-catalogo-sync-worker  |   File "/app/app/workers/sync_catalogo_worker.py", line 69, in <module>
+hotel-catalogo-sync-worker  |     asyncio.run(main())
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+hotel-catalogo-sync-worker  |     return runner.run(main)
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+hotel-catalogo-sync-worker  |     return self._loop.run_until_complete(task)
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+hotel-catalogo-sync-worker  |     return future.result()
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/app/app/workers/sync_catalogo_worker.py", line 51, in main
+hotel-catalogo-sync-worker  |     connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+hotel-catalogo-sync-worker  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-catalogo-sync-worker  |     await connection.connect(timeout=timeout)
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-catalogo-sync-worker  |     await self.__fail_fast_future
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-catalogo-sync-worker  |     await Connection.connect(self, self.__connect_timeout)
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-catalogo-sync-worker  |     self.transport = await UnderlayConnection.connect(
+hotel-catalogo-sync-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-catalogo-sync-worker  |     connection = await cls.make_connection(
+hotel-catalogo-sync-worker  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-catalogo-sync-worker  |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-catalogo-sync-worker  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-catalogo-sync-worker  |     return await fut
+hotel-catalogo-sync-worker  |            ^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-catalogo-sync-worker  |     await connection.connect(client_properties or {})
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-catalogo-sync-worker  |     return await self.create_task(func(self, *args, **kwargs))
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-catalogo-sync-worker  |     return await self.task
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-catalogo-sync-worker  |     raise e
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-catalogo-sync-worker  |     reader, writer = await self._transport_factory.create(
+hotel-catalogo-sync-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-catalogo-sync-worker  |     raise AMQPConnectionError(*e.args) from e
+hotel-catalogo-sync-worker  | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-catalogo-sync-worker  | INFO:__main__:Worker de sincronização de catálogo aguardando mensagens
+hotel-core-service          | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+hotel-core-service          | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+hotel-core-service          | INFO  [alembic.runtime.migration] Running upgrade  -> f51c62be188a, criacao inicial do banco
+hotel-core-service          | INFO  [alembic.runtime.migration] Running upgrade f51c62be188a -> a1b2c3d4e5f6, adiciona unique constraint no nome da cidade
+hotel-core-service          | INFO  [alembic.runtime.migration] Running upgrade a1b2c3d4e5f6 -> f53573a65dc7, impede sobreposicao de reservas
+hotel-core-service          | INFO  [alembic.runtime.migration] Running upgrade f53573a65dc7 -> 6f6ed07a0a27, cria tabela outbox events
+hotel-core-service          | INFO:     Started server process [18]
+hotel-core-service          | INFO:     Waiting for application startup.
+hotel-core-service          | INFO:     Application startup complete.
+hotel-core-service          | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:43.807+00:00"},"s":"I",  "c":"REPL",     "id":7360100, "ctx":"conn16","msg":"Added oplog entry for createIndexes to transaction","attr":{"namespace":"hotel_mongo_dev.$cmd","uuid":{"uuid":{"$uuid":"7526ad49-08ce-4ce1-8937-1beb97d528c9"}},"object":{"createIndexes":"historico_auditoria","v":2,"key":{"reserva_id":1,"timestamp":1},"name":"idx_reserva_id_timestamp"}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:43.814+00:00"},"s":"I",  "c":"INDEX",    "id":20345,   "ctx":"conn16","msg":"Index build: done building","attr":{"buildUUID":null,"collectionUUID":{"uuid":{"$uuid":"7526ad49-08ce-4ce1-8937-1beb97d528c9"}},"namespace":"hotel_mongo_dev.historico_auditoria","index":"_id_","ident":"index-5-7576916073191160400","collectionIdent":"collection-4-7576916073191160400","commitTimestamp":null}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:43.814+00:00"},"s":"I",  "c":"INDEX",    "id":20345,   "ctx":"conn16","msg":"Index build: done building","attr":{"buildUUID":null,"collectionUUID":{"uuid":{"$uuid":"7526ad49-08ce-4ce1-8937-1beb97d528c9"}},"namespace":"hotel_mongo_dev.historico_auditoria","index":"idx_reserva_id_timestamp","ident":"index-6-7576916073191160400","collectionIdent":"collection-4-7576916073191160400","commitTimestamp":null}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:44.101+00:00"},"s":"I",  "c":"STORAGE",  "id":20320,   "ctx":"conn16","msg":"createCollection","attr":{"namespace":"hotel_mongo_dev.users","uuidDisposition":"generated","uuid":{"uuid":{"$uuid":"b1c70181-753d-43a9-a840-383875fd1db5"}},"options":{}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:44.113+00:00"},"s":"I",  "c":"REPL",     "id":7360102, "ctx":"conn16","msg":"Added oplog entry for create to transaction","attr":{"namespace":"hotel_mongo_dev.$cmd","uuid":{"uuid":{"$uuid":"b1c70181-753d-43a9-a840-383875fd1db5"}},"object":{"create":"users","idIndex":{"v":2,"key":{"_id":1},"name":"_id_"}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:44.113+00:00"},"s":"I",  "c":"INDEX",    "id":20345,   "ctx":"conn16","msg":"Index build: done building","attr":{"buildUUID":null,"collectionUUID":{"uuid":{"$uuid":"b1c70181-753d-43a9-a840-383875fd1db5"}},"namespace":"hotel_mongo_dev.users","index":"_id_","ident":"index-8-7576916073191160400","collectionIdent":"collection-7-7576916073191160400","commitTimestamp":null}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.421+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:42608","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"c1a08b47-1906-492c-84db-526d5a38d4fd"}},"connectionId":18,"connectionCount":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.424+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn18","msg":"client metadata","attr":{"remote":"127.0.0.1:42608","client":"conn18","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.425+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn18","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:42608","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.430+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:42616","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"7969aabc-1411-4b49-939c-fbb9a2cca8e4"}},"connectionId":19,"connectionCount":5}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.431+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn19","msg":"client metadata","attr":{"remote":"127.0.0.1:42616","client":"conn19","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.431+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn19","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:42616","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.444+00:00"},"s":"I",  "c":"NETWORK",  "id":6788700, "ctx":"conn19","msg":"Received first command on ingress connection since session start or auth handshake","attr":{"elapsedMillis":13}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.548+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:42632","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"acdc14c5-cc8a-4ea1-a4b3-b70cfac27b83"}},"connectionId":20,"connectionCount":6}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.548+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:42640","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"e05dfac5-22d6-469f-9191-7512233dfa7c"}},"connectionId":21,"connectionCount":7}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.560+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn20","msg":"client metadata","attr":{"remote":"127.0.0.1:42632","client":"conn20","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.561+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn20","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:42632","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.561+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn21","msg":"client metadata","attr":{"remote":"127.0.0.1:42640","client":"conn21","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.563+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn21","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:42640","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.565+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:42654","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"92688541-24ee-4772-9b6d-40b33076c5ee"}},"connectionId":22,"connectionCount":8}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.567+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn22","msg":"client metadata","attr":{"remote":"127.0.0.1:42654","client":"conn22","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.567+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn22","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:42654","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.572+00:00"},"s":"I",  "c":"NETWORK",  "id":6788700, "ctx":"conn22","msg":"Received first command on ingress connection since session start or auth handshake","attr":{"elapsedMillis":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.576+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn21","msg":"Connection ended","attr":{"remote":"127.0.0.1:42640","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"e05dfac5-22d6-469f-9191-7512233dfa7c"}},"connectionId":21,"connectionCount":7}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.577+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn22","msg":"Connection ended","attr":{"remote":"127.0.0.1:42654","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"92688541-24ee-4772-9b6d-40b33076c5ee"}},"connectionId":22,"connectionCount":6}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.577+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn20","msg":"Connection ended","attr":{"remote":"127.0.0.1:42632","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"acdc14c5-cc8a-4ea1-a4b3-b70cfac27b83"}},"connectionId":20,"connectionCount":5}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.577+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn19","msg":"Connection ended","attr":{"remote":"127.0.0.1:42616","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"7969aabc-1411-4b49-939c-fbb9a2cca8e4"}},"connectionId":19,"connectionCount":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:45.577+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn18","msg":"Connection ended","attr":{"remote":"127.0.0.1:42608","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"c1a08b47-1906-492c-84db-526d5a38d4fd"}},"connectionId":18,"connectionCount":3}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.073+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:43176","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"d9a5bdfa-24b3-4705-bce4-061dc7b88134"}},"connectionId":23,"connectionCount":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.076+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn23","msg":"client metadata","attr":{"remote":"127.0.0.1:43176","client":"conn23","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.076+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn23","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:43176","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.080+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:43190","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"3cb15131-8f37-4b4f-9360-6f02630a1859"}},"connectionId":24,"connectionCount":5}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.081+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn24","msg":"client metadata","attr":{"remote":"127.0.0.1:43190","client":"conn24","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.081+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn24","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:43190","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.094+00:00"},"s":"I",  "c":"NETWORK",  "id":6788700, "ctx":"conn24","msg":"Received first command on ingress connection since session start or auth handshake","attr":{"elapsedMillis":13}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.242+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:43202","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"dfabca18-3d6d-418c-830f-4dc103e30946"}},"connectionId":25,"connectionCount":6}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.243+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:43212","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"53764f29-a94d-42ed-9e65-4b09f753fa83"}},"connectionId":26,"connectionCount":7}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.248+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn25","msg":"client metadata","attr":{"remote":"127.0.0.1:43202","client":"conn25","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.248+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn25","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:43202","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.248+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn26","msg":"client metadata","attr":{"remote":"127.0.0.1:43212","client":"conn26","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.248+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn26","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:43212","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.251+00:00"},"s":"I",  "c":"NETWORK",  "id":22943,   "ctx":"listener","msg":"Connection accepted","attr":{"remote":"127.0.0.1:43222","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"2907dc0e-6741-44f9-9ff4-13dea5ed1422"}},"connectionId":27,"connectionCount":8}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.254+00:00"},"s":"I",  "c":"NETWORK",  "id":51800,   "ctx":"conn27","msg":"client metadata","attr":{"remote":"127.0.0.1:43222","client":"conn27","negotiatedCompressors":[],"doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.254+00:00"},"s":"I",  "c":"ACCESS",   "id":10483900,"ctx":"conn27","msg":"Connection not authenticating","attr":{"client":"127.0.0.1:43222","doc":{"application":{"name":"mongosh 2.14.3"},"driver":{"name":"nodejs|mongosh","version":"7.5.0|2.14.3"},"platform":"Node.js v24.22.2, LE","os":{"name":"linux","architecture":"x64","version":"3.10.0-327.22.2.el7.x86_64","type":"Linux"},"env":{"container":{"runtime":"docker"}}}}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.258+00:00"},"s":"I",  "c":"NETWORK",  "id":6788700, "ctx":"conn27","msg":"Received first command on ingress connection since session start or auth handshake","attr":{"elapsedMillis":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.262+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn23","msg":"Connection ended","attr":{"remote":"127.0.0.1:43176","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"d9a5bdfa-24b3-4705-bce4-061dc7b88134"}},"connectionId":23,"connectionCount":7}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.262+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn25","msg":"Connection ended","attr":{"remote":"127.0.0.1:43202","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"dfabca18-3d6d-418c-830f-4dc103e30946"}},"connectionId":25,"connectionCount":6}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.263+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn27","msg":"Connection ended","attr":{"remote":"127.0.0.1:43222","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"2907dc0e-6741-44f9-9ff4-13dea5ed1422"}},"connectionId":27,"connectionCount":5}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.263+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn26","msg":"Connection ended","attr":{"remote":"127.0.0.1:43212","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"53764f29-a94d-42ed-9e65-4b09f753fa83"}},"connectionId":26,"connectionCount":4}}
+hotel-mongo                 | {"t":{"$date":"2026-12-11T23:15:56.264+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn24","msg":"Connection ended","attr":{"remote":"127.0.0.1:43190","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"3cb15131-8f37-4b4f-9360-6f02630a1859"}},"connectionId":24,"connectionCount":3}}
+hotel-reservation-worker    |   File "<frozen runpy>", line 88, in _run_code
+hotel-reservation-worker    |   File "/app/app/workers/reservation_worker.py", line 86, in <module>
+hotel-reservation-worker    |     asyncio.run(main())
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+hotel-postgres              | 	WHERE outbox_events.published_at IS NULL ORDER BY outbox_events.created_at, outbox_events.id 
+hotel-postgres              | 	 LIMIT 50
+hotel-postgres              | 2026-12-11 23:15:32.476 UTC [92] ERROR:  relation "outbox_events" does not exist at character 31
+hotel-postgres              | 2026-12-11 23:15:32.476 UTC [92] STATEMENT:  SELECT outbox_events.id 
+hotel-postgres              | 	FROM outbox_events 
+hotel-postgres              | 	WHERE outbox_events.published_at IS NULL ORDER BY outbox_events.created_at, outbox_events.id 
+hotel-postgres              | 	 LIMIT 50
+hotel-reservation-worker    |     return runner.run(main)
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+hotel-reservation-worker    |     return self._loop.run_until_complete(task)
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+hotel-reservation-worker    |     return future.result()
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/app/app/workers/reservation_worker.py", line 75, in main
+hotel-reservation-worker    |     connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+hotel-reservation-worker    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-reservation-worker    |     await connection.connect(timeout=timeout)
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-reservation-worker    |     await self.__fail_fast_future
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-reservation-worker    |     await Connection.connect(self, self.__connect_timeout)
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-reservation-worker    |     self.transport = await UnderlayConnection.connect(
+hotel-reservation-worker    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-reservation-worker    |     connection = await cls.make_connection(
+hotel-reservation-worker    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-reservation-worker    |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-reservation-worker    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-reservation-worker    |     return await fut
+hotel-reservation-worker    |            ^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-reservation-worker    |     await connection.connect(client_properties or {})
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-reservation-worker    |     return await self.create_task(func(self, *args, **kwargs))
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-reservation-worker    |     return await self.task
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-reservation-worker    |     raise e
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-reservation-worker    |     reader, writer = await self._transport_factory.create(
+hotel-reservation-worker    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-reservation-worker    |     raise AMQPConnectionError(*e.args) from e
+hotel-reservation-worker    | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-reservation-worker    | INFO:__main__:Worker de reservas aguardando mensagens
+
+=== VOLUMES ===
+DRIVER    VOLUME NAME
+local     6d686f5c905d68826ca5305ef8efe591eea405e89c8e0cf35c8c5acd3243aba3
+local     9c85a787a3619deeed84dc950ee959635315bb4f29ebd249259dec16abdc175b
+local     est_web_2026_2_turma_a_delta_mongo_data
+local     est_web_2026_2_turma_a_delta_postgres_data

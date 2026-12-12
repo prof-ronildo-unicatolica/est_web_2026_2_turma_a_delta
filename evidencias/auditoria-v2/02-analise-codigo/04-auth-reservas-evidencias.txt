@@ -1,0 +1,185 @@
+
+=== services/core-service/app/main.py ===
+Total de correspondências: 6
+4: from fastapi.middleware.cors import CORSMiddleware
+35: CORSMiddleware,
+36: allow_origins=[
+41: allow_credentials=True,
+42: allow_methods=["*"],
+43: allow_headers=["*"],
+
+=== services/core-service/app/api/deps.py ===
+Total de correspondências: 11
+4: from fastapi import Depends, HTTPException, status
+19: def _unauthorized(detail: str = "Token inválido ou expirado") -> HTTPException:
+20: return HTTPException(
+27: def get_current_user(
+28: credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+29: db: Session = Depends(get_db),
+51: def get_current_admin(
+52: usuario: Usuario = Depends(get_current_user),
+54: """Exige que o usuário autenticado tenha is_admin=True."""
+55: if not usuario.is_admin:
+56: raise HTTPException(
+
+=== services/core-service/app/core/security.py ===
+Total de correspondências: 19
+3: import jwt
+14: def hash_password(password: str) -> str:
+16: if not password:
+18: return pwd_context.hash(password)
+21: def verify_password(password: str, password_hash: str) -> bool:
+23: if not password or not password_hash:
+26: return pwd_context.verify(password, password_hash)
+31: def create_access_token(user_id: str) -> str:
+32: """Cria um JWT assinado contendo o ID do usuário no claim `sub`."""
+34: expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+39: "exp": expire,
+42: return jwt.encode(
+44: settings.JWT_SECRET_KEY,
+45: algorithm=settings.JWT_ALGORITHM,
+49: def decode_token(token: str) -> dict:
+50: """Valida e decodifica um JWT."""
+51: return jwt.decode(
+53: settings.JWT_SECRET_KEY,
+54: algorithms=[settings.JWT_ALGORITHM],
+
+=== services/core-service/app/api/v1/auth.py ===
+Total de correspondências: 17
+1: from fastapi import APIRouter, Depends, HTTPException, status
+8: from app.core.security import create_access_token, hash_password, verify_password
+15: @router.post(
+20: def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+26: raise HTTPException(
+35: senha_hash=hash_password(payload.senha),
+36: is_admin=False,  # nunca aceitar privilégio do cadastro público
+46: raise HTTPException(
+54: @router.post("/login", response_model=Token)
+55: def login(payload: LoginRequest, db: Session = Depends(get_db)):
+60: if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+61: raise HTTPException(
+67: return Token(access_token=create_access_token(str(usuario.id)))
+70: @router.get("/me", response_model=UsuarioPublic)
+71: def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+76: @router.get("/admin/verificacao")
+77: def somente_admin(admin: Usuario = Depends(get_current_admin)):
+
+=== services/core-service/app/api/v1/reservas.py ===
+Total de correspondências: 30
+28: def _reserva_ou_404(
+49: @router.post(
+54: async def criar_reserva(
+103: Reserva.status != "Cancelada",
+104: Reserva.data_checkin < payload.data_checkout,
+105: Reserva.data_checkout > payload.data_checkin,
+119: payload.data_checkout - payload.data_checkin
+125: data_limite_cancelamento = None
+128: data_limite_cancelamento = (
+129: payload.data_checkin - timedelta(days=2)
+136: data_checkin=payload.data_checkin,
+137: data_checkout=payload.data_checkout,
+141: early_checkin=payload.early_checkin,
+142: late_checkout=payload.late_checkout,
+145: data_limite_cancelamento=data_limite_cancelamento,
+203: db.commit()
+213: db.rollback()
+217: @router.get(
+221: def listar_reservas(
+231: Reserva.data_checkin.desc()
+242: @router.get(
+246: def obter_reserva(
+262: @router.patch(
+266: def cancelar_reserva(
+281: # Evita processar novamente uma reserva já cancelada.
+282: if reserva.status == "Cancelada":
+303: "data_limite_cancelamento",
+322: reserva.status = "Cancelada"
+324: db.commit()
+330: db.rollback()
+
+=== services/core-service/tests/test_api.py ===
+Total de correspondências: 24
+11: def test_rota_principal():
+14: assert response.status_code == 200
+15: assert "message" in response.json()
+18: def test_documentacao_openapi():
+21: assert response.status_code == 200
+25: assert "/api/v1/health" in paths
+26: assert "/api/v1/auth/register" in paths
+27: assert "/api/v1/auth/login" in paths
+28: assert "/api/v1/reservas" in paths
+29: assert "/api/v1/hoteis/{hotel_id}" in paths
+30: assert "/api/v1/admin/cidades" in paths
+31: assert "/api/v1/admin/cidades/{cidade_id}" in paths
+32: assert "/api/v1/admin/hoteis" in paths
+33: assert "/api/v1/admin/hoteis/{hotel_id}" in paths
+35: assert "put" in paths["/api/v1/admin/cidades/{cidade_id}"]
+36: assert "delete" in paths["/api/v1/admin/cidades/{cidade_id}"]
+38: assert "put" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+39: assert "delete" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+42: def test_cancelamento_usa_patch():
+45: assert response.status_code == 200
+51: assert "patch" in rota
+52: assert "post" not in rota
+55: def test_cadastro_publico_rejeita_campo_administrativo():
+61: is_admin=True,
+
+=== services/core-service/tests/test_reservas.py ===
+Total de correspondências: 38
+70: def test_schema_rejeita_checkout_igual_checkin(quarto):
+80: def test_schema_rejeita_checkout_anterior_checkin(quarto):
+91: def test_schema_rejeita_quantidade_adultos_invalida(
+105: def test_schema_rejeita_quantidade_criancas_negativa(
+120: def test_schema_rejeita_quantidade_bebes_negativa(
+165: assert resultado.data_limite_cancelamento == date(2027, 5, 8)
+167: assert resultado.valor_multa_cancelamento == 0
+171: assert resultado.status == "Pendente"
+192: assert eventos[1].payload["detalhes"]["status"] == "Pendente"
+224: assert resultado.data_limite_cancelamento is None
+226: assert resultado.status == "Pendente"
+244: assert eventos[1].payload["detalhes"]["status"] == "Pendente"
+264: assert erro.value.status_code == 404
+294: assert erro.value.status_code == 422
+323: assert erro.value.status_code == 422
+353: assert erro.value.status_code == 409
+366: def test_usuario_nao_consulta_reserva_de_outra_pessoa(
+384: assert erro.value.status_code == 404
+387: def test_administrador_pode_consultar_reserva_alheia(db):
+409: def test_listar_reservas_filtra_por_usuario(
+428: def test_administrador_pode_listar_reservas(db):
+454: def test_cancelar_reserva_atualiza_status(
+472: assert resultado.status == "Cancelada"
+478: def test_cancelar_reserva_ja_cancelada_nao_repete_commit(
+496: assert resultado.status == "Cancelada"
+502: def test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa(
+521: assert erro.value.status_code == 404
+526: def test_administrador_pode_cancelar_reserva_alheia(db):
+546: assert resultado.status == "Cancelada"
+550: def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+560: assert resultado.status == "Cancelada"
+561: assert resultado.valor_multa_cancelamento == Decimal("0.00")
+565: def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+575: assert resultado.status == "Cancelada"
+576: assert resultado.valor_multa_cancelamento == Decimal("450.00")
+... mais 3 correspondências omitidas
+
+=== TESTES DE RESERVAS: NOMES COMPLETOS ===
+70:def test_schema_rejeita_checkout_igual_checkin(quarto):
+80:def test_schema_rejeita_checkout_anterior_checkin(quarto):
+91:def test_schema_rejeita_quantidade_adultos_invalida(
+105:def test_schema_rejeita_quantidade_criancas_negativa(
+120:def test_schema_rejeita_quantidade_bebes_negativa(
+366:def test_usuario_nao_consulta_reserva_de_outra_pessoa(
+387:def test_administrador_pode_consultar_reserva_alheia(db):
+409:def test_listar_reservas_filtra_por_usuario(
+428:def test_administrador_pode_listar_reservas(db):
+454:def test_cancelar_reserva_atualiza_status(
+478:def test_cancelar_reserva_ja_cancelada_nao_repete_commit(
+502:def test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa(
+526:def test_administrador_pode_cancelar_reserva_alheia(db):
+550:def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+565:def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+580:def test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral(db, usuario):
+
+=== STATUS ===
+?? evidencias/auditoria-v2/

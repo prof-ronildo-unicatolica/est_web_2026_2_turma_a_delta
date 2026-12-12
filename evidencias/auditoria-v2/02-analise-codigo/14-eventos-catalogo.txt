@@ -1,0 +1,155 @@
+=== PUBLICAÇÃO DE EVENTOS DE SINCRONIZAÇÃO ===
+services/core-service/app/core/rabbitmq.py-13-logger = logging.getLogger(__name__)
+services/core-service/app/core/rabbitmq.py-14-
+services/core-service/app/core/rabbitmq.py-15-QUEUE_SOLICITACOES_RESERVA = "solicitacoes-reserva"
+services/core-service/app/core/rabbitmq.py-16-QUEUE_AUDITORIA = "audit.logs"
+services/core-service/app/core/rabbitmq.py:17:QUEUE_SYNC_CATALOGO = "catalogo-sync"
+services/core-service/app/core/rabbitmq.py-18-
+services/core-service/app/core/rabbitmq.py-19-_connection: AbstractRobustConnection | None = None
+services/core-service/app/core/rabbitmq.py-20-_connection_lock = asyncio.Lock()
+services/core-service/app/core/rabbitmq.py-21-
+--
+services/core-service/app/services/hotel_service.py-2-
+services/core-service/app/services/hotel_service.py-3-from sqlalchemy import select
+services/core-service/app/services/hotel_service.py-4-from sqlalchemy.orm import Session
+services/core-service/app/services/hotel_service.py-5-
+services/core-service/app/services/hotel_service.py:6:from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+services/core-service/app/services/hotel_service.py-7-from app.models.cidade import Cidade
+services/core-service/app/services/hotel_service.py-8-from app.models.comodidade import Comodidade
+services/core-service/app/services/hotel_service.py-9-from app.models.hotel import Hotel
+services/core-service/app/services/hotel_service.py-10-from app.models.outbox_event import OutboxEvent
+--
+services/core-service/app/services/hotel_service.py-78-    def _registrar_evento_catalogo(self, hotel_id: UUID, acao: str) -> None:
+services/core-service/app/services/hotel_service.py-79-        evento = OutboxEvent(
+services/core-service/app/services/hotel_service.py-80-            event_type=(
+services/core-service/app/services/hotel_service.py-81-                "HOTEL_CATALOGO_REMOVER"
+services/core-service/app/services/hotel_service.py:82:                if acao == "delete"
+services/core-service/app/services/hotel_service.py-83-                else "HOTEL_CATALOGO_ATUALIZAR"
+services/core-service/app/services/hotel_service.py-84-            ),
+services/core-service/app/services/hotel_service.py:85:            queue_name=QUEUE_SYNC_CATALOGO,
+services/core-service/app/services/hotel_service.py-86-            aggregate_type="Hotel",
+services/core-service/app/services/hotel_service.py-87-            aggregate_id=str(hotel_id),
+services/core-service/app/services/hotel_service.py-88-            payload={
+services/core-service/app/services/hotel_service.py-89-                "acao": acao,
+--
+services/core-service/app/workers/sync_catalogo_worker.py-7-
+services/core-service/app/workers/sync_catalogo_worker.py-8-from app.core.config import settings
+services/core-service/app/workers/sync_catalogo_worker.py-9-from app.core.database import SessionLocal
+services/core-service/app/workers/sync_catalogo_worker.py-10-from app.core.mongo import mongo_client, mongo_db
+services/core-service/app/workers/sync_catalogo_worker.py:11:from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+services/core-service/app/workers/sync_catalogo_worker.py-12-from app.repositories.mongo.catalogo_repository import CatalogoRepository
+services/core-service/app/workers/sync_catalogo_worker.py-13-from app.services.catalogo_sync_service import CatalogoSyncService
+services/core-service/app/workers/sync_catalogo_worker.py-14-
+services/core-service/app/workers/sync_catalogo_worker.py-15-logging.basicConfig(level=logging.INFO)
+--
+services/core-service/app/workers/sync_catalogo_worker.py-21-        data = json.loads(message.body.decode("utf-8"))
+services/core-service/app/workers/sync_catalogo_worker.py-22-        acao = data["acao"]
+services/core-service/app/workers/sync_catalogo_worker.py-23-        hotel_id = str(UUID(data["hotel_id"]))
+services/core-service/app/workers/sync_catalogo_worker.py-24-
+services/core-service/app/workers/sync_catalogo_worker.py:25:        if acao not in {"upsert", "delete"}:
+services/core-service/app/workers/sync_catalogo_worker.py-26-            raise ValueError(f"Ação inválida: {acao}")
+services/core-service/app/workers/sync_catalogo_worker.py-27-
+services/core-service/app/workers/sync_catalogo_worker.py-28-    except (ValueError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+services/core-service/app/workers/sync_catalogo_worker.py-29-        logger.error("Mensagem inválida na fila de catálogo: %s", exc)
+--
+services/core-service/app/workers/sync_catalogo_worker.py-32-
+services/core-service/app/workers/sync_catalogo_worker.py-33-    async with message.process(requeue=True):
+services/core-service/app/workers/sync_catalogo_worker.py-34-        repository = CatalogoRepository(mongo_db)
+services/core-service/app/workers/sync_catalogo_worker.py-35-
+services/core-service/app/workers/sync_catalogo_worker.py:36:        if acao == "delete":
+services/core-service/app/workers/sync_catalogo_worker.py-37-            await repository.delete_hotel(hotel_id)
+services/core-service/app/workers/sync_catalogo_worker.py-38-            logger.info("Hotel %s removido do catálogo MongoDB", hotel_id)
+services/core-service/app/workers/sync_catalogo_worker.py-39-            return
+services/core-service/app/workers/sync_catalogo_worker.py-40-
+--
+services/core-service/app/workers/sync_catalogo_worker.py-54-        channel = await connection.channel()
+services/core-service/app/workers/sync_catalogo_worker.py-55-        await channel.set_qos(prefetch_count=1)
+services/core-service/app/workers/sync_catalogo_worker.py-56-
+services/core-service/app/workers/sync_catalogo_worker.py-57-        queue = await channel.declare_queue(
+services/core-service/app/workers/sync_catalogo_worker.py:58:            QUEUE_SYNC_CATALOGO,
+services/core-service/app/workers/sync_catalogo_worker.py-59-            durable=True,
+services/core-service/app/workers/sync_catalogo_worker.py-60-        )
+services/core-service/app/workers/sync_catalogo_worker.py-61-
+services/core-service/app/workers/sync_catalogo_worker.py-62-        await queue.consume(process_message)
+--
+services/core-service/app/api/v1/catalogo.py-6-from sqlalchemy.orm import Session
+services/core-service/app/api/v1/catalogo.py-7-
+services/core-service/app/api/v1/catalogo.py-8-from app.api.deps import get_current_admin
+services/core-service/app/api/v1/catalogo.py-9-from app.core.database import get_db
+services/core-service/app/api/v1/catalogo.py:10:from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+services/core-service/app/api/v1/catalogo.py-11-from app.models.outbox_event import OutboxEvent
+services/core-service/app/api/v1/catalogo.py-12-from app.models.cidade import Cidade
+services/core-service/app/api/v1/catalogo.py-13-from app.models.comodidade import Comodidade
+services/core-service/app/api/v1/catalogo.py-14-from app.models.hotel import Hotel
+--
+services/core-service/app/api/v1/catalogo.py-100-    for hotel_id in hotel_ids:
+services/core-service/app/api/v1/catalogo.py-101-        db.add(
+services/core-service/app/api/v1/catalogo.py-102-            OutboxEvent(
+services/core-service/app/api/v1/catalogo.py-103-                event_type="HOTEL_CATALOGO_ATUALIZAR",
+services/core-service/app/api/v1/catalogo.py:104:                queue_name=QUEUE_SYNC_CATALOGO,
+services/core-service/app/api/v1/catalogo.py-105-                aggregate_type="Hotel",
+services/core-service/app/api/v1/catalogo.py-106-                aggregate_id=str(hotel_id),
+services/core-service/app/api/v1/catalogo.py-107-                payload={
+services/core-service/app/api/v1/catalogo.py:108:                    "acao": "upsert",
+services/core-service/app/api/v1/catalogo.py-109-                    "hotel_id": str(hotel_id),
+services/core-service/app/api/v1/catalogo.py-110-                },
+services/core-service/app/api/v1/catalogo.py-111-            )
+services/core-service/app/api/v1/catalogo.py-112-        )
+--
+services/core-service/app/api/v1/catalogo.py-345-    db.add(quarto)
+services/core-service/app/api/v1/catalogo.py-346-    db.add(
+services/core-service/app/api/v1/catalogo.py-347-        OutboxEvent(
+services/core-service/app/api/v1/catalogo.py-348-            event_type="HOTEL_CATALOGO_ATUALIZAR",
+services/core-service/app/api/v1/catalogo.py:349:            queue_name=QUEUE_SYNC_CATALOGO,
+services/core-service/app/api/v1/catalogo.py-350-            aggregate_type="Hotel",
+services/core-service/app/api/v1/catalogo.py-351-            aggregate_id=str(hotel.id),
+services/core-service/app/api/v1/catalogo.py-352-            payload={
+services/core-service/app/api/v1/catalogo.py:353:                "acao": "upsert",
+services/core-service/app/api/v1/catalogo.py-354-                "hotel_id": str(hotel.id),
+services/core-service/app/api/v1/catalogo.py-355-            },
+services/core-service/app/api/v1/catalogo.py-356-        )
+services/core-service/app/api/v1/catalogo.py-357-    )
+
+=== OPERAÇÕES E TESTES DO REPOSITÓRIO ===
+services/core-service/tests/test_catalogo_sync_service.py-71-def service():
+services/core-service/tests/test_catalogo_sync_service.py-72-    db = Mock()
+services/core-service/tests/test_catalogo_sync_service.py-73-    repository = Mock()
+services/core-service/tests/test_catalogo_sync_service.py:74:    repository.upsert_hotel = AsyncMock()
+services/core-service/tests/test_catalogo_sync_service.py-75-    return CatalogoSyncService(db, repository)
+services/core-service/tests/test_catalogo_sync_service.py-76-
+services/core-service/tests/test_catalogo_sync_service.py-77-
+--
+services/core-service/tests/test_catalogo_sync_service.py-227-    resultado = asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
+services/core-service/tests/test_catalogo_sync_service.py-228-
+services/core-service/tests/test_catalogo_sync_service.py-229-    assert resultado == documento
+services/core-service/tests/test_catalogo_sync_service.py:230:    service.catalogo_repository.upsert_hotel.assert_awaited_once_with(
+services/core-service/tests/test_catalogo_sync_service.py-231-        str(hotel_catalogo.id),
+services/core-service/tests/test_catalogo_sync_service.py-232-        documento,
+services/core-service/tests/test_catalogo_sync_service.py-233-    )
+--
+services/core-service/tests/test_catalogo_sync_service.py-247-    with pytest.raises(ValueError, match="não encontrado"):
+services/core-service/tests/test_catalogo_sync_service.py-248-        asyncio.run(service.sincronizar_hotel(hotel_id))
+services/core-service/tests/test_catalogo_sync_service.py-249-
+services/core-service/tests/test_catalogo_sync_service.py:250:    service.catalogo_repository.upsert_hotel.assert_not_awaited()
+services/core-service/tests/test_catalogo_sync_service.py-251-
+services/core-service/tests/test_catalogo_sync_service.py-252-
+services/core-service/tests/test_catalogo_sync_service.py-253-def test_sincronizar_hotel_aceita_hotel_sem_localizacao(
+--
+services/core-service/tests/test_catalogo_sync_service.py-264-    resultado = asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
+services/core-service/tests/test_catalogo_sync_service.py-265-
+services/core-service/tests/test_catalogo_sync_service.py-266-    assert resultado["cidade"]["coordenadas"] is None
+services/core-service/tests/test_catalogo_sync_service.py:267:    service.catalogo_repository.upsert_hotel.assert_awaited_once_with(
+services/core-service/tests/test_catalogo_sync_service.py-268-        str(hotel_catalogo.id),
+services/core-service/tests/test_catalogo_sync_service.py-269-        resultado,
+services/core-service/tests/test_catalogo_sync_service.py-270-    )
+
+=== TESTES E EVIDÊNCIAS RELACIONADOS AO CATÁLOGO ===
+evidencias/fase8/RESUMO.md:12:| 04 | Docker Compose, build e serviços | Aprovado após correção da configuração de autenticação MongoDB |
+evidencias/fase8/RESUMO.md:25:- Infraestrutura: configuração e build do Compose aprovados; API, frontend, PostgreSQL, MongoDB e RabbitMQ verificados.
+evidencias/fase8/RESUMO.md:26:- MongoDB: identificada divergência entre o usuário configurado na URL de conexão e o usuário inicializado no serviço. A configuração local foi corrigida sem registrar credenciais neste relatório.
+evidencias/fase8/RESUMO.md:31:- Processamento dos workers: três eventos da Outbox publicados; reservation-worker confirmou a reserva; audit-worker registrou `RESERVA_SOLICITADA`, `RESERVA_EM_FILA` e `PAGAMENTO_APROVADO` no MongoDB. Dados temporários removidos. O teste inseriu diretamente no banco a reserva e os eventos equivalentes ao contrato da API; não realizou chamada HTTP.
+evidencias/fase8/RESUMO.md:32:- Recuperação: após reinicialização, API e frontend responderam HTTP 200; PostgreSQL e MongoDB reportaram estado healthy; workers voltaram a inicializar.
+
+=== STATUS DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

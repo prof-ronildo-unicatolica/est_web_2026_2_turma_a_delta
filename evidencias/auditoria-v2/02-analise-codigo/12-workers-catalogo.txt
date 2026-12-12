@@ -1,0 +1,600 @@
+=== WORKER DE SINCRONIZACAO DO CATALOGO ===
+import asyncio
+import json
+import logging
+from uuid import UUID
+
+import aio_pika
+
+from app.core.config import settings
+from app.core.database import SessionLocal
+from app.core.mongo import mongo_client, mongo_db
+from app.core.rabbitmq import QUEUE_SYNC_CATALOGO
+from app.repositories.mongo.catalogo_repository import CatalogoRepository
+from app.services.catalogo_sync_service import CatalogoSyncService
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+async def process_message(message: aio_pika.IncomingMessage) -> None:
+    try:
+        data = json.loads(message.body.decode("utf-8"))
+        acao = data["acao"]
+        hotel_id = str(UUID(data["hotel_id"]))
+
+        if acao not in {"upsert", "delete"}:
+            raise ValueError(f"Ação inválida: {acao}")
+
+    except (ValueError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        logger.error("Mensagem inválida na fila de catálogo: %s", exc)
+        await message.reject(requeue=False)
+        return
+
+    async with message.process(requeue=True):
+        repository = CatalogoRepository(mongo_db)
+
+        if acao == "delete":
+            await repository.delete_hotel(hotel_id)
+            logger.info("Hotel %s removido do catálogo MongoDB", hotel_id)
+            return
+
+        db = SessionLocal()
+        try:
+            service = CatalogoSyncService(db, repository)
+            await service.sincronizar_hotel(UUID(hotel_id))
+            logger.info("Hotel %s sincronizado no catálogo MongoDB", hotel_id)
+        finally:
+            db.close()
+
+
+async def main() -> None:
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+
+    async with connection:
+        channel = await connection.channel()
+        await channel.set_qos(prefetch_count=1)
+
+        queue = await channel.declare_queue(
+            QUEUE_SYNC_CATALOGO,
+            durable=True,
+        )
+
+        await queue.consume(process_message)
+        logger.info("Worker de sincronização de catálogo aguardando mensagens")
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    finally:
+        mongo_client.close()
+
+=== SERVICO DE SINCRONIZACAO ===
+from uuid import UUID
+
+from sqlalchemy.orm import Session, joinedload
+
+from app.models.avaliacao import Avaliacao
+from app.models.hotel import Hotel
+from app.models.hotel_comodidade import HotelComodidade
+from app.repositories.mongo.catalogo_repository import CatalogoRepository
+
+
+class CatalogoSyncService:
+
+    def __init__(
+        self,
+        db: Session,
+        catalogo_repository: CatalogoRepository,
+    ):
+        self.db = db
+        self.catalogo_repository = catalogo_repository
+
+    def construir_documento_hotel(
+        self,
+        hotel: Hotel,
+    ) -> dict:
+
+        cidade = hotel.cidade
+
+        # ---------------------------------------------------------
+        # Cidade
+        # ---------------------------------------------------------
+
+        coordenadas = None
+
+        if cidade.limite_territorial:
+            # Neste primeiro momento não vamos tentar transformar
+            # um Polygon em Point automaticamente.
+            #
+            # O Point usado pelo catálogo deve vir de:
+            # hotel.localizacao
+            pass
+
+        if hotel.localizacao:
+            coordenadas = hotel.localizacao
+
+
+        cidade_documento = {
+            "cidade_id": str(cidade.id),
+            "nome": cidade.nome,
+            "estado": cidade.estado,
+            "coordenadas": coordenadas,
+        }
+
+        # ---------------------------------------------------------
+        # Comodidades
+        # ---------------------------------------------------------
+
+        comodidades = []
+
+        for associacao in hotel.comodidades:
+            if associacao.comodidade:
+                comodidades.append(
+                    associacao.comodidade.nome
+                )
+
+        # ---------------------------------------------------------
+        # Quartos
+        # ---------------------------------------------------------
+
+        quartos = []
+
+        for quarto in hotel.quartos:
+            quartos.append(
+                {
+                    "quarto_id": str(quarto.id),
+                    "numero": quarto.numero,
+                    "tipo": quarto.tipo,
+                    "preco_diaria": float(quarto.preco_diaria),
+                    "max_adultos": quarto.max_adultos,
+                    "max_criancas": quarto.max_criancas,
+                }
+            )
+
+        # ---------------------------------------------------------
+        # Avaliações
+        # ---------------------------------------------------------
+
+        avaliacoes = list(hotel.avaliacoes)
+
+        if avaliacoes:
+            media = sum(
+                avaliacao.nota
+                for avaliacao in avaliacoes
+            ) / len(avaliacoes)
+        else:
+            media = 0.0
+
+        avaliacoes.sort(
+            key=lambda avaliacao: avaliacao.data_publicacao,
+            reverse=True,
+        )
+
+        avaliacoes_recentes = []
+
+        for avaliacao in avaliacoes[:10]:
+            avaliacoes_recentes.append(
+                {
+                    "usuario_nome": avaliacao.usuario.nome,
+                    "nota": avaliacao.nota,
+                    "comentario": avaliacao.comentario or "",
+                    "data": avaliacao.data_publicacao,
+                }
+            )
+
+        # ---------------------------------------------------------
+        # Documento final
+        # ---------------------------------------------------------
+
+        return {
+            "_id": str(hotel.id),
+
+            "nome": hotel.nome,
+
+            "categoria_estrelas": hotel.categoria_estrelas,
+
+            "cidade": cidade_documento,
+
+            "comodidades": comodidades,
+
+            "quartos": quartos,
+
+            "media_avaliacao": round(media, 2),
+
+            "avaliacoes_recentes": avaliacoes_recentes,
+        }
+
+    def carregar_hotel(
+        self,
+        hotel_id: UUID,
+    ) -> Hotel | None:
+
+        return (
+            self.db.query(Hotel)
+            .options(
+                joinedload(Hotel.cidade),
+
+                joinedload(Hotel.quartos),
+
+                joinedload(Hotel.comodidades)
+                .joinedload(
+                    HotelComodidade.comodidade
+                ),
+
+                joinedload(Hotel.avaliacoes)
+                .joinedload(
+                    Avaliacao.usuario
+                ),
+            )
+            .filter(Hotel.id == hotel_id)
+            .first()
+        )
+
+    async def sincronizar_hotel(
+        self,
+        hotel_id: UUID,
+    ) -> dict:
+
+        hotel = self.carregar_hotel(hotel_id)
+
+        if hotel is None:
+            raise ValueError(
+                f"Hotel {hotel_id} não encontrado."
+            )
+
+        documento = self.construir_documento_hotel(
+            hotel
+        )
+
+        await self.catalogo_repository.upsert_hotel(
+            str(hotel.id),
+            documento,
+        )
+
+        return documento
+=== TESTES DE SINCRONIZACAO ===
+import asyncio
+from datetime import datetime, timedelta
+from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
+
+import pytest
+
+from app.services.catalogo_sync_service import CatalogoSyncService
+
+
+@pytest.fixture
+def hotel_catalogo():
+    cidade_id = uuid4()
+    hotel_id = uuid4()
+    quarto_id = uuid4()
+    comodidade_id = uuid4()
+
+    cidade = SimpleNamespace(
+        id=cidade_id,
+        nome="Quixadá",
+        estado="CE",
+        limite_territorial={
+            "type": "FeatureCollection",
+            "features": [],
+        },
+    )
+
+    comodidade = SimpleNamespace(
+        comodidade=SimpleNamespace(
+            id=comodidade_id,
+            nome="Wi-Fi",
+        )
+    )
+
+    quarto = SimpleNamespace(
+        id=quarto_id,
+        numero="101",
+        tipo="Suíte",
+        preco_diaria=Decimal("250.50"),
+        max_adultos=2,
+        max_criancas=1,
+    )
+
+    avaliacao = SimpleNamespace(
+        nota=5,
+        comentario="Excelente",
+        data_publicacao=datetime(2026, 1, 10, 12, 0),
+        usuario=SimpleNamespace(nome="Maria"),
+    )
+
+    hotel = SimpleNamespace(
+        id=hotel_id,
+        nome="Hotel Central",
+        categoria_estrelas=4,
+        cidade=cidade,
+        localizacao={
+            "type": "Point",
+            "coordinates": [-39.0, -5.0],
+        },
+        comodidades=[comodidade],
+        quartos=[quarto],
+        avaliacoes=[avaliacao],
+    )
+
+    return hotel
+
+
+@pytest.fixture
+def service():
+    db = Mock()
+    repository = Mock()
+    repository.upsert_hotel = AsyncMock()
+    return CatalogoSyncService(db, repository)
+
+
+def test_construir_documento_hotel_com_dados_completos(
+    service, hotel_catalogo
+):
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["_id"] == str(hotel_catalogo.id)
+    assert documento["nome"] == "Hotel Central"
+    assert documento["categoria_estrelas"] == 4
+    assert documento["cidade"]["cidade_id"] == str(
+        hotel_catalogo.cidade.id
+    )
+    assert documento["cidade"]["nome"] == "Quixadá"
+    assert documento["cidade"]["estado"] == "CE"
+    assert documento["cidade"]["coordenadas"] == hotel_catalogo.localizacao
+    assert documento["comodidades"] == ["Wi-Fi"]
+    assert documento["quartos"] == [
+        {
+            "quarto_id": str(hotel_catalogo.quartos[0].id),
+            "numero": "101",
+            "tipo": "Suíte",
+            "preco_diaria": 250.5,
+            "max_adultos": 2,
+            "max_criancas": 1,
+        }
+    ]
+    assert documento["media_avaliacao"] == 5.0
+    assert documento["avaliacoes_recentes"] == [
+        {
+            "usuario_nome": "Maria",
+            "nota": 5,
+            "comentario": "Excelente",
+            "data": hotel_catalogo.avaliacoes[0].data_publicacao,
+        }
+    ]
+
+
+def test_construir_documento_aceita_hotel_sem_localizacao(
+    service, hotel_catalogo
+):
+    hotel_catalogo.localizacao = None
+
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["cidade"]["coordenadas"] is None
+
+
+def test_construir_documento_ignora_associacao_sem_comodidade(
+    service, hotel_catalogo
+):
+    hotel_catalogo.comodidades.append(
+        SimpleNamespace(comodidade=None)
+    )
+
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["comodidades"] == ["Wi-Fi"]
+
+
+def test_construir_documento_sem_quartos_e_avaliacoes(
+    service, hotel_catalogo
+):
+    hotel_catalogo.quartos = []
+    hotel_catalogo.avaliacoes = []
+
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["quartos"] == []
+    assert documento["media_avaliacao"] == 0.0
+    assert documento["avaliacoes_recentes"] == []
+
+
+def test_construir_documento_calcula_media_e_ordena_avaliacoes(
+    service, hotel_catalogo
+):
+    data_base = datetime(2026, 1, 1)
+    avaliacoes = []
+
+    for indice in range(12):
+        avaliacoes.append(
+            SimpleNamespace(
+                nota=(indice % 5) + 1,
+                comentario=None if indice == 0 else f"Comentário {indice}",
+                data_publicacao=data_base + timedelta(days=indice),
+                usuario=SimpleNamespace(nome=f"Usuário {indice}"),
+            )
+        )
+
+    hotel_catalogo.avaliacoes = avaliacoes
+
+    documento = service.construir_documento_hotel(hotel_catalogo)
+
+    assert documento["media_avaliacao"] == round(
+        sum(item.nota for item in avaliacoes) / len(avaliacoes),
+        2,
+    )
+    assert len(documento["avaliacoes_recentes"]) == 10
+    assert documento["avaliacoes_recentes"][0]["usuario_nome"] == (
+        "Usuário 11"
+    )
+    assert documento["avaliacoes_recentes"][-1]["usuario_nome"] == (
+        "Usuário 2"
+    )
+    assert documento["avaliacoes_recentes"][-1]["comentario"] == (
+        "Comentário 2"
+    )
+
+
+def test_carregar_hotel_consulta_com_relacionamentos(
+    service, hotel_catalogo
+):
+    consulta = service.db.query.return_value
+    consulta.options.return_value = consulta
+    consulta.filter.return_value = consulta
+    consulta.first.return_value = hotel_catalogo
+
+    resultado = service.carregar_hotel(hotel_catalogo.id)
+
+    assert resultado is hotel_catalogo
+    service.db.query.assert_called_once()
+    consulta.options.assert_called_once()
+    consulta.filter.assert_called_once()
+    consulta.first.assert_called_once()
+
+
+def test_carregar_hotel_retorna_none_quando_nao_encontrado(service):
+    consulta = service.db.query.return_value
+    consulta.options.return_value = consulta
+    consulta.filter.return_value = consulta
+    consulta.first.return_value = None
+
+    assert service.carregar_hotel(uuid4()) is None
+
+
+def test_sincronizar_hotel_publica_documento_no_catalogo(
+    service, hotel_catalogo, monkeypatch
+):
+    documento = {"_id": str(hotel_catalogo.id), "nome": "Hotel Central"}
+
+    monkeypatch.setattr(
+        service,
+        "carregar_hotel",
+        Mock(return_value=hotel_catalogo),
+    )
+    monkeypatch.setattr(
+        service,
+        "construir_documento_hotel",
+        Mock(return_value=documento),
+    )
+
+    resultado = asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
+
+    assert resultado == documento
+    service.catalogo_repository.upsert_hotel.assert_awaited_once_with(
+        str(hotel_catalogo.id),
+        documento,
+    )
+
+
+def test_sincronizar_hotel_rejeita_hotel_inexistente(
+    service, monkeypatch
+):
+    hotel_id = uuid4()
+
+    monkeypatch.setattr(
+        service,
+        "carregar_hotel",
+        Mock(return_value=None),
+    )
+
+    with pytest.raises(ValueError, match="não encontrado"):
+        asyncio.run(service.sincronizar_hotel(hotel_id))
+
+    service.catalogo_repository.upsert_hotel.assert_not_awaited()
+
+
+def test_sincronizar_hotel_aceita_hotel_sem_localizacao(
+    service, hotel_catalogo, monkeypatch
+):
+    hotel_catalogo.localizacao = None
+
+    monkeypatch.setattr(
+        service,
+        "carregar_hotel",
+        Mock(return_value=hotel_catalogo),
+    )
+
+    resultado = asyncio.run(service.sincronizar_hotel(hotel_catalogo.id))
+
+    assert resultado["cidade"]["coordenadas"] is None
+    service.catalogo_repository.upsert_hotel.assert_awaited_once_with(
+        str(hotel_catalogo.id),
+        resultado,
+    )
+
+=== REPOSITORIO DE AUDITORIA MONGODB ===
+from datetime import datetime, timezone
+from typing import Any
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+from app.core.mongo import COLLECTION_HISTORICO_AUDITORIA
+
+
+class AuditoriaRepository:
+    def __init__(self, db: AsyncIOMotorDatabase):
+        self.collection = db[COLLECTION_HISTORICO_AUDITORIA]
+
+    async def registrar_evento(self, evento: dict[str, Any]) -> None:
+        documento = {**evento}
+        documento.setdefault("timestamp", datetime.now(timezone.utc).isoformat())
+        await self.collection.insert_one(documento)
+=== REFERENCIAS A IDEMPOTENCIA E ACK ===
+services/core-service/app/models/quarto.py:90:        back_populates="quartos",
+services/core-service/app/models/quarto.py:95:        back_populates="quarto",
+services/core-service/app/models/hotel_comodidade.py:34:        back_populates="comodidades",
+services/core-service/app/models/hotel_comodidade.py:39:        back_populates="hoteis",
+services/core-service/app/models/tarifa_temporada.py:66:        back_populates="tarifas_temporada",
+services/core-service/app/models/comodidade.py:33:        back_populates="comodidade",
+services/core-service/app/models/avaliacao.py:79:        back_populates="avaliacoes",
+services/core-service/app/models/avaliacao.py:84:        back_populates="avaliacoes",
+services/core-service/app/models/avaliacao.py:89:        back_populates="avaliacao",
+services/core-service/app/models/usuario.py:51:        back_populates="usuario",
+services/core-service/app/models/usuario.py:56:        back_populates="usuario",
+services/core-service/app/models/reserva.py:169:        back_populates="reservas",
+services/core-service/app/models/reserva.py:174:        back_populates="reservas",
+services/core-service/app/models/reserva.py:179:        back_populates="reserva",
+services/core-service/app/models/reserva.py:185:        back_populates="reserva",
+services/core-service/app/models/reserva_servico.py:54:        back_populates="servicos",
+services/core-service/app/models/reserva_servico.py:59:        back_populates="reservas",
+services/core-service/app/models/hotel.py:60:        back_populates="hoteis",
+services/core-service/app/models/hotel.py:65:        back_populates="hotel",
+services/core-service/app/models/hotel.py:71:        back_populates="hotel",
+services/core-service/app/models/hotel.py:77:        back_populates="hotel",
+services/core-service/app/models/hotel.py:83:        back_populates="hotel",
+services/core-service/app/models/servico_adicional.py:45:        back_populates="servico",
+services/core-service/app/models/cidade.py:44:        back_populates="cidade",
+services/core-service/app/core/seed_catalogo.py:83:        # Criação idempotente das cidades.
+services/core-service/app/core/seed_catalogo.py:100:        # Criação idempotente dos hotéis e de seus quartos.
+services/core-service/app/core/seed_catalogo.py:146:        db.rollback()
+services/core-service/app/core/mongo.py:41:    Operações de criação de índice no MongoDB são idempotentes: se o
+services/core-service/app/services/outbox_service.py:40:        event_ids: list[UUID] = list(
+services/core-service/app/services/outbox_service.py:50:        db.rollback()
+services/core-service/app/services/outbox_service.py:55:    for event_id in event_ids:
+services/core-service/app/services/outbox_service.py:61:                        OutboxEvent.id == event_id,
+services/core-service/app/services/outbox_service.py:76:                    "event_id": str(event.id),
+services/core-service/app/services/outbox_service.py:103:            db.rollback()
+services/core-service/app/services/outbox_service.py:106:                event_id,
+services/core-service/app/services/hotel_service.py:124:            self.db.rollback()
+services/core-service/app/services/hotel_service.py:184:            self.db.rollback()
+services/core-service/app/services/hotel_service.py:199:            self.db.rollback()
+services/core-service/app/workers/outbox_publisher.py:31:                db.rollback()
+services/core-service/app/workers/reservation_worker.py:30:    async with message.process(requeue=True):
+services/core-service/app/workers/reservation_worker.py:68:            db.rollback()
+services/core-service/app/workers/sync_catalogo_worker.py:30:        await message.reject(requeue=False)
+services/core-service/app/workers/sync_catalogo_worker.py:33:    async with message.process(requeue=True):
+services/core-service/app/workers/audit_worker.py:16:    async with message.process(requeue=True):
+services/core-service/app/api/v1/reservas.py:213:        db.rollback()
+services/core-service/app/api/v1/reservas.py:330:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:65:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:118:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:189:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:251:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:285:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:363:        db.rollback()
+services/core-service/app/api/v1/auth.py:45:        db.rollback()

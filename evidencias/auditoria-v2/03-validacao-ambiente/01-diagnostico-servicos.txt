@@ -1,0 +1,16 @@
+=== IDENTIFICAÇÃO ===
+Fri Dec 11 23:06:55 UTC 2026
+chore/auditoria-completa-v2
+?? evidencias/auditoria-v2/
+
+=== VALIDAÇÃO DA CONFIGURAÇÃO DO COMPOSE ===
+docker compose config: OK
+
+=== ESTADO DOS CONTAINERS ===
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+=== HEALTH CHECK DA API ===
+core-service não está em execução; health check não executado.
+
+=== VERSÕES E DISPONIBILIDADE DO PYTEST NO CONTAINER ===
+Container indisponível; verificação de pytest adiada.

@@ -1,0 +1,261 @@
+=== IMPLEMENTAÇÃO JWT E BCRYPT ===
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from passlib.context import CryptContext
+
+from app.core.config import settings
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto",
+)
+
+
+def hash_password(password: str) -> str:
+    """Gera um hash bcrypt para armazenamento seguro da senha."""
+    if not password:
+        raise ValueError("A senha não pode ser vazia.")
+    return pwd_context.hash(password)
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    """Verifica uma senha em texto contra seu hash bcrypt."""
+    if not password or not password_hash:
+        return False
+    try:
+        return pwd_context.verify(password, password_hash)
+    except (ValueError, TypeError):
+        return False
+
+
+def create_access_token(user_id: str) -> str:
+    """Cria um JWT assinado contendo o ID do usuário no claim `sub`."""
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+
+    payload = {
+        "sub": str(user_id),
+        "iat": now,
+        "exp": expire,
+    }
+
+    return jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+
+def decode_token(token: str) -> dict:
+    """Valida e decodifica um JWT."""
+    return jwt.decode(
+        token,
+        settings.JWT_SECRET_KEY,
+        algorithms=[settings.JWT_ALGORITHM],
+    )
+
+
+# Compatibilidade com código que utilizava o nome anterior.
+decode_access_token = decode_token
+
+=== SEED DE USUÁRIOS MONGODB ===
+import logging
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+from passlib.context import CryptContext
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+logger = logging.getLogger(__name__)
+
+
+async def seed_mongo_users(db: AsyncIOMotorDatabase):
+    try:
+        users_collection = db["users"]
+        existing_user = await users_collection.find_one({"email": "admin@hotel.com"})
+        if not existing_user:
+            hashed_password = pwd_context.hash("admin123")
+            admin_user = {
+                "username": "admin",
+                "email": "admin@hotel.com",
+                "password_hash": hashed_password,
+                "role": "admin_master",
+                "active": True,
+            }
+            await users_collection.insert_one(admin_user)
+            logger.info("MongoDB seed user created successfully.")
+        else:
+            logger.info("MongoDB seed user already exists.")
+    except Exception as e:
+        logger.error(f"Error seeding MongoDB: {str(e)}")
+
+=== SCHEMAS DE USUÁRIO ===
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+
+class UsuarioCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nome: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    senha: str = Field(min_length=8, max_length=128)
+
+    @field_validator("senha")
+    @classmethod
+    def validar_tamanho_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("A senha é muito longa.")
+        return value
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    senha: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class UsuarioPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    nome: str
+    email: EmailStr
+    is_admin: bool
+=== TESTES DE AUTENTICAÇÃO ===
+
+--- services/core-service/tests/test_auth_basico.py ---
+from datetime import datetime, timedelta, timezone
+
+import jwt
+
+from app.core.config import settings
+from app.core.security import (
+    create_access_token,
+    decode_token,
+    hash_password,
+    verify_password,
+)
+
+
+def test_hash_e_verify_password():
+    senha = "SenhaSegura123!"
+    senha_hash = hash_password(senha)
+
+    assert senha_hash != senha
+    assert verify_password(senha, senha_hash) is True
+    assert verify_password("senha-errada", senha_hash) is False
+
+
+def test_create_e_decode_token():
+    token = create_access_token("00000000-0000-0000-0000-000000000001")
+    payload = decode_token(token)
+
+    assert payload["sub"] == "00000000-0000-0000-0000-000000000001"
+    assert "exp" in payload
+    assert "iat" in payload
+
+
+def test_token_expirado_e_rejeitado():
+    token = jwt.encode(
+        {
+            "sub": "00000000-0000-0000-0000-000000000001",
+            "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+        },
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+    try:
+        decode_token(token)
+        assert False, "Token expirado deveria ser rejeitado"
+    except jwt.ExpiredSignatureError:
+        pass
+
+--- services/core-service/tests/test_api.py ---
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from app.main import app
+from app.schemas.usuario import UsuarioCreate
+
+client = TestClient(app)
+
+
+def test_rota_principal():
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "message" in response.json()
+
+
+def test_documentacao_openapi():
+    response = client.get("/api/v1/openapi.json")
+
+    assert response.status_code == 200
+
+    paths = response.json()["paths"]
+
+    assert "/api/v1/health" in paths
+    assert "/api/v1/auth/register" in paths
+    assert "/api/v1/auth/login" in paths
+    assert "/api/v1/reservas" in paths
+    assert "/api/v1/hoteis/{hotel_id}" in paths
+    assert "/api/v1/admin/cidades" in paths
+    assert "/api/v1/admin/cidades/{cidade_id}" in paths
+    assert "/api/v1/admin/hoteis" in paths
+    assert "/api/v1/admin/hoteis/{hotel_id}" in paths
+
+    assert "put" in paths["/api/v1/admin/cidades/{cidade_id}"]
+    assert "delete" in paths["/api/v1/admin/cidades/{cidade_id}"]
+
+    assert "put" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+    assert "delete" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+
+
+def test_cancelamento_usa_patch():
+    response = client.get("/api/v1/openapi.json")
+
+    assert response.status_code == 200
+
+    paths = response.json()["paths"]
+
+    rota = paths["/api/v1/reservas/{reserva_id}/cancelar"]
+
+    assert "patch" in rota
+    assert "post" not in rota
+
+
+def test_cadastro_publico_rejeita_campo_administrativo():
+    with pytest.raises(ValidationError):
+        UsuarioCreate(
+            nome="Usuario Malicioso",
+            email="teste2@example.com",
+            senha="SenhaForte123",
+            is_admin=True,
+        )
+=== CONFIGURAÇÃO DE CORS NO COMPOSE E EXEMPLO ENV ===
+docker-compose.yml-90-    restart: unless-stopped
+docker-compose.yml-91-
+docker-compose.yml-92-    environment:
+docker-compose.yml:93:      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+docker-compose.yml-94-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml-95-
+docker-compose.yml-96-      POSTGRES_SERVER: postgres
+
+=== REFERÊNCIAS AO ADMINISTRADOR PADRÃO ===
+README-COMPLETO.md:344:| `MONGO_ROOT_PASSWORD` | Senha administrativa do MongoDB. |
+services/core-service/app/main.py:14:from app.core.seed_mongo import seed_mongo_users
+services/core-service/app/main.py:21:    await seed_mongo_users(mongo_db)
+services/core-service/app/core/seed_mongo.py:10:async def seed_mongo_users(db: AsyncIOMotorDatabase):
+services/core-service/app/core/seed_mongo.py:15:            hashed_password = pwd_context.hash("admin123")
+
+=== ESTADO DO REPOSITÓRIO ===
+?? evidencias/auditoria-v2/
+Branch: chore/auditoria-completa-v2

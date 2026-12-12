@@ -1,0 +1,66 @@
+=== SERVICO POSTGRES ===
+2-services:
+3-  # ─── Bancos de Dados ─────────────────────────────────────────────
+4-
+5-  postgres:
+6-    image: postgres:18-alpine
+7:    container_name: hotel-postgres
+8-    restart: unless-stopped
+9-
+10-    environment:
+11:      POSTGRES_USER: postgres
+12-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+13:      POSTGRES_DB: hotel_db_dev
+14-
+15-    ports:
+16-      - "5432:5432"
+17-
+18-    volumes:
+19-      - postgres_data:/var/lib/postgresql
+20-
+21-    healthcheck:
+22-      test: ["CMD-SHELL", "pg_isready -U postgres -d hotel_db_dev"]
+23-      interval: 10s
+24-      timeout: 5s
+25-      retries: 5
+26-
+27-    networks:
+28-      - bigdata
+29-
+30-  mongodb:
+31-    image: mongo:7.0
+32-    container_name: hotel-mongo
+33-    restart: unless-stopped
+34-
+35-    environment:
+36-      MONGO_INITDB_ROOT_USERNAME: admin
+37-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Defina MONGO_ROOT_PASSWORD no .env}
+38-
+--
+92-    environment:
+93-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+94-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+95-
+96-      POSTGRES_SERVER: postgres
+97:      POSTGRES_USER: postgres
+98-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+99:      POSTGRES_DB: hotel_db_dev
+100-      POSTGRES_PORT: 5432
+101-
+102-      MONGODB_URL: ${MONGODB_URL:?Defina MONGODB_URL no .env}
+103-      MONGODB_DB: hotel_mongo_dev
+104-
+105-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-hotel_app}:${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD no .env}@rabbitmq:5672/
+106-
+107-    ports:
+108-      - "8000:8000"
+109-
+110-    depends_on:
+111-      postgres:
+112-        condition: service_healthy
+113-      mongodb:
+114-        condition: service_healthy
+115-      rabbitmq:
+116-        condition: service_healthy
+117-
+118-    command: >

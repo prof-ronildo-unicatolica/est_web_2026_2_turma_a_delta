@@ -1,0 +1,212 @@
+=== CORS: CONFIGURACAO EFETIVA ===
+1: from contextlib import asynccontextmanager
+2: 
+3: from fastapi import FastAPI
+4: from fastapi.middleware.cors import CORSMiddleware
+5: 
+6: from app.api.v1.auth import router as auth_router
+7: from app.api.v1.catalogo import router as catalogo_router
+8: from app.api.v1.health import router as health_router
+9: from app.api.v1.reservas import router as reservas_router
+10: from app.core.config import settings
+11: from app.core.database import get_mongo_db
+12: from app.core.mongo import create_indexes, mongo_client
+13: from app.core.seed_catalogo import seed_catalogo
+14: from app.core.seed_mongo import seed_mongo_users
+15: 
+16: 
+
+=== JWT: CONFIGURACAO E VALIDACOES ===
+services/core-service/app/core/security.py:14:def hash_password(password: str) -> str:
+services/core-service/app/core/security.py:16:    if not password:
+services/core-service/app/core/security.py:18:    return pwd_context.hash(password)
+services/core-service/app/core/security.py:21:def verify_password(password: str, password_hash: str) -> bool:
+services/core-service/app/core/security.py:23:    if not password or not password_hash:
+services/core-service/app/core/security.py:26:        return pwd_context.verify(password, password_hash)
+services/core-service/app/core/security.py:31:def create_access_token(user_id: str) -> str:
+services/core-service/app/core/security.py:34:    expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+services/core-service/app/core/security.py:42:    return jwt.encode(
+services/core-service/app/core/security.py:45:        algorithm=settings.JWT_ALGORITHM,
+services/core-service/app/core/security.py:49:def decode_token(token: str) -> dict:
+services/core-service/app/core/security.py:51:    return jwt.decode(
+services/core-service/app/core/security.py:54:        algorithms=[settings.JWT_ALGORITHM],
+services/core-service/app/core/security.py:59:decode_access_token = decode_token
+services/core-service/app/core/config.py:26:    JWT_EXPIRE_MINUTES: int = 60
+services/core-service/app/core/config.py:36:    def SQLALCHEMY_DATABASE_URI(self) -> str:
+services/core-service/app/core/config.py:40:            password=self.POSTGRES_PASSWORD,
+services/core-service/app/core/config.py:44:        ).render_as_string(hide_password=False)
+
+=== AUTENTICACAO E AUTORIZACAO ===
+services/core-service/app/api/deps.py:4:from fastapi import Depends, HTTPException, status
+services/core-service/app/api/deps.py:19:def _unauthorized(detail: str = "Token inválido ou expirado") -> HTTPException:
+services/core-service/app/api/deps.py:20:    return HTTPException(
+services/core-service/app/api/deps.py:21:        status_code=status.HTTP_401_UNAUTHORIZED,
+services/core-service/app/api/deps.py:27:def get_current_user(
+services/core-service/app/api/deps.py:28:    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+services/core-service/app/api/deps.py:29:    db: Session = Depends(get_db),
+services/core-service/app/api/deps.py:51:def get_current_admin(
+services/core-service/app/api/deps.py:52:    usuario: Usuario = Depends(get_current_user),
+services/core-service/app/api/deps.py:54:    """Exige que o usuário autenticado tenha is_admin=True."""
+services/core-service/app/api/deps.py:55:    if not usuario.is_admin:
+services/core-service/app/api/deps.py:56:        raise HTTPException(
+services/core-service/app/api/deps.py:57:            status_code=status.HTTP_403_FORBIDDEN,
+services/core-service/app/api/v1/auth.py:1:from fastapi import APIRouter, Depends, HTTPException, status
+services/core-service/app/api/v1/auth.py:6:from app.api.deps import get_current_admin, get_current_user
+services/core-service/app/api/v1/auth.py:8:from app.core.security import create_access_token, hash_password, verify_password
+services/core-service/app/api/v1/auth.py:18:    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/auth.py:20:def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:26:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:27:            status_code=status.HTTP_409_CONFLICT,
+services/core-service/app/api/v1/auth.py:35:        senha_hash=hash_password(payload.senha),
+services/core-service/app/api/v1/auth.py:36:        is_admin=False,  # nunca aceitar privilégio do cadastro público
+services/core-service/app/api/v1/auth.py:46:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:47:            status_code=status.HTTP_409_CONFLICT,
+services/core-service/app/api/v1/auth.py:55:def login(payload: LoginRequest, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:60:    if usuario is None or not verify_password(payload.senha, usuario.senha_hash):
+services/core-service/app/api/v1/auth.py:61:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:62:            status_code=status.HTTP_401_UNAUTHORIZED,
+services/core-service/app/api/v1/auth.py:67:    return Token(access_token=create_access_token(str(usuario.id)))
+services/core-service/app/api/v1/auth.py:71:def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+services/core-service/app/api/v1/auth.py:77:def somente_admin(admin: Usuario = Depends(get_current_admin)):
+
+=== REGRAS DE RESERVA ===
+services/core-service/app/api/v1/reservas.py:6:from fastapi import APIRouter, Depends, HTTPException, status
+services/core-service/app/api/v1/reservas.py:28:def _reserva_ou_404(
+services/core-service/app/api/v1/reservas.py:34:        select(Reserva).where(Reserva.id == reserva_id)
+services/core-service/app/api/v1/reservas.py:42:            status_code=status.HTTP_404_NOT_FOUND,
+services/core-service/app/api/v1/reservas.py:52:    status_code=status.HTTP_201_CREATED,
+services/core-service/app/api/v1/reservas.py:54:async def criar_reserva(
+services/core-service/app/api/v1/reservas.py:66:        select(Quarto).where(
+services/core-service/app/api/v1/reservas.py:67:            Quarto.id == payload.quarto_id
+services/core-service/app/api/v1/reservas.py:73:            status_code=status.HTTP_404_NOT_FOUND,
+services/core-service/app/api/v1/reservas.py:80:            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+services/core-service/app/api/v1/reservas.py:90:            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+services/core-service/app/api/v1/reservas.py:101:        select(Reserva).where(
+services/core-service/app/api/v1/reservas.py:102:            Reserva.quarto_id == payload.quarto_id,
+services/core-service/app/api/v1/reservas.py:103:            Reserva.status != "Cancelada",
+services/core-service/app/api/v1/reservas.py:104:            Reserva.data_checkin < payload.data_checkout,
+services/core-service/app/api/v1/reservas.py:105:            Reserva.data_checkout > payload.data_checkin,
+services/core-service/app/api/v1/reservas.py:111:            status_code=status.HTTP_409_CONFLICT,
+services/core-service/app/api/v1/reservas.py:119:        payload.data_checkout - payload.data_checkin
+services/core-service/app/api/v1/reservas.py:129:            payload.data_checkin - timedelta(days=2)
+services/core-service/app/api/v1/reservas.py:135:        quarto_id=payload.quarto_id,
+services/core-service/app/api/v1/reservas.py:136:        data_checkin=payload.data_checkin,
+services/core-service/app/api/v1/reservas.py:137:        data_checkout=payload.data_checkout,
+services/core-service/app/api/v1/reservas.py:141:        early_checkin=payload.early_checkin,
+services/core-service/app/api/v1/reservas.py:142:        late_checkout=payload.late_checkout,
+services/core-service/app/api/v1/reservas.py:148:        status="Pendente",
+services/core-service/app/api/v1/reservas.py:174:                    "status": reserva.status,
+services/core-service/app/api/v1/reservas.py:203:        db.commit()
+services/core-service/app/api/v1/reservas.py:213:        db.rollback()
+services/core-service/app/api/v1/reservas.py:221:def listar_reservas(
+services/core-service/app/api/v1/reservas.py:230:    query = select(Reserva).order_by(
+services/core-service/app/api/v1/reservas.py:231:        Reserva.data_checkin.desc()
+services/core-service/app/api/v1/reservas.py:246:def obter_reserva(
+services/core-service/app/api/v1/reservas.py:266:def cancelar_reserva(
+services/core-service/app/api/v1/reservas.py:282:    if reserva.status == "Cancelada":
+services/core-service/app/api/v1/reservas.py:322:        reserva.status = "Cancelada"
+services/core-service/app/api/v1/reservas.py:324:        db.commit()
+services/core-service/app/api/v1/reservas.py:330:        db.rollback()
+services/core-service/app/models/reserva.py:45:    quarto_id: Mapped[UUID] = mapped_column(
+services/core-service/app/models/reserva.py:51:    data_checkin: Mapped[date] = mapped_column(
+services/core-service/app/models/reserva.py:56:    data_checkout: Mapped[date] = mapped_column(
+services/core-service/app/models/reserva.py:80:    early_checkin: Mapped[bool] = mapped_column(
+services/core-service/app/models/reserva.py:87:    late_checkout: Mapped[bool] = mapped_column(
+services/core-service/app/models/reserva.py:125:    status: Mapped[str] = mapped_column(
+services/core-service/app/models/reserva.py:128:        default="Pendente",
+services/core-service/app/models/reserva.py:129:        server_default=text("'Pendente'"),
+services/core-service/app/models/reserva.py:134:            "data_checkout > data_checkin",
+services/core-service/app/models/reserva.py:162:            "status IN ('Pendente', 'Confirmada', 'Cancelada')",
+services/core-service/app/models/reserva.py:163:            name="ck_reservas_status",
+
+=== TESTES DE AUTENTICACAO E RESERVAS ===
+services/core-service/tests/test_reservas.py:13:    cancelar_reserva,
+services/core-service/tests/test_reservas.py:29:        is_admin=False,
+services/core-service/tests/test_reservas.py:47:        data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:48:        data_checkout=date(2027, 5, 13),
+services/core-service/tests/test_reservas.py:62:    session.rollback = Mock()
+services/core-service/tests/test_reservas.py:70:def test_schema_rejeita_checkout_igual_checkin(quarto):
+services/core-service/tests/test_reservas.py:74:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:75:            data_checkout=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:80:def test_schema_rejeita_checkout_anterior_checkin(quarto):
+services/core-service/tests/test_reservas.py:84:            data_checkin=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:85:            data_checkout=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:98:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:99:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:112:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:113:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:127:            data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:128:            data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:139:async def test_criar_reserva_calcula_valor_e_limite_cancelamento(
+services/core-service/tests/test_reservas.py:165:    assert resultado.data_limite_cancelamento == date(2027, 5, 8)
+services/core-service/tests/test_reservas.py:167:    assert resultado.valor_multa_cancelamento == 0
+services/core-service/tests/test_reservas.py:206:        data_checkin=date(2027, 5, 10),
+services/core-service/tests/test_reservas.py:207:        data_checkout=date(2027, 5, 12),
+services/core-service/tests/test_reservas.py:224:    assert resultado.data_limite_cancelamento is None
+services/core-service/tests/test_reservas.py:356:    # Uma reserva conflitante não pode ser persistida.
+services/core-service/tests/test_reservas.py:387:def test_administrador_pode_consultar_reserva_alheia(db):
+services/core-service/tests/test_reservas.py:388:    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py:390:        is_admin=True,
+services/core-service/tests/test_reservas.py:403:        admin,
+services/core-service/tests/test_reservas.py:428:def test_administrador_pode_listar_reservas(db):
+services/core-service/tests/test_reservas.py:429:    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py:431:        is_admin=True,
+services/core-service/tests/test_reservas.py:443:        admin,
+services/core-service/tests/test_reservas.py:454:def test_cancelar_reserva_atualiza_status(
+services/core-service/tests/test_reservas.py:466:    resultado = cancelar_reserva(
+services/core-service/tests/test_reservas.py:478:def test_cancelar_reserva_ja_cancelada_nao_repete_commit(
+services/core-service/tests/test_reservas.py:490:    resultado = cancelar_reserva(
+services/core-service/tests/test_reservas.py:502:def test_usuario_nao_pode_cancelar_reserva_de_outra_pessoa(
+services/core-service/tests/test_reservas.py:515:        cancelar_reserva(
+services/core-service/tests/test_reservas.py:526:def test_administrador_pode_cancelar_reserva_alheia(db):
+services/core-service/tests/test_reservas.py:527:    admin = SimpleNamespace(
+services/core-service/tests/test_reservas.py:529:        is_admin=True,
+services/core-service/tests/test_reservas.py:540:    resultado = cancelar_reserva(
+services/core-service/tests/test_reservas.py:543:        admin,
+services/core-service/tests/test_reservas.py:550:def test_cancelar_reserva_reembolsavel_ate_o_prazo_sem_multa(db, usuario):
+services/core-service/tests/test_reservas.py:553:        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today(),
+services/core-service/tests/test_reservas.py:554:        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+services/core-service/tests/test_reservas.py:558:    resultado = cancelar_reserva(reserva.id, db, usuario)
+services/core-service/tests/test_reservas.py:561:    assert resultado.valor_multa_cancelamento == Decimal("0.00")
+services/core-service/tests/test_reservas.py:565:def test_cancelar_reserva_reembolsavel_apos_o_prazo_multa_integral(db, usuario):
+services/core-service/tests/test_reservas.py:568:        tarifa_tipo="Reembolsavel", data_limite_cancelamento=date.today() - timedelta(days=1),
+services/core-service/tests/test_reservas.py:569:        valor_total=Decimal("450.00"), valor_multa_cancelamento=Decimal("0.00"),
+services/core-service/tests/test_reservas.py:573:    resultado = cancelar_reserva(reserva.id, db, usuario)
+services/core-service/tests/test_reservas.py:576:    assert resultado.valor_multa_cancelamento == Decimal("450.00")
+services/core-service/tests/test_reservas.py:580:def test_cancelar_reserva_nao_reembolsavel_aplica_multa_integral(db, usuario):
+services/core-service/tests/test_reservas.py:583:        tarifa_tipo="Nao Reembolsavel", data_limite_cancelamento=None,
+services/core-service/tests/test_reservas.py:584:        valor_total=Decimal("300.00"), valor_multa_cancelamento=Decimal("0.00"),
+services/core-service/tests/test_reservas.py:588:    resultado = cancelar_reserva(reserva.id, db, usuario)
+services/core-service/tests/test_reservas.py:591:    assert resultado.valor_multa_cancelamento == Decimal("300.00")
+services/core-service/tests/test_api.py:26:    assert "/api/v1/auth/register" in paths
+services/core-service/tests/test_api.py:27:    assert "/api/v1/auth/login" in paths
+services/core-service/tests/test_api.py:30:    assert "/api/v1/admin/cidades" in paths
+services/core-service/tests/test_api.py:31:    assert "/api/v1/admin/cidades/{cidade_id}" in paths
+services/core-service/tests/test_api.py:32:    assert "/api/v1/admin/hoteis" in paths
+services/core-service/tests/test_api.py:33:    assert "/api/v1/admin/hoteis/{hotel_id}" in paths
+services/core-service/tests/test_api.py:35:    assert "put" in paths["/api/v1/admin/cidades/{cidade_id}"]
+services/core-service/tests/test_api.py:36:    assert "delete" in paths["/api/v1/admin/cidades/{cidade_id}"]
+services/core-service/tests/test_api.py:38:    assert "put" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+services/core-service/tests/test_api.py:39:    assert "delete" in paths["/api/v1/admin/hoteis/{hotel_id}"]
+services/core-service/tests/test_api.py:42:def test_cancelamento_usa_patch():
+services/core-service/tests/test_api.py:49:    rota = paths["/api/v1/reservas/{reserva_id}/cancelar"]
+services/core-service/tests/test_api.py:55:def test_cadastro_publico_rejeita_campo_administrativo():
+services/core-service/tests/test_api.py:61:            is_admin=True,
+services/core-service/tests/test_outbox_service.py:12:    Cria e persiste um evento pendente na Outbox.
+
+=== RESULTADO DA EXECUCAO ANTERIOR ===
+1:=== MIDDLEWARE CORS ===
+74:=== DEPENDENCIAS DE AUTENTICACAO ===
+136:=== SEGURANCA JWT ===
+197:=== ROTAS DE AUTENTICACAO ===
+281:=== ROTAS DE RESERVAS ===
+613:=== BACKUP SQL: CONTAGEM DE DADOS ===
+614:CREATE TABLE: 12
+615:INSERT INTO: 0
+616:COPY: 12
+617:CREATE USER: 0
+618:GRANT: 0
+620:=== STATUS GIT ===
+
+=== STATUS GIT ===
+?? evidencias/auditoria-v2/

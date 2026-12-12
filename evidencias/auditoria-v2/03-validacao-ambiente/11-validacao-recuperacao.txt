@@ -1,0 +1,173 @@
+=== ESTADO DOS CONTAINERS ===
+NAME                         IMAGE                                               COMMAND                   SERVICE                CREATED              STATUS                        PORTS
+hotel-audit-worker           est_web_2026_2_turma_a_delta-audit-worker           "poetry run python -…"    audit-worker           About a minute ago   Up About a minute             8000/tcp
+hotel-catalogo-sync-worker   est_web_2026_2_turma_a_delta-catalogo-sync-worker   "poetry run python -…"    catalogo-sync-worker   About a minute ago   Up About a minute             8000/tcp
+hotel-core-service           est_web_2026_2_turma_a_delta-core-service           "sh -c '\n  poetry ru…"   core-service           About a minute ago   Up About a minute             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hotel-frontend               est_web_2026_2_turma_a_delta-frontend               "/docker-entrypoint.…"    frontend               About a minute ago   Up About a minute             0.0.0.0:5173->8080/tcp, [::]:5173->8080/tcp
+hotel-mongo                  mongo:7.0                                           "docker-entrypoint.s…"    mongodb                About a minute ago   Up About a minute (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+hotel-outbox-publisher       est_web_2026_2_turma_a_delta-outbox-publisher       "poetry run python -…"    outbox-publisher       About a minute ago   Up About a minute             8000/tcp
+hotel-postgres               postgres:18-alpine                                  "docker-entrypoint.s…"    postgres               About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+hotel-rabbitmq               rabbitmq:3-management-alpine                        "docker-entrypoint.s…"    rabbitmq               About a minute ago   Up About a minute (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+hotel-reservation-worker     est_web_2026_2_turma_a_delta-reservation-worker     "poetry run python -…"    reservation-worker     About a minute ago   Up About a minute             8000/tcp
+
+=== CONTAGEM DE REINICIALIZAÇÕES ===
+/hotel-core-service status=running restarts=0
+/hotel-reservation-worker status=running restarts=1
+/hotel-audit-worker status=running restarts=1
+/hotel-catalogo-sync-worker status=running restarts=1
+/hotel-outbox-publisher status=running restarts=0
+
+=== MIGRAÇÃO ALEMBIC ===
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+6f6ed07a0a27 (head)
+Alembic: comando concluído.
+
+=== EXISTÊNCIA DA TABELA OUTBOX ===
+outbox_events
+
+=== HEALTHCHECK HTTP DA API ===
+{"status":"healthy","postgres":"healthy","mongodb":"healthy"}
+API: respondeu com sucesso.
+
+=== LOGS RECENTES DOS WORKERS ===
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-catalogo-sync-worker  |     await connection.connect(timeout=timeout)
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-catalogo-sync-worker  |     await self.__fail_fast_future
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-catalogo-sync-worker  |     await Connection.connect(self, self.__connect_timeout)
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-catalogo-sync-worker  |     self.transport = await UnderlayConnection.connect(
+hotel-catalogo-sync-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-catalogo-sync-worker  |     connection = await cls.make_connection(
+hotel-catalogo-sync-worker  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-catalogo-sync-worker  |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-catalogo-sync-worker  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-catalogo-sync-worker  |     return await fut
+hotel-catalogo-sync-worker  |            ^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-catalogo-sync-worker  |     await connection.connect(client_properties or {})
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-catalogo-sync-worker  |     return await self.create_task(func(self, *args, **kwargs))
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher      |     result: Result[Any] = compile_state_cls.orm_execute_statement(
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-reservation-worker    |     await connection.connect(timeout=timeout)
+hotel-outbox-publisher      |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-outbox-publisher      |     result = conn.execute(
+hotel-catalogo-sync-worker  |     return await self.task
+hotel-reservation-worker    |     await self.__fail_fast_future
+hotel-catalogo-sync-worker  |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-reservation-worker    |     await Connection.connect(self, self.__connect_timeout)
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-reservation-worker    |     self.transport = await UnderlayConnection.connect(
+hotel-reservation-worker    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-reservation-worker    |     connection = await cls.make_connection(
+hotel-reservation-worker    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-reservation-worker    |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-reservation-worker    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-reservation-worker    |     return await fut
+hotel-reservation-worker    |            ^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-reservation-worker    |     await connection.connect(client_properties or {})
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-reservation-worker    |     return await self.create_task(func(self, *args, **kwargs))
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-reservation-worker    |     return await self.task
+hotel-reservation-worker    |            ^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-reservation-worker    |     raise e
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-reservation-worker    |     reader, writer = await self._transport_factory.create(
+hotel-reservation-worker    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-reservation-worker    |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-reservation-worker    |     raise AMQPConnectionError(*e.args) from e
+hotel-reservation-worker    | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-reservation-worker    | INFO:__main__:Worker de reservas aguardando mensagens
+hotel-outbox-publisher      |              ^^^^^^^^^^^^^
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+hotel-outbox-publisher      |     return meth(
+hotel-outbox-publisher      |            ^^^^^
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+hotel-outbox-publisher      |     return connection._execute_clauseelement(
+hotel-outbox-publisher      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+hotel-outbox-publisher      |     ret = self._execute_context(
+hotel-outbox-publisher      |           ^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+hotel-outbox-publisher      |     return self._exec_single_context(
+hotel-outbox-publisher      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+hotel-outbox-publisher      |     self._handle_dbapi_exception(
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+hotel-outbox-publisher      |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+hotel-outbox-publisher      |     self.dialect.do_execute(
+hotel-outbox-publisher      |   File "/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+hotel-outbox-publisher      |     cursor.execute(statement, parameters)
+hotel-outbox-publisher      | sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "outbox_events" does not exist
+hotel-outbox-publisher      | LINE 2: FROM outbox_events 
+hotel-outbox-publisher      |              ^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-catalogo-sync-worker  |     raise e
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-catalogo-sync-worker  |     reader, writer = await self._transport_factory.create(
+hotel-catalogo-sync-worker  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-catalogo-sync-worker  |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-catalogo-sync-worker  |     raise AMQPConnectionError(*e.args) from e
+hotel-catalogo-sync-worker  | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-catalogo-sync-worker  | INFO:__main__:Worker de sincronização de catálogo aguardando mensagens
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 377, in connect_robust
+hotel-audit-worker          |     await connection.connect(timeout=timeout)
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 218, in connect
+hotel-audit-worker          |     await self.__fail_fast_future
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/robust_connection.py", line 155, in __connection_factory
+hotel-audit-worker          |     await Connection.connect(self, self.__connect_timeout)
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/connection.py", line 146, in connect
+hotel-audit-worker          |     self.transport = await UnderlayConnection.connect(
+hotel-audit-worker          |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 731, in connect
+hotel-audit-worker          |     connection = await cls.make_connection(
+hotel-audit-worker          |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-outbox-publisher      | 
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aio_pika/abc.py", line 715, in make_connection
+hotel-outbox-publisher      | [SQL: SELECT outbox_events.id 
+hotel-audit-worker          |     connection: aiormq.abc.AbstractConnection = await asyncio.wait_for(
+hotel-outbox-publisher      | FROM outbox_events 
+hotel-outbox-publisher      | WHERE outbox_events.published_at IS NULL ORDER BY outbox_events.created_at, outbox_events.id 
+hotel-outbox-publisher      |  LIMIT %(param_1)s]
+hotel-outbox-publisher      | [parameters: {'param_1': 50}]
+hotel-outbox-publisher      | (Background on this error at: https://sqlalche.me/e/20/f405)
+hotel-audit-worker          |                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+hotel-audit-worker          |     return await fut
+hotel-audit-worker          |            ^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 1014, in connect
+hotel-audit-worker          |     await connection.connect(client_properties or {})
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/base.py", line 164, in wrap
+hotel-audit-worker          |     return await self.create_task(func(self, *args, **kwargs))
+hotel-audit-worker          |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/abc.py", line 44, in __inner
+hotel-audit-worker          |     return await self.task
+hotel-audit-worker          |            ^^^^^^^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 551, in connect
+hotel-audit-worker          |     raise e
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 540, in connect
+hotel-audit-worker          |     reader, writer = await self._transport_factory.create(
+hotel-audit-worker          |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel-audit-worker          |   File "/usr/local/lib/python3.11/site-packages/aiormq/connection.py", line 330, in create
+hotel-audit-worker          |     raise AMQPConnectionError(*e.args) from e
+hotel-audit-worker          | aiormq.exceptions.AMQPConnectionError: [Errno 111] Connect call failed ('172.18.0.3', 5672)
+hotel-audit-worker          | INFO:__main__:Aguardando eventos de auditoria

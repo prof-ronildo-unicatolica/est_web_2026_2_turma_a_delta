@@ -1,0 +1,22 @@
+=== DIAGNOSTICO GIT ===
+Branch: develop
+
+=== STATUS ===
+## develop...origin/develop
+?? evidencias/auditoria-v2/
+
+=== ARQUIVOS MODIFICADOS ===
+
+=== ALTERACOES PREPARADAS ===
+
+=== ARQUIVOS NAO RASTREADOS ===
+evidencias/auditoria-v2/00-preparacao/00-diagnostico-git-falha.txt
+evidencias/auditoria-v2/00-preparacao/00-preparacao.txt
+
+=== CONTAGEM ===
+Modificados: 0
+Preparados: 0
+Nao rastreados: 2
+
+=== ULTIMO COMMIT ===
+8f84083 Merge pull request #113 from prof-ronildo-unicatolica/docs/readme-completo

@@ -29,7 +29,21 @@ test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ 
   const loginData = await loginResponse.json();
   expect(loginData.access_token).toBeTruthy();
 
-  const quartoId = '01a25c0a-1993-728b-9536-ac33b4522022';
+  const hoteisResponse = await request.get('http://localhost:8000/api/v1/hoteis');
+  expect(hoteisResponse.status()).toBe(200);
+  const hoteis = await hoteisResponse.json();
+
+  const hotel = hoteis.find(item => item.nome === 'Hotel Beira-Mar Fortaleza');
+  expect(hotel).toBeTruthy();
+
+  const quartosResponse = await request.get('http://localhost:8000/api/v1/quartos');
+  expect(quartosResponse.status()).toBe(200);
+  const quartos = await quartosResponse.json();
+
+  const quarto = quartos.find(
+    item => item.hotel_id === hotel.id && item.numero === '101'
+  );
+  expect(quarto).toBeTruthy();
 
   const checkin = new Date();
   checkin.setDate(checkin.getDate() + 10 + Math.floor(Math.random() * 300));
@@ -51,7 +65,7 @@ test('Consulta: usuário visualiza suas reservas e filtra por status', async ({ 
         Authorization: `Bearer ${loginData.access_token}`
       },
       data: {
-        quarto_id: quartoId,
+        quarto_id: quarto.id,
         data_checkin: formatarData(checkin),
         data_checkout: formatarData(checkout),
         quantidade_adultos: 2,

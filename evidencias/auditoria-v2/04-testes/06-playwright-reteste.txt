@@ -1,0 +1,10 @@
+
+Running 6 tests using 1 worker
+
+[1/6] [chromium] › e2e/cancelamento.spec.js:3:1 › Cancelamento: usuário cancela uma reserva não reembolsável
+[2/6] [chromium] › e2e/checkout.spec.js:3:1 › Checkout: usuário configura hospedagem e visualiza orçamento
+[3/6] [chromium] › e2e/consulta.spec.js:3:1 › Consulta: usuário visualiza suas reservas e filtra por status
+[4/6] [chromium] › e2e/detalhes.spec.js:3:1 › Detalhes: usuário consulta hotel, comodidades e quartos
+[5/6] [chromium] › e2e/pesquisa.spec.js:3:1 › Pesquisa: usuário encontra hotéis por cidade e categoria
+[6/6] [chromium] › e2e/reserva.spec.js:3:1 › Reserva: usuário cria e acompanha uma reserva até a confirmação
+  6 passed (40.5s)

@@ -1,0 +1,234 @@
+=== BACKUP SQL: PRESENCA DE DADOS ===
+CREATE TABLE: 0
+INSERT INTO: 0
+COPY: 0
+Tabelas declaradas:
+- public.alembic_version
+- public.avaliacoes
+- public.cidades
+- public.comodidades
+- public.hoteis
+- public.hotel_comodidades
+- public.quartos
+- public.reserva_servicos
+- public.reservas
+- public.servicos_adicionais
+- public.tarifas_temporada
+- public.usuarios
+
+=== ROTAS E DEPENDENCIAS DE AUTENTICACAO ===
+services/core-service/app/api/v1/reservas.py:10:from app.api.deps import get_current_user
+services/core-service/app/api/v1/reservas.py:38:        not usuario_atual.is_admin
+services/core-service/app/api/v1/reservas.py:49:@router.post(
+services/core-service/app/api/v1/reservas.py:56:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:57:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:217:@router.get(
+services/core-service/app/api/v1/reservas.py:222:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:223:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:234:    if not usuario_atual.is_admin:
+services/core-service/app/api/v1/reservas.py:242:@router.get(
+services/core-service/app/api/v1/reservas.py:248:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:249:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/reservas.py:262:@router.patch(
+services/core-service/app/api/v1/reservas.py:268:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/reservas.py:269:    usuario_atual: Usuario = Depends(get_current_user),
+services/core-service/app/api/v1/catalogo.py:39:@router.get("/cidades", response_model=list[CidadeResponseSchema])
+services/core-service/app/api/v1/catalogo.py:40:def listar_cidades(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py:44:@router.post(
+services/core-service/app/api/v1/catalogo.py:51:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:52:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:74:@router.put(
+services/core-service/app/api/v1/catalogo.py:81:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:82:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:127:@router.delete(
+services/core-service/app/api/v1/catalogo.py:133:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:134:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:164:@router.get(
+services/core-service/app/api/v1/catalogo.py:168:def listar_comodidades(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py:172:@router.post(
+services/core-service/app/api/v1/catalogo.py:179:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:180:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:198:@router.get("/hoteis", response_model=list[HotelResponseSchema])
+services/core-service/app/api/v1/catalogo.py:203:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:219:@router.get("/hoteis/{hotel_id}", response_model=HotelResponseSchema)
+services/core-service/app/api/v1/catalogo.py:220:def obter_hotel(hotel_id: UUID, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py:228:@router.post(
+services/core-service/app/api/v1/catalogo.py:235:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:236:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:259:@router.put(
+services/core-service/app/api/v1/catalogo.py:266:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:267:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:290:@router.delete(
+services/core-service/app/api/v1/catalogo.py:296:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:297:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/catalogo.py:307:@router.get(
+services/core-service/app/api/v1/catalogo.py:311:def listar_quartos(db: Session = Depends(get_db)):
+services/core-service/app/api/v1/catalogo.py:317:@router.post(
+services/core-service/app/api/v1/catalogo.py:324:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/catalogo.py:325:    _: Usuario = Depends(get_current_admin),
+services/core-service/app/api/v1/auth.py:6:from app.api.deps import get_current_admin, get_current_user
+services/core-service/app/api/v1/auth.py:15:@router.post(
+services/core-service/app/api/v1/auth.py:20:def register(payload: UsuarioCreate, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:36:        is_admin=False,  # nunca aceitar privilégio do cadastro público
+services/core-service/app/api/v1/auth.py:54:@router.post("/login", response_model=Token)
+services/core-service/app/api/v1/auth.py:55:def login(payload: LoginRequest, db: Session = Depends(get_db)):
+services/core-service/app/api/v1/auth.py:70:@router.get("/me", response_model=UsuarioPublic)
+services/core-service/app/api/v1/auth.py:71:def get_me(usuario_atual: Usuario = Depends(get_current_user)):
+services/core-service/app/api/v1/auth.py:76:@router.get("/admin/verificacao")
+services/core-service/app/api/v1/auth.py:77:def somente_admin(admin: Usuario = Depends(get_current_admin)):
+services/core-service/app/api/v1/health.py:11:@router.get("/health")
+services/core-service/app/api/v1/health.py:13:    db: Session = Depends(get_db),
+services/core-service/app/api/v1/health.py:14:    mongo_db: AsyncIOMotorDatabase = Depends(get_mongo_db),
+services/core-service/app/api/deps.py:5:from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+services/core-service/app/api/deps.py:13:bearer_scheme = HTTPBearer(
+services/core-service/app/api/deps.py:27:def get_current_user(
+services/core-service/app/api/deps.py:28:    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+services/core-service/app/api/deps.py:29:    db: Session = Depends(get_db),
+services/core-service/app/api/deps.py:52:    usuario: Usuario = Depends(get_current_user),
+services/core-service/app/api/deps.py:54:    """Exige que o usuário autenticado tenha is_admin=True."""
+services/core-service/app/api/deps.py:55:    if not usuario.is_admin:
+
+=== TRANSACOES E TRATAMENTO DE ERROS ===
+services/core-service/app/api/v1/reservas.py:6:from fastapi import APIRouter, Depends, HTTPException, status
+services/core-service/app/api/v1/reservas.py:41:        raise HTTPException(
+services/core-service/app/api/v1/reservas.py:72:        raise HTTPException(
+services/core-service/app/api/v1/reservas.py:79:        raise HTTPException(
+services/core-service/app/api/v1/reservas.py:89:        raise HTTPException(
+services/core-service/app/api/v1/reservas.py:110:        raise HTTPException(
+services/core-service/app/api/v1/reservas.py:151:    try:
+services/core-service/app/api/v1/reservas.py:157:        db.flush()
+services/core-service/app/api/v1/reservas.py:203:        db.commit()
+services/core-service/app/api/v1/reservas.py:206:        db.refresh(reserva)
+services/core-service/app/api/v1/reservas.py:210:    except Exception:
+services/core-service/app/api/v1/reservas.py:213:        db.rollback()
+services/core-service/app/api/v1/reservas.py:320:    try:
+services/core-service/app/api/v1/reservas.py:324:        db.commit()
+services/core-service/app/api/v1/reservas.py:325:        db.refresh(reserva)
+services/core-service/app/api/v1/reservas.py:329:    except Exception:
+services/core-service/app/api/v1/reservas.py:330:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:3:from fastapi import APIRouter, Depends, HTTPException, status
+services/core-service/app/api/v1/catalogo.py:5:from sqlalchemy.exc import IntegrityError
+services/core-service/app/api/v1/catalogo.py:61:    try:
+services/core-service/app/api/v1/catalogo.py:62:        db.commit()
+services/core-service/app/api/v1/catalogo.py:63:        db.refresh(cidade)
+services/core-service/app/api/v1/catalogo.py:64:    except IntegrityError:
+services/core-service/app/api/v1/catalogo.py:65:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:66:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:87:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:114:    try:
+services/core-service/app/api/v1/catalogo.py:115:        db.commit()
+services/core-service/app/api/v1/catalogo.py:116:        db.refresh(cidade)
+services/core-service/app/api/v1/catalogo.py:117:    except IntegrityError:
+services/core-service/app/api/v1/catalogo.py:118:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:119:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:143:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:155:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:161:    db.commit()
+services/core-service/app/api/v1/catalogo.py:185:    try:
+services/core-service/app/api/v1/catalogo.py:186:        db.commit()
+services/core-service/app/api/v1/catalogo.py:187:        db.refresh(comodidade)
+services/core-service/app/api/v1/catalogo.py:188:    except IntegrityError:
+services/core-service/app/api/v1/catalogo.py:189:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:190:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:205:    try:
+services/core-service/app/api/v1/catalogo.py:211:    except CidadeNaoEncontradaError as erro:
+services/core-service/app/api/v1/catalogo.py:212:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:213:    except ValueError as erro:
+services/core-service/app/api/v1/catalogo.py:214:        raise HTTPException(status_code=422, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:221:    try:
+services/core-service/app/api/v1/catalogo.py:223:    except HotelNaoEncontradoError as erro:
+services/core-service/app/api/v1/catalogo.py:224:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:238:    try:
+services/core-service/app/api/v1/catalogo.py:246:    except CidadeNaoEncontradaError as erro:
+services/core-service/app/api/v1/catalogo.py:247:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:248:    except ComodidadeNaoEncontradaError as erro:
+services/core-service/app/api/v1/catalogo.py:249:        raise HTTPException(status_code=422, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:250:    except IntegrityError as erro:
+services/core-service/app/api/v1/catalogo.py:251:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:252:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:269:    try:
+services/core-service/app/api/v1/catalogo.py:278:    except HotelNaoEncontradoError as erro:
+services/core-service/app/api/v1/catalogo.py:279:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:280:    except CidadeNaoEncontradaError as erro:
+services/core-service/app/api/v1/catalogo.py:281:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:282:    except ComodidadeNaoEncontradaError as erro:
+services/core-service/app/api/v1/catalogo.py:283:        raise HTTPException(status_code=422, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:284:    except IntegrityError as erro:
+services/core-service/app/api/v1/catalogo.py:285:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:286:        raise HTTPException(status_code=409, detail="Não foi possível atualizar o hotel.") from erro
+services/core-service/app/api/v1/catalogo.py:299:    try:
+services/core-service/app/api/v1/catalogo.py:301:    except HotelNaoEncontradoError as erro:
+services/core-service/app/api/v1/catalogo.py:302:        raise HTTPException(status_code=404, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:303:    except HotelComQuartosError as erro:
+services/core-service/app/api/v1/catalogo.py:304:        raise HTTPException(status_code=409, detail=str(erro)) from erro
+services/core-service/app/api/v1/catalogo.py:332:        raise HTTPException(
+services/core-service/app/api/v1/catalogo.py:359:    try:
+services/core-service/app/api/v1/catalogo.py:360:        db.commit()
+services/core-service/app/api/v1/catalogo.py:361:        db.refresh(quarto)
+services/core-service/app/api/v1/catalogo.py:362:    except IntegrityError:
+services/core-service/app/api/v1/catalogo.py:363:        db.rollback()
+services/core-service/app/api/v1/catalogo.py:364:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:1:from fastapi import APIRouter, Depends, HTTPException, status
+services/core-service/app/api/v1/auth.py:3:from sqlalchemy.exc import IntegrityError
+services/core-service/app/api/v1/auth.py:26:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:41:    try:
+services/core-service/app/api/v1/auth.py:42:        db.commit()
+services/core-service/app/api/v1/auth.py:43:        db.refresh(usuario)
+services/core-service/app/api/v1/auth.py:44:    except IntegrityError:
+services/core-service/app/api/v1/auth.py:45:        db.rollback()
+services/core-service/app/api/v1/auth.py:46:        raise HTTPException(
+services/core-service/app/api/v1/auth.py:61:        raise HTTPException(
+services/core-service/app/api/v1/health.py:1:from fastapi import APIRouter, Depends, HTTPException
+services/core-service/app/api/v1/health.py:20:    try:
+services/core-service/app/api/v1/health.py:23:    except Exception as e:
+services/core-service/app/api/v1/health.py:27:    try:
+services/core-service/app/api/v1/health.py:30:    except Exception as e:
+services/core-service/app/api/v1/health.py:34:        raise HTTPException(
+services/core-service/app/services/outbox_service.py:39:    try:
+services/core-service/app/services/outbox_service.py:48:        db.commit()
+services/core-service/app/services/outbox_service.py:49:    except Exception:
+services/core-service/app/services/outbox_service.py:50:        db.rollback()
+services/core-service/app/services/outbox_service.py:56:        try:
+services/core-service/app/services/outbox_service.py:80:                try:
+services/core-service/app/services/outbox_service.py:83:                except Exception as exc:
+services/core-service/app/services/outbox_service.py:102:        except Exception:
+services/core-service/app/services/outbox_service.py:103:            db.rollback()
+services/core-service/app/services/hotel_service.py:112:        try:
+services/core-service/app/services/hotel_service.py:121:            self.db.commit()
+services/core-service/app/services/hotel_service.py:123:        except Exception:
+services/core-service/app/services/hotel_service.py:124:            self.db.rollback()
+services/core-service/app/services/hotel_service.py:171:        try:
+services/core-service/app/services/hotel_service.py:181:            self.db.commit()
+services/core-service/app/services/hotel_service.py:183:        except Exception:
+services/core-service/app/services/hotel_service.py:184:            self.db.rollback()
+services/core-service/app/services/hotel_service.py:190:        try:
+services/core-service/app/services/hotel_service.py:197:            self.db.commit()
+services/core-service/app/services/hotel_service.py:198:        except Exception:
+services/core-service/app/services/hotel_service.py:199:            self.db.rollback()
+
+=== CONFIGURACAO CORS E SEGREDOS ===
+services/core-service/app/main.py:4:from fastapi.middleware.cors import CORSMiddleware
+services/core-service/app/main.py:35:    CORSMiddleware,
+services/core-service/app/main.py:36:    allow_origins=[
+services/core-service/app/main.py:41:    allow_credentials=True,
+services/core-service/app/main.py:42:    allow_methods=["*"],
+services/core-service/app/main.py:43:    allow_headers=["*"],
+services/core-service/app/core/config.py:24:    JWT_SECRET_KEY: str
+services/core-service/app/core/security.py:44:        settings.JWT_SECRET_KEY,
+services/core-service/app/core/security.py:53:        settings.JWT_SECRET_KEY,
+docker-compose.yml:94:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:139:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:183:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:226:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+docker-compose.yml:269:      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env}
+
+=== ARQUIVO SUSPEITO: ORIGEM NO HISTORICO ===
+Commit: beef184
+Data: 2026-12-06
+Assunto: .
+Commit: 666e918
+Data: 2026-08-30
+Assunto: Removidas migrations antigas e conflitantes. - Criada uma única migration inicial correspondente aos models atuais. - Mantidas as tabelas existentes no PostgreSQL. - Ajustado o docker-compose. - Validado o funcionamento do PostgreSQL e do Alembic.
+
+=== STATUS ===
+?? evidencias/auditoria-v2/

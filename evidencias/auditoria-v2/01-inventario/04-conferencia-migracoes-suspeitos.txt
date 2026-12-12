@@ -1,0 +1,58 @@
+=== DECLARACOES REAIS DAS MIGRACOES ===
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py:14:# revision identifiers, used by Alembic.
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py:15:revision: str = '6f6ed07a0a27'
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py:16:down_revision: Union[str, None] = 'f53573a65dc7'
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py:17:branch_labels: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/6f6ed07a0a27_cria_tabela_outbox_events.py:18:depends_on: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py:13:# revision identifiers, used by Alembic.
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py:14:revision: str = 'a1b2c3d4e5f6'
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py:15:down_revision: Union[str, None] = 'f51c62be188a'
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py:16:branch_labels: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/a1b2c3d4e5f6_unique_nome_cidade.py:17:depends_on: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:14:# revision identifiers, used by Alembic.
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:15:revision: str = 'f51c62be188a'
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:16:down_revision: Union[str, None] = None
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:17:branch_labels: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/f51c62be188a_criacao_inicial_do_banco.py:18:depends_on: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py:14:# revision identifiers, used by Alembic.
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py:15:revision: str = 'f53573a65dc7'
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py:16:down_revision: Union[str, None] = 'a1b2c3d4e5f6'
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py:17:branch_labels: Union[str, Sequence[str], None] = None
+services/core-service/alembic/versions/f53573a65dc7_impede_sobreposicao_de_reservas.py:18:depends_on: Union[str, Sequence[str], None] = None
+
+=== VALIDACAO AST: ASSIGN E ANNASSIGN ===
+6f6ed07a0a27_cria_tabela_outbox_events.py
+  revision: '6f6ed07a0a27'
+  down_revision: 'f53573a65dc7'
+  branch_labels: None
+  depends_on: None
+a1b2c3d4e5f6_unique_nome_cidade.py
+  revision: 'a1b2c3d4e5f6'
+  down_revision: 'f51c62be188a'
+  branch_labels: None
+  depends_on: None
+f51c62be188a_criacao_inicial_do_banco.py
+  revision: 'f51c62be188a'
+  down_revision: None
+  branch_labels: None
+  depends_on: None
+f53573a65dc7_impede_sobreposicao_de_reservas.py
+  revision: 'f53573a65dc7'
+  down_revision: 'a1b2c3d4e5f6'
+  branch_labels: None
+  depends_on: None
+
+=== ARQUIVOS SUSPEITOS: METADADOS ===
+Nome: 'backup_antes_limpeza.sql'
+Tamanho: 15388 bytes
+Versionado: True
+Extensão: '.sql'
+Tipo: ASCII text
+Nome: 'her to docker compose"'
+Tamanho: 989 bytes
+Versionado: True
+Extensão: ''
+Tipo: ASCII text, with escape sequences
+
+=== STATUS E DIFF ===
+?? evidencias/auditoria-v2/

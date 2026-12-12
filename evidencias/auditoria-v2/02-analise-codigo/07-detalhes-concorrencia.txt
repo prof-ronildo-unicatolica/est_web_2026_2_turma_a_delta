@@ -1,0 +1,152 @@
+=== TRECHOS RELEVANTES DO CODIGO E MIGRACAO ===
+56: 102:             Reserva.quarto_id == payload.quarto_id,
+57: 103:             Reserva.status != "Cancelada",
+58: 104:             Reserva.data_checkin < payload.data_checkout,
+59: 105:             Reserva.data_checkout > payload.data_checkin,
+60: 106:         )
+61: 107:     )
+71: 117:     # 5. Calcula o valor da hospedagem.
+72: 118:     diarias = (
+73: 119:         payload.data_checkout - payload.data_checkin
+74: 120:     ).days
+75: 121: 
+81: 127:     if payload.tarifa_tipo == "Reembolsavel":
+82: 128:         data_limite_cancelamento = (
+83: 129:             payload.data_checkin - timedelta(days=2)
+84: 130:         )
+85: 131: 
+88: 134:         usuario_id=usuario_atual.id,
+89: 135:         quarto_id=payload.quarto_id,
+90: 136:         data_checkin=payload.data_checkin,
+91: 137:         data_checkout=payload.data_checkout,
+92: 138:         quantidade_adultos=payload.quantidade_adultos,
+93: 139:         quantidade_criancas=payload.quantidade_criancas,
+165: 211:         # Se qualquer operação falhar, desfaz tanto a reserva
+166: 212:         # quanto os eventos ainda não confirmados.
+167: 213:         db.rollback()
+168: 214:         raise
+169: 215: 
+171: 
+172: ================== MODELO DE RESERVA ==================
+173: 1: from __future__ import annotations
+174: 2: 
+175: 3: from datetime import date
+221: 49:     )
+222: 50: 
+223: 51:     data_checkin: Mapped[date] = mapped_column(
+224: 52:         Date,
+225: 53:         nullable=False,
+226: 54:     )
+227: 55: 
+228: 56:     data_checkout: Mapped[date] = mapped_column(
+229: 57:         Date,
+230: 58:         nullable=False,
+304: 132:     __table_args__ = (
+305: 133:         CheckConstraint(
+306: 134:             "data_checkout > data_checkin",
+307: 135:             name="ck_reservas_datas",
+308: 136:         ),
+386: 25: def upgrade() -> None:
+387: 26:     # Necessária para permitir igualdade de UUID na GiST.
+388: 27:     op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+389: 28: 
+390: 29:     # Impede períodos sobrepostos para o mesmo quarto.
+393: 32:         ALTER TABLE reservas
+394: 33:         ADD CONSTRAINT ex_reservas_quarto_periodo
+395: 34:         EXCLUDE USING gist (
+396: 35:             quarto_id WITH =,
+397: 36:             daterange(data_checkin, data_checkout, '[)') WITH &&
+398: 37:         )
+399: 38:         WHERE (status IN ('Pendente', 'Confirmada'))
+412: 1: import threading
+413: 2: import uuid
+414: 3: from concurrent.futures import ThreadPoolExecutor
+415: 4: from datetime import date, timedelta
+416: 5: from decimal import Decimal
+417: 6: 
+418: 7: from sqlalchemy import delete
+419: 8: from sqlalchemy.exc import IntegrityError
+420: 9: 
+421: 10: from app.core.database import SessionLocal
+422: 11: from app.models.cidade import Cidade
+423: 12: from app.models.hotel import Hotel
+427: 16: 
+428: 17: identificador = uuid.uuid4().hex[:12]
+429: 18: barreira = threading.Barrier(2)
+430: 19: 
+431: 20: db = SessionLocal()
+432: 21: cidade = Cidade(
+433: 22:     nome=f"FASE8-{identificador}",
+476: 65: 
+477: 66: except Exception:
+478: 67:     db.rollback()
+479: 68:     db.close()
+480: 69:     raise
+484: 73: 
+485: 74: def tentar_reserva(usuario_id):
+486: 75:     sessao = SessionLocal()
+487: 76:     reserva = Reserva(
+488: 77:         usuario_id=usuario_id,
+489: 78:         quarto_id=quarto_id,
+490: 79:         data_checkin=checkin,
+491: 80:         data_checkout=checkout,
+492: 81:         quantidade_adultos=1,
+493: 82:         quantidade_criancas=0,
+502: 91:         sessao.commit()
+503: 92:         return "ACEITA"
+504: 93:     except IntegrityError as erro:
+505: 94:         sessao.rollback()
+506: 95:         if "ex_reservas_quarto_periodo" in str(erro.orig):
+507: 96:             return "REJEITADA_PELA_RESTRICAO"
+514: 103: 
+515: 104: try:
+516: 105:     with ThreadPoolExecutor(max_workers=2) as executor:
+517: 106:         futuros = [
+518: 107:             executor.submit(tentar_reserva, usuario_id)
+519: 108:             for usuario_id in usuario_ids
+520: 109:         ]
+534: 123:         raise AssertionError("Esperada uma rejeicao pela restricao PostgreSQL")
+535: 124: 
+536: 125:     print("RESULTADO: TESTE DE CONCORRENCIA APROVADO")
+537: 126: 
+538: 127: finally:
+539: 128:     limpeza = SessionLocal()
+540: 129:     try:
+541: 130:         limpeza.execute(
+549: 138:         print("LIMPEZA: REGISTROS TEMPORARIOS REMOVIDOS")
+550: 139:     except Exception:
+551: 140:         limpeza.rollback()
+552: 141:         raise
+553: 142:     finally:
+566: 10: from fastapi.testclient import TestClient
+567: 11: from sqlalchemy import create_engine
+568: 12: from sqlalchemy.orm import sessionmaker
+569: 13: 
+570: 14: from app.core.database import get_db
+580: 24: )
+581: 25: 
+582: 26: TestingSessionLocal = sessionmaker(
+583: 27:     autocommit=False,
+584: 28:     autoflush=False,
+590: 34: def db_session():
+591: 35:     Base.metadata.create_all(bind=engine)
+592: 36:     db = TestingSessionLocal()
+593: 37:     try:
+594: 38:         yield db
+609: 53:     OutboxEvent.__table__.create(bind=test_engine)
+610: 54: 
+611: 55:     TestSessionLocal = sessionmaker(
+612: 56:         autocommit=False,
+613: 57:         autoflush=False,
+616: 60:     )
+617: 61: 
+618: 62:     db = TestSessionLocal()
+619: 63: 
+620: 64:     try:
+
+=== SECOES DO RELATORIO ===
+Linha 2: ================== ROTA DE CRIACAO DE RESERVAS ==================
+Linha 172: ================== MODELO DE RESERVA ==================
+Linha 361: ================== MIGRACAO DE SOBREPOSICAO ==================
+Linha 411: ================== SCRIPT DE CONCORRENCIA POSTGRES ==================
+Linha 556: ================== FIXTURES DE TESTE ==================

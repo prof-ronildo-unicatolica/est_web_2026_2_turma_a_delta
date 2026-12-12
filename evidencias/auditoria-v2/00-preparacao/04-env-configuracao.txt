@@ -1,0 +1,24 @@
+=== CONFIGURACAO SEGURA DO ENV ===
+Senha PostgreSQL (Enter gera automaticamente): 
+Senha MongoDB (Enter gera automaticamente): 
+Senha RabbitMQ (Enter gera automaticamente): 
+Chave JWT (Enter gera automaticamente): 
+
+=== VALIDACAO DAS VARIAVEIS ===
+POSTGRES_PASSWORD: preenchida
+MONGO_ROOT_PASSWORD: preenchida
+MONGODB_URL: preenchida
+RABBITMQ_USER: preenchida
+RABBITMQ_PASSWORD: preenchida
+RABBITMQ_URL: preenchida
+JWT_SECRET_KEY: preenchida
+CORS_ORIGINS: preenchida
+
+=== PROTECAO DO ENV ===
+.gitignore:39:.env	.env
+
+=== VALIDACAO DO DOCKER COMPOSE ===
+docker compose config: OK
+
+=== RESULTADO ===
+Arquivo .env criado e validado sem exibir credenciais.

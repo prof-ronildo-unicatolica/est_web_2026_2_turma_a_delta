@@ -1,0 +1,212 @@
+<testsuites id="" name="" tests="6" failures="0" skipped="0" errors="6" time="4.999025">
+<testsuite name="cancelamento.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.003" errors="1">
+<testcase name="Cancelamento: usuário cancela uma reserva não reembolsável" classname="cancelamento.spec.js" time="0.003">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › cancelamento.spec.js:3:1 › Cancelamento: usuário cancela uma reserva não reembolsável 
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/cancelamento-Cancelamento--d207d-ma-reserva-não-reembolsável-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="checkout.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.003" errors="1">
+<testcase name="Checkout: usuário configura hospedagem e visualiza orçamento" classname="checkout.spec.js" time="0.003">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › checkout.spec.js:3:1 › Checkout: usuário configura hospedagem e visualiza orçamento ─
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/checkout-Checkout-usuário--87ac8-dagem-e-visualiza-orçamento-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="consulta.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.005" errors="1">
+<testcase name="Consulta: usuário visualiza suas reservas e filtra por status" classname="consulta.spec.js" time="0.005">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › consulta.spec.js:3:1 › Consulta: usuário visualiza suas reservas e filtra por status 
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/consulta-Consulta-usuário--37ce7-eservas-e-filtra-por-status-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="detalhes.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.005" errors="1">
+<testcase name="Detalhes: usuário consulta hotel, comodidades e quartos" classname="detalhes.spec.js" time="0.005">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › detalhes.spec.js:3:1 › Detalhes: usuário consulta hotel, comodidades e quartos ──────
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/detalhes-Detalhes-usuário--c769b-hotel-comodidades-e-quartos-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="pesquisa.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.005" errors="1">
+<testcase name="Pesquisa: usuário encontra hotéis por cidade e categoria" classname="pesquisa.spec.js" time="0.005">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › pesquisa.spec.js:3:1 › Pesquisa: usuário encontra hotéis por cidade e categoria ─────
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/pesquisa-Pesquisa-usuário--f82d0-téis-por-cidade-e-categoria-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="reserva.spec.js" timestamp="2026-12-12T00:09:03.615Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.006" errors="1">
+<testcase name="Reserva: usuário cria e acompanha uma reserva até a confirmação" classname="reserva.spec.js" time="0.006">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|e2e-results-corrigidos/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/error-context.md]]
+
+[[ATTACHMENT|e2e-results-corrigidos/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/trace.zip]]
+]]>
+</system-out>
+<error message="browserType.launch: Executable doesn&apos;t exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" type="Error">
+<![CDATA[  [chromium] › reserva.spec.js:3:1 › Reserva: usuário cria e acompanha uma reserva até a confirmação 
+
+    Error: browserType.launch: Executable doesn't exist at /home/codespace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../evidencias/auditoria-v2/04-testes/e2e-results-corrigidos/reserva-Reserva-usuário-cr-594aa-a-reserva-até-a-confirmação-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+</testsuites>

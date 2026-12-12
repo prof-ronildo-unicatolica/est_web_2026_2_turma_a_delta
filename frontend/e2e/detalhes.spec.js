@@ -1,14 +1,19 @@
 import { test, expect } from '@playwright/test';
 
-test('Detalhes: usuário consulta hotel, comodidades e quartos', async ({ page }) => {
-  const hotelId = '01a25c0a-198d-7c70-9783-15e4c1c783b3';
+test('Detalhes: usuário consulta hotel, comodidades e quartos', async ({ page, request }) => {
+  const hoteisResponse = await request.get('http://localhost:8000/api/v1/hoteis');
+  expect(hoteisResponse.status()).toBe(200);
+  const hoteis = await hoteisResponse.json();
+
+  const hotel = hoteis.find(item => item.nome === 'Hotel Beira-Mar Fortaleza');
+  expect(hotel).toBeTruthy();
 
   const quartosResponsePromise = page.waitForResponse(response =>
     response.url().includes('/api/v1/quartos') &&
     response.request().method() === 'GET'
   );
 
-  await page.goto(`/hoteis/${hotelId}`);
+  await page.goto(`/hoteis/${hotel.id}`);
 
   await expect(
     page.getByRole('heading', { name: 'Hotel Beira-Mar Fortaleza' })

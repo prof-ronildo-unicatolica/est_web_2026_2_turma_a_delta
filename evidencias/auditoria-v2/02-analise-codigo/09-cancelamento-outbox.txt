@@ -1,0 +1,292 @@
+=== CANCELAMENTO DE RESERVAS ===
+251-    """
+252-    Retorna uma reserva específica, respeitando as permissões.
+253-    """
+254-
+255-    return _reserva_ou_404(
+256-        reserva_id,
+257-        db,
+258-        usuario_atual,
+259-    )
+260-
+261-
+262-@router.patch(
+263-    "/{reserva_id}/cancelar",
+264-    response_model=ReservaResponseSchema,
+265-)
+266:def cancelar_reserva(
+267-    reserva_id: UUID,
+268-    db: Session = Depends(get_db),
+269-    usuario_atual: Usuario = Depends(get_current_user),
+270-):
+271-    """
+272-    Cancela uma reserva do usuário autenticado.
+273-    """
+274-
+275-    reserva = _reserva_ou_404(
+276-        reserva_id,
+277-        db,
+278-        usuario_atual,
+279-    )
+280-
+281-    # Evita processar novamente uma reserva já cancelada.
+282-    if reserva.status == "Cancelada":
+283-        return reserva
+284-
+285-    # Recupera as condições financeiras da reserva.
+286-    tarifa_tipo = getattr(
+287-        reserva,
+288-        "tarifa_tipo",
+289-        "Reembolsavel",
+290-    )
+291-
+292-    valor_total = (
+293-        getattr(
+294-            reserva,
+295-            "valor_total",
+296-            Decimal("0.00"),
+297-        )
+298-        or Decimal("0.00")
+299-    )
+300-
+301-    data_limite = getattr(
+302-        reserva,
+303-        "data_limite_cancelamento",
+304-        None,
+305-    )
+306-
+307-    # Calcula a multa de cancelamento.
+308-    if tarifa_tipo == "Nao Reembolsavel":
+309-        multa = valor_total
+310-
+311-    elif (
+312-        data_limite is not None
+313-        and date.today() > data_limite
+314-    ):
+315-        multa = valor_total
+316-
+317-    else:
+318-        multa = Decimal("0.00")
+319-
+320-    try:
+321-        reserva.valor_multa_cancelamento = multa
+322-        reserva.status = "Cancelada"
+323-
+324-        db.commit()
+325-        db.refresh(reserva)
+326-
+327-        return reserva
+328-
+329-    except Exception:
+330-        db.rollback()
+331-        raise
+
+=== MODELO OUTBOX ===
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import DateTime, Integer, JSON, String, Text, Uuid, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base
+
+
+class OutboxEvent(Base):
+    __tablename__ = "outbox_events"
+
+    id: Mapped[UUID] = mapped_column(
+    Uuid(as_uuid=True),
+    primary_key=True,
+    default=uuid4,
+    )
+    event_type: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        index=True,
+    )
+
+    queue_name: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False,
+        index=True,
+    )
+
+    aggregate_type: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+
+    aggregate_id: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        index=True,
+    )
+
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        JSON,
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
+
+    attempts: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+
+    last_error: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+=== SERVICO OUTBOX ===
+services/core-service/app/models/outbox_event.py
+services/core-service/app/services/outbox_service.py
+services/core-service/app/workers/outbox_publisher.py
+services/core-service/app/workers/reservation_worker.py
+services/core-service/app/workers/sync_catalogo_worker.py
+services/core-service/app/workers/audit_worker.py
+
+=== WORKER PUBLICADOR ===
+import asyncio
+import logging
+
+from app.core.database import SessionLocal
+from app.core.rabbitmq import close_rabbitmq
+from app.services.outbox_service import publish_pending_events
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+INTERVAL_SECONDS = 5
+
+
+async def run() -> None:
+    logger.info("Publicador da Outbox iniciado.")
+
+    try:
+        while True:
+            db = SessionLocal()
+
+            try:
+                published = await publish_pending_events(db, batch_size=50)
+
+                if published:
+                    logger.info(
+                        "%s evento(s) publicado(s) com confirmação.",
+                        published,
+                    )
+            except Exception:
+                logger.exception("Erro durante o processamento da Outbox.")
+                db.rollback()
+            finally:
+                db.close()
+
+            await asyncio.sleep(INTERVAL_SECONDS)
+    finally:
+        await close_rabbitmq()
+
+
+if __name__ == "__main__":
+    asyncio.run(run())
+=== WORKER DE RESERVAS ===
+import asyncio
+import json
+import logging
+from datetime import datetime, timezone
+from uuid import UUID
+
+import aio_pika
+from sqlalchemy import select
+
+from app.core.config import settings
+from app.core.database import SessionLocal
+from app.core.rabbitmq import QUEUE_AUDITORIA, QUEUE_SOLICITACOES_RESERVA, publish_event
+from app.models.reserva import Reserva
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def audit_payload(reserva: Reserva, evento: str, detalhes: dict | None = None) -> dict:
+    return {
+        "evento": evento,
+        "reserva_id": str(reserva.id),
+        "usuario_id": str(reserva.usuario_id),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "detalhes": detalhes or {},
+    }
+
+
+async def process_message(message: aio_pika.IncomingMessage) -> None:
+    async with message.process(requeue=True):
+        data = json.loads(message.body.decode("utf-8"))
+        reserva_id = UUID(data["reserva_id"])
+        db = SessionLocal()
+        try:
+            reserva = db.scalar(select(Reserva).where(Reserva.id == reserva_id).with_for_update())
+            if reserva is None or reserva.status != "Pendente":
+                return
+
+            # Verifica conflitos novamente no worker para reduzir reservas simultâneas.
+            conflito = db.scalar(
+                select(Reserva.id).where(
+                    Reserva.quarto_id == reserva.quarto_id,
+                    Reserva.id != reserva.id,
+                    Reserva.status == "Confirmada",
+                    Reserva.data_checkin < reserva.data_checkout,
+                    Reserva.data_checkout > reserva.data_checkin,
+                ).limit(1)
+            )
+            if conflito is not None:
+                reserva.status = "Cancelada"
+                db.commit()
+                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "indisponibilidade"}))
+                return
+
+            # Etapa de pagamento simulada: valores válidos seguem para aprovação.
+            # Integrar gateway real aqui quando houver credenciais/contrato definidos.
+            if reserva.valor_total is None:
+                reserva.status = "Cancelada"
+                db.commit()
+                await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "RESERVA_CANCELADA", {"motivo": "pagamento_reprovado"}))
+                return
+
+            reserva.status = "Confirmada"
+            db.commit()
+            await publish_event(QUEUE_AUDITORIA, audit_payload(reserva, "PAGAMENTO_APROVADO", {"valor": str(reserva.valor_total)}))
+            logger.info("Reserva %s confirmada", reserva.id)
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+
+async def main() -> None:
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+    async with connection:
+        channel = await connection.channel()
+        await channel.set_qos(prefetch_count=1)
+        queue = await channel.declare_queue(QUEUE_SOLICITACOES_RESERVA, durable=True)
+        await queue.consume(process_message)
+        logger.info("Worker de reservas aguardando mensagens")
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
